@@ -1,22 +1,15 @@
 extends Control
-## Arena Select Screen — Pick an arena before the fight.
-## Shows all 8 arenas in a grid. Navigate with arrows, confirm with ENTER.
+## Arena Select Screen — Pick an arena and the weather before the fight.
 
-const BG := Color("#0F172A")
-const ACCENT := Color("#06B6D4")
-const WARN := Color("#F59E0B")
-const TEXT := Color("#E2E8F0")
+const UI = preload("res://scenes/ui/ui_kit.gd")
+
+const COLS: int = 5
 
 var _selected: int = 0
 var _time: float = 0.0
 var _draw_node: Control
 
 func _ready() -> void:
-	var bg_rect := ColorRect.new()
-	bg_rect.color = BG
-	bg_rect.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(bg_rect)
-
 	_draw_node = _ArenaDraw.new()
 	_draw_node.screen = self
 	_draw_node.set_anchors_preset(PRESET_FULL_RECT)
@@ -36,7 +29,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 
 	var count: int = GameMgr.ARENA_DATA.size()
-	var cols: int = 4
 	var weather_count: int = GameMgr.WEATHER_NAMES.size()
 
 	match event.keycode:
@@ -49,18 +41,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			if AudioManager:
 				AudioManager.play_sfx("menu_move")
 		KEY_UP:
-			_selected = (_selected - cols + count) % count
+			_selected = (_selected - COLS + count) % count
 			if AudioManager:
 				AudioManager.play_sfx("menu_move")
 		KEY_DOWN:
-			_selected = (_selected + cols) % count
+			_selected = (_selected + COLS) % count
 			if AudioManager:
 				AudioManager.play_sfx("menu_move")
-		KEY_W:
+		KEY_W, KEY_PAGEUP:
 			GameMgr.selected_weather = (GameMgr.selected_weather - 1 + weather_count) % weather_count
 			if AudioManager:
 				AudioManager.play_sfx("menu_move")
-		KEY_S:
+		KEY_S, KEY_PAGEDOWN:
 			GameMgr.selected_weather = (GameMgr.selected_weather + 1) % weather_count
 			if AudioManager:
 				AudioManager.play_sfx("menu_move")
@@ -88,29 +80,21 @@ class _ArenaDraw extends Control:
 			return
 
 		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
 		var t: float = screen._time
 		var arenas: Array = GameMgr.ARENA_DATA
+		UI.background(self, t)
+		UI.header(self, LocaleManager.t("ARENA_TITLE"))
 
-		# Header
-		draw_rect(Rect2(0, 0, s.x, 60), BG)
-		draw_string(font, Vector2(s.x / 2.0 - 120, 42), "SELECT ARENA", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, ACCENT)
-		draw_rect(Rect2(0, 60, s.x, 2), Color(ACCENT, 0.3))
-
-		# Arena grid (4x2)
-		var cols: int = 4
-		var rows: int = 2
-		var margin: float = 20.0
-		var card_w: float = (s.x - margin * (cols + 1)) / cols
-		var card_h: float = (s.y - 160 - margin * (rows + 1)) / rows
-		var grid_y: float = 80.0
+		var gap: float = 18.0
+		var grid := Rect2(40, 124, s.x - 80, 744)
+		var rows: int = ceili(float(arenas.size()) / COLS)
+		var card_w: float = (grid.size.x - gap * (COLS - 1)) / COLS
+		var card_h: float = (grid.size.y - gap * (rows - 1)) / rows
 
 		for i in range(arenas.size()):
 			var arena: Dictionary = arenas[i]
-			var col: int = i % cols
-			var row: int = i / cols
-			var cx: float = margin + col * (card_w + margin)
-			var cy: float = grid_y + row * (card_h + margin)
+			var cx: float = grid.position.x + (i % COLS) * (card_w + gap)
+			var cy: float = grid.position.y + (i / COLS) * (card_h + gap)
 			var is_sel: bool = i == screen._selected
 
 			# Card background — arena sky gradient (4 bands for smoother look)
@@ -250,37 +234,23 @@ class _ArenaDraw extends Control:
 				draw_rect(Rect2(cx + 15, cy + card_h - 50, card_w * 0.2, 10), Color(plat_color, 0.5))
 				draw_rect(Rect2(cx + card_w - 15 - card_w * 0.2, cy + card_h - 46, card_w * 0.2, 10), Color(plat_color, 0.5))
 
-			# Selection border
+			# Name and city
+			draw_rect(Rect2(cx, cy + card_h - 84, card_w, 84), Color(UI.INK, 0.88))
+			UI.title(self, Vector2(cx + 14, cy + card_h - 46), arena_name, 28, UI.SUN if is_sel else UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, card_w - 32)
+			UI.text(self, Vector2(cx + 14, cy + card_h - 16), arena["city"], 20, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, card_w - 32)
 			if is_sel:
-				var pulse: float = (sin(t * 4.0) + 1.0) / 2.0
-				draw_rect(Rect2(cx, cy, card_w, card_h), Color(ACCENT, 0.5 + pulse * 0.5), false, 3.0)
-				# Arrow
-				draw_string(font, Vector2(cx + 5, cy + 22), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ACCENT)
+				var grow: float = 5.0 + sin(t * 5.0) * 2.0
+				draw_rect(Rect2(cx, cy, card_w, card_h).grow(grow), UI.INK, false, 14.0)
+				draw_rect(Rect2(cx, cy, card_w, card_h).grow(grow), UI.SUN, false, 8.0)
 			else:
-				draw_rect(Rect2(cx, cy, card_w, card_h), Color(0.3, 0.3, 0.4, 0.3), false, 1.0)
+				draw_rect(Rect2(cx, cy, card_w, card_h), UI.INK, false, 4.0)
 
-			# Arena name (large font with dark background for contrast)
-			var name_bg_y: float = cy + card_h - 48
-			draw_rect(Rect2(cx, name_bg_y, card_w, 32), Color(0, 0, 0, 0.7))
-			draw_string(font, Vector2(cx + 8, name_bg_y + 24), arena["name"], HORIZONTAL_ALIGNMENT_LEFT, int(card_w - 16), 22, Color.WHITE if is_sel else Color(TEXT, 0.8))
-			# City (top banner with dark background)
-			draw_rect(Rect2(cx, cy, card_w, 28), Color(0, 0, 0, 0.6))
-			draw_string(font, Vector2(cx + 8, cy + 22), arena["city"], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TEXT, 0.7))
+		# Hazard and weather of the fight
+		UI.panel(self, Rect2(40, 890, 880, 64), UI.CYAN)
+		UI.text(self, Vector2(80, 932), "%s: %s" % [LocaleManager.t("ARENA_HAZARD"),
+			LocaleManager.t("HAZARD_" + arenas[screen._selected]["hazard"].to_upper())], 28, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, 810)
+		UI.panel(self, Rect2(960, 890, 890, 64), UI.PINK)
+		UI.title(self, Vector2(1000, 932), "%s:  ◀  %s  ▶" % [LocaleManager.t("ARENA_WEATHER"),
+			LocaleManager.t("WEATHER_%d" % GameMgr.selected_weather)], 30, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, 820)
 
-		# Bottom bar
-		var bottom_y := s.y - 65
-		draw_rect(Rect2(0, bottom_y, s.x, 65), BG)
-		draw_rect(Rect2(0, bottom_y, s.x, 1), Color(ACCENT, 0.3))
-		draw_string(font, Vector2(20, bottom_y + 25), "Arrows/AD = Navigate | W/S = Weather | ENTER = Confirm | R = Random | ESC = Back", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.4))
-
-		# Selected arena info
-		var sel_arena: Dictionary = arenas[screen._selected]
-		var weather_name: String = GameMgr.WEATHER_NAMES[GameMgr.selected_weather]
-		draw_string(font, Vector2(20, bottom_y + 50), "Hazard: %s" % sel_arena["hazard"].replace("_", " ").capitalize(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, WARN)
-		# Weather indicator
-		var weather_col: Color = ACCENT
-		if GameMgr.selected_weather == 1:
-			weather_col = Color("#6366F1")  # Night = indigo
-		elif GameMgr.selected_weather == 2:
-			weather_col = Color("#EF4444")  # Storm = red
-		draw_string(font, Vector2(s.x - 300, bottom_y + 50), "Weather: %s" % weather_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, weather_col)
+		UI.footer(self, [[LocaleManager.t("ARENA_KEYS"), UI.TEXT], [LocaleManager.t("ARENA_PAD"), UI.SOFT]])

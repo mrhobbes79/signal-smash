@@ -9,21 +9,15 @@ MENU_SELECT,Select,Seleccionar,Selecionar
 MENU_QUIT,Quit,Salir,Sair
 MENU_BACK,Back,Atrás,Voltar
 MENU_COMMUNITY,For WISPA WISPMX & ABRINT Communities,Para las comunidades WISPA WISPMX y ABRINT,Para as comunidades WISPA WISPMX e ABRINT
-SELECT_TITLE,SELECT YOUR CREW,SELECCIONA TU CREW,SELECIONE SEU CREW
-SELECT_READY,READY!,LISTO!,PRONTO!
+SELECT_TITLE,SELECT YOUR FIGHTER,ELIGE A TU PELEADOR,ESCOLHA SEU LUTADOR
+SELECT_READY,READY!,¡LISTO!,PRONTO!
 SELECT_COMING_SOON,COMING SOON,PRÓXIMAMENTE,EM BREVE
-SELECT_P1_CONTROLS,P1: A/D select | SPACE ready,P1: A/D seleccionar | ESPACIO listo,P1: A/D selecionar | ESPAÇO pronto
-SELECT_P2_CONTROLS,P2: LEFT/RIGHT select | SHIFT ready,P2: IZQ/DER seleccionar | SHIFT listo,P2: ESQ/DIR selecionar | SHIFT pronto
-LOADOUT_TITLE,LOADOUT LOCKER,CASILLERO DE EQUIPO,ARMÁRIO DE EQUIPAMENTO
+LOADOUT_TITLE,GEAR LOCKER,CASILLERO DE EQUIPO,ARMÁRIO DE EQUIPAMENTO
 LOADOUT_EMPTY,Empty,Vacío,Vazio
-LOADOUT_TOTAL,TOTAL MODIFIERS,MODIFICADORES TOTALES,MODIFICADORES TOTAIS
-LOADOUT_P1,P1: W/S slot | A/D equip | SPACE ready,P1: W/S ranura | A/D equipar | ESPACIO listo,P1: W/S slot | A/D equipar | ESPAÇO pronto
-LOADOUT_P2,P2: UP/DOWN slot | LEFT/RIGHT equip | SHIFT ready,P2: ARRIBA/ABAJO ranura | IZQ/DER equipar | SHIFT listo,P2: CIMA/BAIXO slot | ESQ/DIR equipar | SHIFT pronto
+LOADOUT_TOTAL,TOTAL,TOTAL,TOTAL
 FIGHT_SIGNAL,Signal,Señal,Sinal
 FIGHT_DAMAGE,Damage,Daño,Dano
-LINK_DOWN,LINK DOWN,ENLACE CAÍDO,LINK CAIU
 FULL_SIGNAL,FULL SIGNAL ACHIEVED,SEÑAL COMPLETA LOGRADA,SINAL COMPLETO ALCANÇADO
-FIVE_NINES,FIVE NINES!,CINCO NUEVES!,CINCO NOVES!
 NOC_DASHBOARD,NOC DASHBOARD,PANEL NOC,PAINEL NOC
 NOC_UPTIME,UPTIME,TIEMPO ACTIVO,TEMPO ATIVO
 NOC_PKT_LOSS,PACKET LOSS,PAQUETES PERDIDOS,PACOTES PERDIDOS
@@ -76,7 +70,7 @@ RANK_2,Technician,Técnico,Técnico
 RANK_3,Senior,Sénior,Sênior
 RANK_4,Engineer,Ingeniero,Engenheiro
 RANK_5,Legend,Leyenda,Lenda
-RECORD,"%d wins, %d losses","%d ganadas, %d perdidas","%d vitórias, %d derrotas"
+RECORD,Wins: %d   Losses: %d,Ganadas: %d   Perdidas: %d,Vitórias: %d   Derrotas: %d
 CONF_NOTE,Simulated fights: the results are random,Peleas simuladas: los resultados son al azar,Lutas simuladas: os resultados são aleatórios
 CONF_AGAIN,ENTER Run again   |   ESC Back to menu,ENTER Repetir   |   ESC Volver al menú,ENTER Repetir   |   ESC Voltar ao menu
 CONF_START_HELP,ENTER Start   |   ESC Back to menu,ENTER Iniciar   |   ESC Volver al menú,ENTER Iniciar   |   ESC Voltar ao menu
@@ -123,3 +117,89 @@ KO_WINS_ROUND,%s WINS THE ROUND!,¡%s GANA LA RONDA!,%s VENCE A RODADA!
 KO_WINS_MATCH,%s WINS THE FIGHT!,¡%s GANA LA PELEA!,%s VENCE A LUTA!
 KO_DOUBLE,DOUBLE KO!,¡DOBLE KO!,DUPLO KO!
 KO_DRAW_MATCH,DRAW!,¡EMPATE!,EMPATE!
+SELECT_P1_KEYS,P1:  A/D choose   |   SPACE ready,P1:  A/D elegir   |   ESPACIO listo,P1:  A/D escolher   |   ESPAÇO pronto
+SELECT_P2_KEYS,"P2:  ←/→ choose   |   SHIFT ready   |   ESC back   |   Gamepad: A ready, B back","P2:  ←/→ elegir   |   SHIFT listo   |   ESC atrás   |   Mando: A listo, B atrás","P2:  ←/→ escolher   |   SHIFT pronto   |   ESC voltar   |   Controle: A pronto, B voltar"
+SELECT_JOIN_P2,P2: PRESS %s TO JOIN,P2: PRESIONA %s PARA UNIRTE,P2: APERTE %s PARA ENTRAR
+SELECT_JOIN_P1,P1: PRESS %s WHEN READY,P1: PRESIONA %s CUANDO ESTÉS LISTO,P1: APERTE %s QUANDO ESTIVER PRONTO
+SELECT_LONE_PAD,GAMEPAD: NOW CHOOSE FOR P1 AND PRESS A,MANDO: AHORA ELIGE POR P1 Y PRESIONA A,CONTROLE: AGORA ESCOLHA PELO P1 E APERTE A
+LOADOUT_P1_KEYS,P1:  W/S slot   |   A/D gear   |   SPACE ready,P1:  W/S ranura   |   A/D equipo   |   ESPACIO listo,P1:  W/S espaço   |   A/D equipamento   |   ESPAÇO pronto
+LOADOUT_P2_KEYS,"P2:  ↑/↓ slot   |   ←/→ gear   |   SHIFT ready   |   ESC back   |   Gamepad: A ready, B back","P2:  ↑/↓ ranura   |   ←/→ equipo   |   SHIFT listo   |   ESC atrás   |   Mando: A listo, B atrás","P2:  ↑/↓ espaço   |   ←/→ equipamento   |   SHIFT pronto   |   ESC voltar   |   Controle: A pronto, B voltar"
+LOADOUT_BROWSE,Browse with %s,Busca con %s,Procure com %s
+LOADOUT_SPECIAL,SPECIAL (%s): %s,ESPECIAL (%s): %s,ESPECIAL (%s): %s
+SLOT_RADIO,RADIO,RADIO,RÁDIO
+SLOT_ANTENNA,ANTENNA,ANTENA,ANTENA
+SLOT_ROUTER,ROUTER,ROUTER,ROTEADOR
+RARITY_COMMON,Common,Común,Comum
+RARITY_RARE,Rare,Raro,Raro
+RARITY_LEGENDARY,Legendary,Legendario,Lendário
+STAT_SPD,SPEED,VELOCIDAD,VELOCIDADE
+STAT_PWR,POWER,FUERZA,FORÇA
+STAT_RNG,RANGE,ALCANCE,ALCANCE
+STAT_DEF,DEFENSE,DEFENSA,DEFESA
+SPECIAL_LONG_RANGE_BEAM,Long range beam,Haz de largo alcance,Feixe de longo alcance
+SPECIAL_MASSIVE_MIMO,Massive burst,Ráfaga masiva,Rajada massiva
+SPECIAL_STABLE_LINK,Stable link shield,Escudo de enlace estable,Escudo de link estável
+SPECIAL_GPS_SYNC,GPS sprint,Sprint GPS,Sprint GPS
+SPECIAL_BEAM_FOCUS,Focused beam,Haz concentrado,Feixe concentrado
+SPECIAL_EDGE_ROUTING,Signal recovery,Recupera señal,Recupera sinal
+SPECIAL_QUICK_LINK,Quick dash,Embestida rápida,Investida rápida
+SPECIAL_FAST_ROUTING,Untouchable rush,Carrera intocable,Corrida intocável
+GEAR_LONG_AP,Long-range access point with GPS sync,Punto de acceso de largo alcance con sincronía GPS,Ponto de acesso de longo alcance com sincronia GPS
+GEAR_HIGH_GAIN,High-gain integrated antenna,Antena integrada de alta ganancia,Antena integrada de alto ganho
+GEAR_INDOOR_ROUTER,Enterprise-grade indoor router,Router de interior de nivel empresarial,Roteador interno de nível empresarial
+GEAR_MIMO_SECTOR,MU-MIMO sector with 14 antenna elements,Sector MU-MIMO con 14 elementos de antena,Setor MU-MIMO com 14 elementos de antena
+GEAR_MULTIUSER_AP,Multi-user MIMO access point with GPS sync,Punto de acceso MIMO multiusuario con sincronía GPS,Ponto de acesso MIMO multiusuário com sincronia GPS
+GEAR_OMNI_BEAM,360-degree beamforming antenna,Antena de 360 grados que dirige el haz,Antena de 360 graus que direciona o feixe
+GEAR_DUAL_BAND_AP,Triple-chain dual-band AP,Punto de acceso doble banda de tres cadenas,Ponto de acesso banda dupla de três cadeias
+GEAR_DISH,30dBi parabolic dish antenna,Antena parabólica de 30 dBi,Antena parabólica de 30 dBi
+GEAR_CORE_ROUTER,Core router with 10G ports,Router central con puertos de 10G,Roteador central com portas de 10G
+GEAR_LTE_BASE,Compact LTE base station,Estación base LTE compacta,Estação base LTE compacta
+GEAR_LTE_CPE,High-power LTE CPE with integrated antenna,CPE LTE de alta potencia con antena integrada,CPE LTE de alta potência com antena integrada
+GEAR_BILLING_ROUTER,AAA and billing router platform,Plataforma de router con AAA y cobranza,Plataforma de roteador com AAA e cobrança
+GEAR_LIGHT_CPE,Lightweight high-speed CPE,CPE ligero de alta velocidad,CPE leve de alta velocidade
+GEAR_60GHZ,60 GHz point-to-point link,Enlace punto a punto de 60 GHz,Link ponto a ponto de 60 GHz
+GEAR_BUDGET_ROUTER,Budget-friendly gigabit router,Router gigabit económico,Roteador gigabit econômico
+ARENA_TITLE,SELECT ARENA,ELIGE LA ARENA,ESCOLHA A ARENA
+ARENA_HAZARD,HAZARD,PELIGRO,PERIGO
+HAZARD_ROTATING_ANTENNA,rotating antenna,antena giratoria,antena giratória
+ARENA_WEATHER,WEATHER,CLIMA,CLIMA
+WEATHER_0,NORMAL,NORMAL,NORMAL
+WEATHER_1,NIGHT,NOCHE,NOITE
+WEATHER_2,STORM,TORMENTA,TEMPESTADE
+ARENA_KEYS,Arrows  Choose   |   W/S  Weather   |   ENTER  Fight   |   R  Random   |   ESC  Back,Flechas  Elegir   |   W/S  Clima   |   ENTER  Pelear   |   R  Al azar   |   ESC  Atrás,Setas  Escolher   |   W/S  Clima   |   ENTER  Lutar   |   R  Aleatória   |   ESC  Voltar
+ARENA_PAD,Gamepad:  stick choose   |   LB / RB weather   |   A fight   |   B back,Mando:  stick elegir   |   LB / RB clima   |   A pelear   |   B atrás,Controle:  analógico escolher   |   LB / RB clima   |   A lutar   |   B voltar
+RESULT_WINS,%s WINS!,¡GANA %s!,%s VENCE!
+RESULT_DRAW,DRAW!,¡EMPATE!,EMPATE!
+RESULT_LOCKED,P1: signal locked,P1: señal fijada,P1: sinal travado
+RESULT_LOST,P1: link down. Rematch?,P1: enlace caído. ¿Revancha?,P1: link caiu. Revanche?
+RESULT_EVEN,Nobody gave up an inch of spectrum,Nadie cedió ni un canal,Ninguém cedeu um canal
+RESULT_PERFECT,ZERO PACKET LOSS!,¡CERO PAQUETES PERDIDOS!,ZERO PACOTES PERDIDOS!
+RESULT_REWARDS,P1 REWARDS,PREMIOS DE P1,PRÊMIOS DO P1
+RESULT_SP,Signal points,Puntos de señal,Pontos de sinal
+RESULT_KT,Knowledge tokens,Fichas de conocimiento,Fichas de conhecimento
+RESULT_TOTAL,total %d,total %d,total %d
+RESULT_RANK_UP,RANK UP!,¡SUBISTE DE RANGO!,SUBIU DE NÍVEL!
+RESULT_NEXT_RANK,Next rank: %s,Siguiente rango: %s,Próximo nível: %s
+RESULT_WIN_COUNT,Wins: %d/%d,Ganadas: %d/%d,Vitórias: %d/%d
+RESULT_MAX_RANK,Highest rank reached,Rango máximo alcanzado,Nível máximo alcançado
+RESULT_KEYS,ENTER / A  Rematch   |   ESC / B  Menu,ENTER / A  Revancha   |   ESC / B  Menú,ENTER / A  Revanche   |   ESC / B  Menu
+UNLOCKED,UNLOCKED,DESBLOQUEASTE,DESBLOQUEADO
+TUTORIAL_TITLE,TRAINING,ENTRENAMIENTO,TREINO
+TUTORIAL_STEP,STEP %d OF %d,PASO %d DE %d,PASSO %d DE %d
+TUTORIAL_1_TITLE,"WELCOME, TECHNICIAN","BIENVENIDO, TÉCNICO","BEM-VINDO, TÉCNICO"
+TUTORIAL_1_TEXT,Your training starts now.,Tu entrenamiento empieza ahora.,Seu treino começa agora.
+TUTORIAL_2_TITLE,MOVE,MUÉVETE,MOVA-SE
+TUTORIAL_2_TEXT,Move around the arena. Try it!,Muévete por la arena. ¡Pruébalo!,Mova-se pela arena. Experimente!
+TUTORIAL_3_TITLE,JUMP,SALTA,PULE
+TUTORIAL_3_TEXT,Press again in the air for a double jump.,Presiona otra vez en el aire para un doble salto.,Aperte de novo no ar para um pulo duplo.
+TUTORIAL_4_TITLE,ATTACK,ATACA,ATAQUE
+TUTORIAL_4_TEXT,Every hit takes signal away from your rival.,Cada golpe le quita señal a tu rival.,Cada golpe tira sinal do seu rival.
+TUTORIAL_5_TITLE,SPECIAL,ESPECIAL,ESPECIAL
+TUTORIAL_5_TEXT,Each character and each piece of gear has its own.,Cada personaje y cada equipo tiene el suyo.,Cada personagem e cada equipamento tem o seu.
+TUTORIAL_6_TITLE,FULL SIGNAL COMBO,COMBO SEÑAL COMPLETA,COMBO SINAL COMPLETO
+TUTORIAL_6_TEXT,"Fight to fill the meter, then let it go!",Pelea para llenar el medidor ¡y suéltalo!,Lute para encher o medidor e solte!
+TUTORIAL_7_TITLE,YOU ARE READY!,¡ESTÁS LISTO!,VOCÊ ESTÁ PRONTO!
+TUTORIAL_7_TEXT,Choose %s in the menu and fight.,Elige %s en el menú y pelea.,Escolha %s no menu e lute.
+TUTORIAL_CONTINUE,ENTER / A  Continue,ENTER / A  Continuar,ENTER / A  Continuar
+TUTORIAL_TRY,Press any of these,Presiona cualquiera de estas,Aperte qualquer uma destas
+TUTORIAL_KEYS,ESC / B  Skip the training,ESC / B  Saltar el entrenamiento,ESC / B  Pular o treino
