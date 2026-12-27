@@ -101,7 +101,7 @@ func shots() -> void:
 	for i in 40:
 		await fr(1)
 		if f._fighter2.signal_percent <= 0.0: break
-	await fr(8); await shot("05_ko")
+	await fr(8); await shot("05_ko"); await fr(24); await shot("05_ko_crowd")   # half a second later the audience is up
 	f._round_over = false; f._round_over_timer = 99.0; f._round_winner = null; f._announce("", 10, Color.WHITE, 0.0)
 	f._p1_round_wins = 0; await fr(30)
 	# full signal combo

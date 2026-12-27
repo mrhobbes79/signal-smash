@@ -8,6 +8,8 @@ extends Node3D
 const RIDGE := preload("res://scripts/visual/shaders/ridge.gdshader")
 const SKYLINE := preload("res://scripts/visual/shaders/skyline.gdshader")
 const WATER := preload("res://scripts/visual/shaders/water.gdshader")
+const CROWD := preload("res://scripts/visual/shaders/crowd.gdshader")
+const SHOW_LIGHT := preload("res://scripts/visual/shaders/show_light.gdshader")
 const FRONT := -1.8
 const LOW := 0.5
 
@@ -18,6 +20,12 @@ var _spinners: Array[Array] = []  # [node, axis, radians per second]
 var _blinkers: Array[Array] = []  # [node, energy, seconds per turn, start]
 var _far_pieces: Array[MeshInstance3D] = []
 var _crowds: Array[MultiMeshInstance3D] = []
+var _audience: ShaderMaterial = null  # Of the people who watch the fight
+var _show: ShaderMaterial = null      # Of the lights that follow it
+var _lamps: Array[Dictionary] = []
+var _joy := 0.0    # 0 to 1: how much the audience cheers, and what is left of it
+var _surge := 0.0  # Same for the lights, that share the limit of flashes
+var _cheer := 0.0  # What the shader shows: it goes after _joy
 
 func setup(new_weather: int, sun_direction: Vector3) -> SetKit:
 	name = "Set"
@@ -49,10 +57,45 @@ func _process(delta: float) -> void:
 		var surf: Vector4 = blinker[0].get_instance_shader_parameter("surf")
 		surf.w = blinker[1] if fmod(t + blinker[3], blinker[2]) < blinker[2] * 0.5 else blinker[1] * 0.08
 		blinker[0].set_instance_shader_parameter("surf", surf)
+	if _audience:
+		_joy = move_toward(_joy, 0.0, delta * 0.45)
+		_cheer = lerpf(_cheer, _joy, 1.0 - exp(-delta * (3.0 if VisualQuality.reduced_motion else 9.0)))
+		_audience.set_shader_parameter("cheer", _cheer * (0.6 if VisualQuality.reduced_motion else 1.0))
+		_audience.set_shader_parameter("motion", 0.2 if VisualQuality.reduced_motion else 1.0)
+	if _show:
+		_surge = move_toward(_surge, 0.0, delta * 0.7)
+		_show.set_shader_parameter("power", 1.0 + _surge * 0.9)
 	_animate(t)
 
 func _animate(_t: float) -> void:
 	pass
+
+## Something worth it happened in the fight: 0.6 a heavy blow, 1 a KO
+func cheer(amount: float) -> void:
+	_joy = maxf(_joy, amount)
+	if _show and not VisualQuality.reduced_motion and FxPool.claim_flash() == 0:
+		_surge = maxf(_surge, amount)
+
+## Every frame, the feet of both fighters: each show light goes after one of them. It ends behind the one that is farther
+## from the camera, so no beam ever crosses a body
+func watch(feet: Array[Vector3]) -> void:
+	var t := Time.get_ticks_msec() / 1000.0
+	var z := minf(FRONT - 1.0, minf(feet[0].z, feet[1].z) - 1.1)
+	var follow := 1.0 - exp(-get_process_delta_time() * (0.7 if VisualQuality.reduced_motion else 3.0))
+	for lamp in _lamps:
+		var sway: float = 0.0 if VisualQuality.reduced_motion else 0.5 * sin(t * 0.7 + lamp.offset * 3.0)
+		lamp.x = lerpf(lamp.x, clampf(feet[lamp.who].x, -lamp.reach, lamp.reach) + lamp.offset + sway, follow)
+		_aim(lamp, Vector3(lamp.x, 0.03, z))
+
+func _aim(lamp: Dictionary, target: Vector3) -> void:
+	var from: Vector3 = lamp.from
+	var up := (from - target).normalized()
+	var side := up.cross(Vector3.BACK).normalized()
+	var turn := Basis(side, up, side.cross(up))
+	lamp.beam.transform = Transform3D(turn * Basis.from_scale(Vector3(lamp.wide, from.distance_to(target), lamp.wide)), (from + target) / 2.0)
+	lamp.head.transform = Transform3D(turn, from)
+	lamp.spot.position = target
+	lamp.spot.visible = target.z > lamp.back
 
 ## One value for each weather: normal, night and storm
 func by_weather(day: float, night: float, storm: float) -> float:
@@ -106,11 +149,12 @@ func add_cloth(kit: MeshKit, sway: float, tiles := 0.8) -> MeshInstance3D:
 ## What holds a platform: legs, beams and the trim of its four edges. One mesh each per platform, so they fade with it
 ## when it covers a fighter (see _find_occluders in fight_test.gd). The only thing allowed in front of FRONT.
 ## The trim is light and never fades away: it says where to land. `energy` keeps it visible at night, or makes it neon.
-## `more` adds pieces to the support.
+## `more` adds pieces to the support. Without thickness it has no legs, only those pieces.
 func add_deck(center: Vector3, size: Vector2, frame: Color, thickness: float, trim: Color, energy := 0.45,
 		surface := MeshKit.METAL, more := Callable()) -> void:
 	var kit := MeshKit.new().use(frame, surface)
-	legs(kit, center, size, thickness)
+	if thickness > 0.0:
+		legs(kit, center, size, thickness)
 	if more.is_valid():
 		more.call(kit)
 	add(kit, 0.5).set_meta("deck", center)
@@ -252,6 +296,70 @@ func add_crowd(mesh: Mesh, places: Array[Transform3D], colors: Array[Color], mat
 		_crowds.append(crowd)
 	return crowd
 
+## People who watch the fight, at `spots` (their feet), looking at the fight. They react to cheer()
+func add_audience(spots: Array[Vector3], clothes: Array[Color], rim: Color, seed_number: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_number
+	for i in range(spots.size() - 1, 0, -1):  # The low quality draws the first ones: they come from everywhere
+		var other := rng.randi_range(0, i)
+		var spot := spots[i]
+		spots[i] = spots[other]
+		spots[other] = spot
+	var places: Array[Transform3D] = []
+	var colors: Array[Color] = []
+	for spot in spots:
+		var tall := rng.randf_range(0.90, 1.14)
+		var turn := Basis(Vector3.UP, atan2(-spot.x, 6.0 - spot.z) + rng.randf_range(-0.3, 0.3))
+		places.append(Transform3D(turn * Basis.from_scale(Vector3(rng.randf_range(0.92, 1.18), tall, 1.0)), spot))
+		colors.append(clothes[rng.randi() % clothes.size()].darkened(rng.randf_range(0.0, 0.25)))
+	if _audience == null:
+		_audience = ShaderMaterial.new()
+		_audience.shader = CROWD
+		_audience.set_shader_parameter("rim", rim)
+	add_crowd(_person(), places, colors, _audience)
+
+static func _person() -> ArrayMesh:
+	var kit := MeshKit.new()
+	kit.use(Color(0.55, 0.55, 0.6), 0).box(Vector3(0.32, 0.72, 0.22), at(Vector3(0, 0.36, 0)), 0.0)
+	kit.use(Color.WHITE, 0).box(Vector3(0.34, 0.66, 0.26), at(Vector3(0, 1.03, 0)), 0.0, 1.32)
+	kit.use(Color(0.8, 0.8, 0.85), 0).ball(0.155, Vector3(0, 1.56, 0), 6)
+	for side: float in [-1.0, 1.0]:
+		kit.use(Color(0.85, 0.85, 0.9), 1).box(Vector3(0.10, 0.62, 0.11), at(Vector3(side * 0.27, 0.99, 0)), 0.0)
+	return kit.mesh()
+
+## A lamp that hangs at `from` and follows the fighter `who` (0 or 1), `offset` metres to its side.
+## `back`: where the floor of the arena ends behind. `reach`: how far to the sides it goes
+func add_show_light(from: Vector3, who: int, offset: float, color: Color, wide: float, back: float, reach: float, body := Color("#20242E")) -> void:
+	if _show == null:
+		_show = ShaderMaterial.new()
+		_show.shader = SHOW_LIGHT
+	var cone := CylinderMesh.new()
+	cone.top_radius = 0.09
+	cone.bottom_radius = 0.5
+	cone.height = 1.0
+	cone.radial_segments = 14
+	cone.rings = 1
+	cone.cap_top = false
+	cone.cap_bottom = false
+	var disc := PlaneMesh.new()
+	var pieces: Array[MeshInstance3D] = []
+	for mesh: Mesh in [cone, disc]:
+		var piece := MeshInstance3D.new()
+		piece.mesh = mesh
+		piece.material_override = _show
+		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.set_instance_shader_parameter("color", color)
+		piece.set_instance_shader_parameter("spot", float(mesh == disc))
+		add_child(piece)
+		pieces.append(piece)
+	disc.size = Vector2.ONE
+	pieces[1].scale = Vector3(wide * 1.5, 1.0, wide * 0.8)
+	var kit := MeshKit.new().use(body, MeshKit.METAL).cyl(0.17, 0.42, at(Vector3(0, 0.08, 0)), 8, 0.12).box(Vector3(0.46, 0.08, 0.08), at(Vector3(0, 0.1, 0)), 0.0)
+	var lamp := {"from": from, "who": who, "offset": offset, "x": offset, "wide": wide, "back": back + wide * 0.4, "reach": reach, "beam": pieces[0], "spot": pieces[1],
+		"head": add_far(kit)}
+	_lamps.append(lamp)
+	_aim(lamp, Vector3(offset, 0.03, FRONT - 1.0))
+
 # ─── Props that several arenas use ──────────────────────────────────────
 
 ## Antenna tower with sector panels, two microwave drums and a red beacon
@@ -270,6 +378,60 @@ func add_tower(base: Vector3, height: float, wide := 0.34, turn := 0.0, color :=
 		kit.use(Color("#FF7A1A"), MeshKit.PLASTIC).cyl(drum[1] * 0.35, 0.22, Transform3D(way, place), 8)
 	add(kit, 0.8)
 	add_glow(MeshKit.new().use(Color("#FF2A1E"), MeshKit.PLASTIC).ball(0.085, base + Vector3(0, height + 0.9, 0), 8), 6.0, 1.6, turn)
+
+## Square truss from a to b: four tubes and a zigzag on the two sides that the camera sees
+static func truss(kit: MeshKit, a: Vector3, b: Vector3, side := 0.34, thick := 0.035) -> void:
+	var way := (b - a).normalized()
+	var u := way.cross(Vector3.UP if absf(way.y) < 0.9 else Vector3.BACK).normalized() * side / 2.0
+	var v := way.cross(u).normalized() * side / 2.0
+	for corner: Vector3 in [u + v, u - v, -u + v, -u - v]:
+		kit.tube([a + corner, b + corner], [thick], 4)
+	var steps := maxi(2, int(a.distance_to(b) / (side * 1.6)))
+	for i in steps:
+		var from := a.lerp(b, i / float(steps))
+		var to := a.lerp(b, (i + 1) / float(steps))
+		var flip := 1.0 if i % 2 else -1.0
+		kit.tube([from + u + v * flip, to + u - v * flip], [thick * 0.6], 3)
+		kit.tube([from - u + v * flip, to - u - v * flip], [thick * 0.6], 3)
+		kit.tube([from + u * flip - v, to - u * flip - v], [thick * 0.6], 3)
+
+## Icons for the signs: "signal", "bars", "bolt", "wifi" or "gear". Flat, `size` metres tall, facing the way of `place`
+static func icon(kit: MeshKit, kind: String, place: Transform3D, size: float) -> void:
+	var k := size / 2.0
+	var bar := func(x: float, y: float, w: float, h: float, turn := 0.0) -> void:
+		kit.box(Vector3(w, h, 0.05) * Vector3(size, size, 1.0), place * at(Vector3(x * size, y * size, 0), Vector3(0, 0, turn)), 0.0)
+	match kind:
+		"signal", "wifi":  # Arcs from a dot: to both sides or upwards
+			var sides: Array = [0.0, PI] if kind == "signal" else [PI / 2.0]
+			kit.ball(k * 0.18, place * Vector3(0, 0.0 if kind == "signal" else -k * 0.7, 0), 6)
+			for side: float in sides:
+				for ring in 3:
+					var arc := PackedVector3Array()
+					for i in 6:
+						var a := side + lerpf(-0.75, 0.75, i / 5.0)
+						arc.append(place * (Vector3(cos(a), sin(a), 0) * k * (0.42 + ring * (0.29 if kind == "signal" else 0.45)) - Vector3(0, 0.0 if kind == "signal" else k * 0.7, 0)))
+					kit.tube(arc, [size * 0.045], 4)
+		"bars":
+			for i in 4:
+				bar.call(-0.36 + i * 0.24, -0.5 + (0.25 + i * 0.25) / 2.0, 0.17, 0.25 + i * 0.25)
+		"bolt":
+			bar.call(0.06, 0.22, 0.17, 0.56, -24.0)
+			bar.call(0.0, 0.0, 0.46, 0.13, 14.0)
+			bar.call(-0.06, -0.22, 0.17, 0.56, -24.0)
+		"gear":
+			for i in 4:
+				bar.call(0.0, 0.0, 0.2, 0.95, i * 45.0)
+			kit.cyl(k * 0.66, 0.06, place * at(Vector3.ZERO, Vector3(90, 0, 0)), 12)
+
+## Word for a sign, `size` metres tall, facing the way of `place`
+static func word(kit: MeshKit, text: String, place: Transform3D, size: float, color: Color) -> void:
+	var letters := TextMesh.new()
+	letters.text = text
+	letters.font_size = 64
+	letters.pixel_size = size / 46.0
+	letters.depth = 0.05
+	letters.curve_step = 8.0
+	kit.append_mesh(letters, place, color, MeshKit.PLASTIC)
 
 ## Two legs with a cross behind a platform, and a beam under its front edge
 static func legs(kit: MeshKit, center: Vector3, size: Vector2, thickness := 0.12, floor_y := 0.0) -> void:

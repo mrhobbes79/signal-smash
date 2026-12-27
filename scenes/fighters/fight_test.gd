@@ -264,158 +264,13 @@ func _build_arena_miami() -> void:
 	_build_hazard()
 
 func _build_arena_wispa() -> void:
-	## WISPA Convention Center — Vendor booths as platforms, stage, event lighting
-	# Main convention floor
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(18.0, 0.5, 9.0), Color("#1D4ED8"))
-	# Vendor booth platforms
-	_add_one_way_platform(Vector3(-5.5, 1.5, 0), Vector3(3.5, 0.3, 3.0), Color("#1E40AF"))
-	_add_one_way_platform(Vector3(5.5, 1.5, 0), Vector3(3.5, 0.3, 3.0), Color("#1E40AF"))
-	# Stage platform (center elevated)
-	_add_one_way_platform(Vector3(0, 3.0, 0), Vector3(5.0, 0.4, 3.5), Color("#3B82F6"))
-	# 8 vendor booth walls with different brand colors
-	var booth_colors := [Color("#1E40AF"), Color("#3B82F6"), Color("#7C3AED"), Color("#059669"),
-		Color("#DC2626"), Color("#F59E0B"), Color("#06B6D4"), Color("#EC4899")]
-	var booth_names_colors := [Color("#F8FAFC"), Color("#FDE68A"), Color("#A5F3FC"), Color("#BBF7D0"),
-		Color("#FECDD3"), Color("#FDE68A"), Color("#E0F2FE"), Color("#FCE7F3")]
-	for i in range(8):
-		var bx: float = -7.0 + i * 2.2
-		var booth := ProceduralMesh.create_box(Vector3(1.8, 2.5, 0.5), booth_colors[i])
-		booth.position = Vector3(bx, 1.25, -3.5)
-		add_child(booth)
-		# Banner on top
-		var banner := ProceduralMesh.create_box(Vector3(2.0, 0.5, 0.08), booth_names_colors[i])
-		banner.position = Vector3(bx, 2.75, -3.5)
-		add_child(banner)
-		# Table in front of booth
-		var table := ProceduralMesh.create_box(Vector3(1.5, 0.6, 0.6), Color("#E5E7EB"))
-		table.position = Vector3(bx, 0.3, -2.8)
-		add_child(table)
-		# Brochures/items on table (small colored boxes)
-		for bri in range(2):
-			var brochure := ProceduralMesh.create_box(Vector3(0.2, 0.08, 0.15), booth_colors[i].lightened(0.3))
-			brochure.position = Vector3(bx - 0.3 + bri * 0.5, 0.65, -2.8)
-			add_child(brochure)
-	# Registration desk (near entrance area)
-	var reg_desk := ProceduralMesh.create_box(Vector3(3.0, 1.0, 0.8), Color("#1E293B"))
-	reg_desk.position = Vector3(-7.0, 0.5, 3.5)
-	add_child(reg_desk)
-	# Registration sign
-	var reg_sign := ProceduralMesh.create_box(Vector3(2.5, 0.5, 0.05), Color("#3B82F6"))
-	reg_sign.position = Vector3(-7.0, 1.3, 3.1)
-	add_child(reg_sign)
-	# Badge printer (small box on desk)
-	var badge_printer := ProceduralMesh.create_box(Vector3(0.4, 0.25, 0.3), Color("#374151"))
-	badge_printer.position = Vector3(-7.5, 1.15, 3.5)
-	add_child(badge_printer)
-	# Printer status LED
-	var printer_led := ProceduralMesh.create_sphere(0.03, 4, Color("#22C55E"))
-	printer_led.position = Vector3(-7.5, 1.3, 3.34)
-	add_child(printer_led)
-	# Badge stack
-	var badges := ProceduralMesh.create_box(Vector3(0.3, 0.15, 0.2), Color("#F8FAFC"))
-	badges.position = Vector3(-6.5, 1.08, 3.5)
-	add_child(badges)
-	# Big projection screen backdrop
-	var screen := ProceduralMesh.create_box(Vector3(10.0, 5.0, 0.2), Color("#0F172A"))
-	screen.position = Vector3(0, 5.0, -5.0)
-	add_child(screen)
-	# Animated glow border on screen
-	var glow_top := ProceduralMesh.create_box(Vector3(10.2, 0.12, 0.1), Color("#06B6D4"))
-	glow_top.position = Vector3(0, 7.55, -4.88)
-	add_child(glow_top)
-	var glow_bot := ProceduralMesh.create_box(Vector3(10.2, 0.12, 0.1), Color("#06B6D4"))
-	glow_bot.position = Vector3(0, 2.45, -4.88)
-	add_child(glow_bot)
-	var glow_l := ProceduralMesh.create_box(Vector3(0.12, 5.2, 0.1), Color("#06B6D4"))
-	glow_l.position = Vector3(-5.05, 5.0, -4.88)
-	add_child(glow_l)
-	var glow_r := ProceduralMesh.create_box(Vector3(0.12, 5.2, 0.1), Color("#06B6D4"))
-	glow_r.position = Vector3(5.05, 5.0, -4.88)
-	add_child(glow_r)
-	# SIGNAL SMASH on screen (colored accent bars)
-	var bar1 := ProceduralMesh.create_box(Vector3(4.0, 0.3, 0.1), Color("#06B6D4"))
-	bar1.position = Vector3(-1.5, 6.5, -4.85)
-	add_child(bar1)
-	var bar2 := ProceduralMesh.create_box(Vector3(3.5, 0.3, 0.1), Color("#F59E0B"))
-	bar2.position = Vector3(1.5, 6.0, -4.85)
-	add_child(bar2)
-	# Screen content lines
-	for scl_i in range(4):
-		var scl := ProceduralMesh.create_box(Vector3(3.0 + scl_i * 0.5, 0.15, 0.05), Color("#3B82F6"))
-		scl.position = Vector3(0, 4.0 + scl_i * 0.5, -4.88)
-		add_child(scl)
-	# Balloon decorations (colored spheres floating)
-	var balloon_colors := [Color("#DC2626"), Color("#3B82F6"), Color("#22C55E"), Color("#F59E0B"),
-		Color("#A855F7"), Color("#EC4899")]
-	for bi in range(6):
-		var balloon := ProceduralMesh.create_sphere(0.3, 6, balloon_colors[bi])
-		balloon.position = Vector3(-6.0 + bi * 2.8, 7.0 + fmod(bi * 0.7, 1.5), -1.0 + fmod(bi * 0.5, 2.0))
-		add_child(balloon)
-		# Balloon string
-		var bstr := ProceduralMesh.create_cylinder(0.01, 1.5, 4, Color("#D1D5DB"))
-		bstr.position = balloon.position + Vector3(0, -1.0, 0)
-		add_child(bstr)
-	# Floor markings (aisle lines)
-	for fm_i in range(3):
-		var fl_mark := ProceduralMesh.create_box(Vector3(0.1, 0.02, 9.0), Color("#F59E0B"))
-		fl_mark.position = Vector3(-4.0 + fm_i * 4.0, 0.02, 0)
-		add_child(fl_mark)
-	# Cross aisle marks
-	for fm_i in range(2):
-		var fl_cross := ProceduralMesh.create_box(Vector3(18.0, 0.02, 0.1), Color("#F59E0B"))
-		fl_cross.position = Vector3(0, 0.02, -2.0 + fm_i * 4.0)
-		add_child(fl_cross)
-	# Swag table (right side)
-	var swag_table := ProceduralMesh.create_box(Vector3(2.5, 0.7, 0.8), Color("#E5E7EB"))
-	swag_table.position = Vector3(7.5, 0.35, 3.0)
-	add_child(swag_table)
-	# Swag items (t-shirts, stickers — small colored boxes)
-	var swag_colors := [Color("#3B82F6"), Color("#DC2626"), Color("#22C55E"), Color("#F59E0B")]
-	for sw_i in range(4):
-		var swag := ProceduralMesh.create_box(Vector3(0.35, 0.15, 0.25), swag_colors[sw_i])
-		swag.position = Vector3(6.8 + sw_i * 0.5, 0.78, 3.0)
-		add_child(swag)
-	# Coffee station
-	var coffee_table := ProceduralMesh.create_box(Vector3(1.8, 0.7, 0.6), Color("#78350F"))
-	coffee_table.position = Vector3(7.5, 0.35, 1.0)
-	add_child(coffee_table)
-	# Coffee machine
-	var coffee_machine := ProceduralMesh.create_box(Vector3(0.4, 0.5, 0.3), Color("#1F2937"))
-	coffee_machine.position = Vector3(7.2, 0.95, 1.0)
-	add_child(coffee_machine)
-	# Coffee cups
-	for cc_i in range(3):
-		var cup := ProceduralMesh.create_cylinder(0.06, 0.12, 6, Color("#F8FAFC"))
-		cup.position = Vector3(7.6 + cc_i * 0.25, 0.78, 1.0)
-		add_child(cup)
-	# Networking lounge area (back right)
-	for ch_i in range(4):
-		var chair := ProceduralMesh.create_box(Vector3(0.5, 0.5, 0.5), Color("#6B7280"))
-		chair.position = Vector3(5.5 + (ch_i % 2) * 1.5, 0.25, 3.5 + int(ch_i / 2) * 1.2)
-		add_child(chair)
-		var cushion := ProceduralMesh.create_box(Vector3(0.45, 0.08, 0.45), Color("#3B82F6"))
-		cushion.position = Vector3(5.5 + (ch_i % 2) * 1.5, 0.54, 3.5 + int(ch_i / 2) * 1.2)
-		add_child(cushion)
-	# Small coffee table in lounge
-	var lounge_table := ProceduralMesh.create_cylinder(0.4, 0.4, 6, Color("#374151"))
-	lounge_table.position = Vector3(6.25, 0.2, 4.1)
-	add_child(lounge_table)
-	# Spotlights (colored spheres above)
-	for i in range(7):
-		var spot_color: Color = [Color("#FBBF24"), Color("#F472B6"), Color("#06B6D4"), Color("#FBBF24"),
-			Color("#A855F7"), Color("#22C55E"), Color("#FBBF24")][i]
-		var spot := ProceduralMesh.create_sphere(0.2, 6, spot_color)
-		spot.position = Vector3(-6.0 + i * 2.0, 8.0, -2.0)
-		add_child(spot)
-	# Convention ceiling
-	var conv_ceiling := ProceduralMesh.create_platform(20.0, 12.0, 0.1, Color("#1E293B"))
-	conv_ceiling.position.y = 9.0
-	add_child(conv_ceiling)
-	# Ceiling trusses
-	for tr_i in range(4):
-		var truss := ProceduralMesh.create_box(Vector3(20.0, 0.15, 0.15), Color("#6B7280"))
-		truss.position = Vector3(0, 8.5, -3.0 + tr_i * 2.5)
-		add_child(truss)
+	# Raised stage in the middle of the exhibition hall
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(18.0, 0.5, 9.0), Color("#3566B8"))
+	# Roofs of two booths
+	_add_one_way_platform(Vector3(-5.5, 1.5, 0), Vector3(3.5, 0.3, 3.0), Color("#C8503C"))
+	_add_one_way_platform(Vector3(5.5, 1.5, 0), Vector3(3.5, 0.3, 3.0), Color("#1C8C84"))
+	# Deck of a truss that hangs from the ceiling
+	_add_one_way_platform(Vector3(0, 3.0, 0), Vector3(5.0, 0.4, 3.5), Color("#5E6E88"))
 	_build_hazard()
 
 func _build_hazard() -> void:
@@ -880,8 +735,10 @@ func _trigger_hit_stop(duration: float = 0.05, time_scale: float = 0.05) -> void
 	Engine.time_scale = time_scale
 	_hit_stop_end_ms = Time.get_ticks_msec() + int(duration * 1000.0)
 
-## Short move towards the fighters
+## A heavy blow or a KO: short move towards the fighters, and the audience cheers
 func _trigger_push() -> void:
+	if _visual._set:
+		_visual._set.cheer(1.0 if _round_over else 0.6)
 	if not VisualQuality.reduced_motion:
 		_camera_push = 1.0
 
