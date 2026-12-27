@@ -65,12 +65,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Text input mode — when typing company name, capture ALL letters first
 	if _active_field == 0:
 		match event.keycode:
-			KEY_UP, KEY_W:
+			KEY_UP:
 				_active_field = 2
 				if AudioManager:
 					AudioManager.play_sfx("menu_move")
 				return
-			KEY_DOWN, KEY_S:
+			KEY_DOWN:
 				_active_field = 1
 				if AudioManager:
 					AudioManager.play_sfx("menu_move")
@@ -88,7 +88,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
 				return
 			_:
-				# ALL other keys go to text input (including A and D!)
+				# ALL other keys go to text input (including WASD!)
 				_handle_text_input(event)
 				return
 
