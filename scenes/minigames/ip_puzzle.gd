@@ -12,7 +12,9 @@ const WRONG_PTS: float = -20.0
 const TOTAL_PUZZLES: int = 5
 const OCTET_MIN: int = 0
 const OCTET_MAX: int = 255
-const VALUE_CHANGE_COOLDOWN: float = 0.08
+const VALUE_CHANGE_COOLDOWN: float = 0.05
+const HOLD_REPEAT_DELAY: float = 0.25  # Before a held key starts repeating
+const HOLD_FAST_AFTER: float = 0.6     # From here a held key jumps to the next multiple of 10
 
 var _base: Node3D
 
@@ -26,6 +28,8 @@ var _player_selected_octet: Dictionary = {}  # { pid: int } — 0-3
 var _player_puzzle_index: Dictionary = {}    # { pid: int }
 var _player_completed: Dictionary = {}       # { pid: int } — count of completed puzzles
 var _player_value_timer: Dictionary = {}     # { pid: float }
+var _player_hold_time: Dictionary = {}       # { pid: float } — how long up/down has been held
+var _player_hold_dir: Dictionary = {}        # { pid: int } — 1, -1, or 0 when released
 var _player_flash: Dictionary = {}           # { pid: float } — feedback flash
 var _player_flash_color: Dictionary = {}     # { pid: Color }
 
@@ -58,6 +62,8 @@ func start(player_ids: Array) -> void:
 		_player_puzzle_index[pid] = 0
 		_player_completed[pid] = 0
 		_player_value_timer[pid] = 0.0
+		_player_hold_time[pid] = 0.0
+		_player_hold_dir[pid] = 0
 		_player_flash[pid] = 0.0
 		_player_flash_color[pid] = Color.WHITE
 
@@ -111,43 +117,56 @@ func _process(delta: float) -> void:
 func _process_inputs(delta: float) -> void:
 	# P1
 	if 1 in _base.player_ids:
-		_player_value_timer[1] -= delta
 		if Input.is_action_just_pressed("move_left"):
-			_player_selected_octet[1] = maxi(_player_selected_octet[1] - 1, 0)
+			_select_octet(1, -1)
 			if AudioManager:
 				AudioManager.play_sfx("align_beep")
 		if Input.is_action_just_pressed("move_right"):
-			_player_selected_octet[1] = mini(_player_selected_octet[1] + 1, 3)
+			_select_octet(1, 1)
 			if AudioManager:
 				AudioManager.play_sfx("align_beep")
-		if Input.is_action_pressed("move_forward") and _player_value_timer[1] <= 0.0:
-			_adjust_octet(1, 1)
-			_player_value_timer[1] = VALUE_CHANGE_COOLDOWN
-		if Input.is_action_pressed("move_back") and _player_value_timer[1] <= 0.0:
-			_adjust_octet(1, -1)
-			_player_value_timer[1] = VALUE_CHANGE_COOLDOWN
+		_hold_value(1, int(Input.is_action_pressed("move_forward")) - int(Input.is_action_pressed("move_back")), delta)
 		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump"):
 			_submit_answer(1)
 
 	# P2
 	if 2 in _base.player_ids:
-		_player_value_timer[2] -= delta
 		if _p2_just_pressed(KEY_LEFT):
-			_player_selected_octet[2] = maxi(_player_selected_octet[2] - 1, 0)
+			_select_octet(2, -1)
 			if AudioManager:
 				AudioManager.play_sfx("align_beep")
 		if _p2_just_pressed(KEY_RIGHT):
-			_player_selected_octet[2] = mini(_player_selected_octet[2] + 1, 3)
+			_select_octet(2, 1)
 			if AudioManager:
 				AudioManager.play_sfx("align_beep")
-		if Input.is_key_pressed(KEY_UP) and _player_value_timer[2] <= 0.0:
-			_adjust_octet(2, 1)
-			_player_value_timer[2] = VALUE_CHANGE_COOLDOWN
-		if Input.is_key_pressed(KEY_DOWN) and _player_value_timer[2] <= 0.0:
-			_adjust_octet(2, -1)
-			_player_value_timer[2] = VALUE_CHANGE_COOLDOWN
+		_hold_value(2, int(Input.is_key_pressed(KEY_UP)) - int(Input.is_key_pressed(KEY_DOWN)), delta)
 		if _p2_just_pressed(KEY_L) or _p2_just_pressed(KEY_SHIFT):
 			_submit_answer(2)
+
+func _select_octet(pid: int, direction: int) -> void:
+	_player_selected_octet[pid] = clampi(_player_selected_octet[pid] + direction, 0, 3)
+	_player_hold_dir[pid] = 0  # A key still held starts slow again on the new octet
+
+## A tap moves exactly 1. Holding repeats by 1, then by tens.
+func _hold_value(pid: int, direction: int, delta: float) -> void:
+	if direction != _player_hold_dir[pid]:
+		_player_hold_dir[pid] = direction
+		_player_hold_time[pid] = 0.0
+		_player_value_timer[pid] = HOLD_REPEAT_DELAY
+		_adjust_octet(pid, direction)
+		return
+	if direction == 0:
+		return
+	_player_hold_time[pid] += delta
+	_player_value_timer[pid] -= delta
+	if _player_value_timer[pid] > 0.0:
+		return
+	_player_value_timer[pid] = VALUE_CHANGE_COOLDOWN
+	var step: int = 1
+	if _player_hold_time[pid] >= HOLD_FAST_AFTER:
+		var value: int = _player_octets[pid][_player_selected_octet[pid]]
+		step = 10 - posmod(value * direction, 10)
+	_adjust_octet(pid, direction * step)
 
 func _adjust_octet(pid: int, direction: int) -> void:
 	var idx: int = _player_selected_octet[pid]
