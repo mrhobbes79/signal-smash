@@ -12,6 +12,8 @@ const FRICTION: float = 0.85
 const AIR_FRICTION: float = 0.95
 const MAX_FALL_SPEED: float = 25.0
 
+const BODY_TURN: float = 68.0  ## Degrees from the camera: almost in profile, with the face visible
+
 ## Combat constants
 const KNOCKBACK_BASE: float = 4.0
 const KNOCKBACK_GROWTH: float = 0.04
@@ -24,6 +26,7 @@ var damage_accumulated: float = 0.0  ## Smash-style: more damage = more knockbac
 ## State
 var player_id: int = 0
 var facing_right: bool = true
+var rival: CharacterBody3D = null
 var can_double_jump: bool = true
 var drop_through_timer: float = 0.0
 var is_grounded: bool = false
@@ -69,7 +72,6 @@ var _buttons_just_pressed: Dictionary = {}  ## Presses visible to the states thi
 
 ## References
 @onready var state_machine: StateMachine = $StateMachine
-@onready var model: Node3D = $Model
 @onready var hurtbox: Area3D = $Hurtbox
 
 func _ready() -> void:
@@ -159,15 +161,20 @@ func read_input() -> void:
 		input_direction.x = Input.get_axis("move_left", "move_right")
 		input_direction.z = Input.get_axis("move_forward", "move_back")
 
-	# Update facing direction
-	if input_direction.x > 0.1:
-		facing_right = true
-		if model:
-			model.rotation_degrees.y = 0.0
-	elif input_direction.x < -0.1:
-		facing_right = false
-		if model:
-			model.rotation_degrees.y = 180.0
+	# Face where it walks; standing still, face the rival
+	if absf(input_direction.x) > 0.1:
+		set_facing(input_direction.x > 0.0)
+	else:
+		face_rival()
+
+## Turns the visible body. The hitbox is outside of it, so it reaches the same to both sides.
+func set_facing(right: bool) -> void:
+	facing_right = right
+	$Model/Body.rotation_degrees.y = BODY_TURN if right else -BODY_TURN
+
+func face_rival() -> void:
+	if rival and absf(rival.global_position.x - global_position.x) > 0.1:
+		set_facing(rival.global_position.x > global_position.x)
 
 ## Check if a gamepad button was just pressed for this fighter's device
 func is_device_button_pressed(button: int) -> bool:

@@ -27,7 +27,7 @@ var _spectator_hud: CanvasLayer
 var _pause_menu: CanvasLayer
 var _fight_over: bool = false
 var _fight_over_timer: float = 0.0
-var _attack_effects: Array = []  # Array of {pos, timer, type, color}
+var _attack_effects: Array = []  # Array of {star, sparks, spark_dirs, timer, max_time}
 
 # Round system (best of 3)
 var _round: int = 1
@@ -1266,11 +1266,14 @@ func _build_fighters() -> void:
 
 	var p2 := GameMgr.get_p2()
 	_fighter2 = _create_fighter(2, Vector3(3.0, 1.0, 0.0), p2["color"], p2["secondary"], p2["accent"], p2["name"])
-	_fighter2.set("facing_right", false)
 	add_child(_fighter2)
 	_fighter2.stats = p2["stats"]
 	_apply_equipment(_fighter2, GameMgr.p2_equipment)
 	_fighter2.add_to_group("fighters")
+	_fighter1.rival = _fighter2
+	_fighter2.rival = _fighter1
+	_fighter1.face_rival()
+	_fighter2.face_rival()
 
 	# P2 shares the keyboard: arrows to move, its own keys for the rest
 	_fighter2.uses_arrow_keys = true
@@ -1322,18 +1325,27 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 	# Model (detailed procedural character)
 	var model_node := Node3D.new()
 	model_node.name = "Model"
+	var body := Node3D.new()  # What turns and leans; the hitbox and the name do not
+	body.name = "Body"
+	model_node.add_child(body)
 
 	match fighter_name:
 		"RICO":
-			_build_rico_model(model_node, primary, secondary, accent)
+			_build_rico_model(body, primary, secondary, accent)
 		"ING. VERO":
-			_build_vero_model(model_node, primary, secondary, accent)
+			_build_vero_model(body, primary, secondary, accent)
 		"DON AURELIO":
-			_build_aurelio_model(model_node, primary, secondary, accent)
+			_build_aurelio_model(body, primary, secondary, accent)
 		"MORXEL":
-			_build_morxel_model(model_node, primary, secondary, accent)
+			_build_morxel_model(body, primary, secondary, accent)
 		_:
-			_build_rico_model(model_node, primary, secondary, accent)
+			_build_rico_model(body, primary, secondary, accent)
+
+	var slash := _create_slash(accent)
+	slash.name = "Slash"
+	slash.position.y = 0.8  # The height of the hitbox
+	slash.visible = false
+	body.add_child(slash)
 
 	# Name label
 	var label := Label3D.new()
@@ -1376,12 +1388,6 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 	hitbox_shape.position = Vector3(0.0, 0.8, 0.0)
 	hitbox.add_child(hitbox_shape)
 
-	# Hitbox visual (red box, visible when active)
-	var hit_visual := ProceduralMesh.create_box(Vector3(1.4, 0.8, 1.4), Color(1, 0, 0, 0.4))
-	hit_visual.position = Vector3(0.0, 0.8, 0.0)
-	hit_visual.visible = false
-	hitbox.add_child(hit_visual)
-
 	# Track which targets have been hit per attack swing (reset in attack_state.enter)
 	var hit_targets: Array = []
 	hitbox.set_meta("hit_targets", hit_targets)
@@ -1401,9 +1407,9 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 				var kb: float = ATTACK_KNOCKBACK * fighter.get_damage_multiplier()
 				target.take_damage(dmg, fighter.global_position, kb)
 				# Visual attack effect
-				var hit_pos: Vector3 = (fighter.global_position + target.global_position) / 2.0
+				var hit_pos: Vector3 = fighter.global_position.lerp(target.global_position, 0.8)
 				hit_pos.y += 0.8
-				_spawn_attack_effect(hit_pos, fighter)
+				_spawn_attack_effect(hit_pos)
 				# Charge attacker's combo meter
 				fighter.combo_meter = minf(fighter.combo_meter + fighter.COMBO_HIT_CHARGE, fighter.COMBO_MAX)
 				# Hit SFX
@@ -1414,7 +1420,6 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 				print("[FIGHT] P%d hit P%d for %.1f dmg! Target signal: %.0f%%" % [
 					fighter.player_id, target.player_id, dmg, target.signal_percent])
 	)
-	# Hitbox is child of Model so it rotates with facing direction
 	model_node.add_child(hitbox)
 
 	# State machine
@@ -1465,6 +1470,25 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 	fighter.collision_mask = 1 | (1 << 8)  # Scan layer 1 (ground) + layer 9 (one-way platforms)
 
 	return fighter
+
+## Crescent in front of the body (+Z), widest in the middle and fading at the tail
+func _create_slash(color: Color) -> MeshInstance3D:
+	const STEPS: int = 14
+	const RADIUS: float = 1.0
+	var vertices: PackedVector3Array = []
+	var colors: PackedColorArray = []
+	for i in range(STEPS):
+		var quad: PackedVector3Array = []
+		for j in [i, i + 1]:
+			var angle: float = lerpf(1.35, -0.75, float(j) / STEPS)
+			var inner: float = RADIUS * (1.0 - 0.42 * sin(PI * j / STEPS))
+			for r in [RADIUS, inner]:
+				quad.append(Vector3(0.0, sin(angle) * r, cos(angle) * r))
+		for k in [0, 1, 2, 2, 1, 3]:
+			vertices.append(quad[k])
+			var progress: float = float(i + int(k > 1)) / STEPS
+			colors.append(Color(color.lerp(Color.WHITE, progress), progress))
+	return ProceduralMesh.create_effect(vertices, colors)
 
 func _build_camera() -> void:
 	_camera = Camera3D.new()
@@ -1678,13 +1702,22 @@ func _update_combo_meters(delta: float) -> void:
 				f.combo_active = false
 				f.is_invincible = false
 
-func _spawn_attack_effect(pos: Vector3, attacker: CharacterBody3D) -> void:
-	# Slash arc mesh (temporary)
-	var slash := ProceduralMesh.create_box(Vector3(1.5, 0.08, 0.08), Color(1, 1, 1, 0.9))
-	slash.position = pos
-	slash.rotation_degrees.z = randf_range(-30, 30)
-	slash.rotation_degrees.y = randf_range(-20, 20)
-	add_child(slash)
+func _spawn_attack_effect(pos: Vector3) -> void:
+	# Star facing the camera
+	const TIPS: int = 9
+	var vertices: PackedVector3Array = []
+	var colors: PackedColorArray = []
+	for i in range(TIPS * 2):
+		for j in [i, i + 1]:
+			var radius: float = 0.48 if j % 2 == 0 else 0.2
+			vertices.append(Vector3(cos(j * PI / TIPS), sin(j * PI / TIPS), 0.0) * radius)
+			colors.append(UI.SUN if j % 2 == 0 else Color("#FF7A1A"))
+		vertices.append(Vector3.ZERO)
+		colors.append(Color.WHITE)
+	var star := ProceduralMesh.create_effect(vertices, colors)
+	star.position = pos + Vector3(0, 0, 0.6)
+	star.rotation_degrees = Vector3(_camera.rotation_degrees.x, 0, randf_range(0, 40))
+	add_child(star)
 
 	# Impact sparks (4-6 small spheres flying outward)
 	var sparks: Array[MeshInstance3D] = []
@@ -1694,15 +1727,9 @@ func _spawn_attack_effect(pos: Vector3, attacker: CharacterBody3D) -> void:
 		add_child(spark)
 		sparks.append(spark)
 
-	# Flash on attacker model (white overlay)
-	var flash := ProceduralMesh.create_box(Vector3(0.6, 1.2, 0.4), Color(1, 1, 1, 0.6))
-	flash.position = attacker.global_position + Vector3(0, 0.6, 0)
-	add_child(flash)
-
 	_attack_effects.append({
-		"slash": slash,
+		"star": star,
 		"sparks": sparks,
-		"flash": flash,
 		"timer": 0.0,
 		"max_time": 0.3,
 		"spark_dirs": [],
@@ -1729,21 +1756,14 @@ func _update_attack_effects(delta: float) -> void:
 
 		if progress >= 1.0:
 			# Remove all meshes
-			if fx["slash"] and is_instance_valid(fx["slash"]):
-				fx["slash"].queue_free()
-			if fx["flash"] and is_instance_valid(fx["flash"]):
-				fx["flash"].queue_free()
+			fx["star"].queue_free()
 			for spark in fx["sparks"]:
 				if is_instance_valid(spark):
 					spark.queue_free()
 			to_remove.append(i)
 		else:
-			# Animate slash (scale up and fade)
-			if is_instance_valid(fx["slash"]):
-				fx["slash"].scale = Vector3(1.0 + progress * 2.0, 1.0 - progress * 0.5, 1.0)
-			# Animate flash (fade out)
-			if is_instance_valid(fx["flash"]):
-				fx["flash"].scale = Vector3(1.0 + progress, 1.0 + progress, 1.0 + progress) * (1.0 - progress)
+			# The star pops and closes
+			fx["star"].scale = Vector3.ONE * maxf(sin(minf(progress * 1.3 + 0.25, 1.0) * PI) * 1.5, 0.01)
 			# Animate sparks (fly outward)
 			for s in range(fx["sparks"].size()):
 				if is_instance_valid(fx["sparks"][s]):
@@ -2001,10 +2021,8 @@ func _start_next_round() -> void:
 	_fighter1.reset_fighter()
 	_fighter2.position = Vector3(3.0, 1.0, 0.0)
 	_fighter2.reset_fighter()
-	_fighter2.set("facing_right", false)
-	var f2_model = _fighter2.get_node_or_null("Model")
-	if f2_model:
-		f2_model.rotation_degrees.y = 180.0
+	_fighter1.face_rival()
+	_fighter2.face_rival()
 
 	print("[FIGHT] === ROUND %d ===" % _round)
 	# Cada nueva ronda arranca con countdown (igual que la primera)
@@ -2125,50 +2143,7 @@ func _set_controls_locked(locked: bool) -> void:
 ## ═══════════ CHARACTER MODELS ═══════════
 
 func _build_rico_model(model: Node3D, primary: Color, secondary: Color, accent: Color) -> void:
-	## Rico — Cable Specialist. Blue/yellow. Try .glb blockout first, fallback to procedural.
-	var glb_path := "res://assets/models/characters/rico_blockout.glb"
-	if ResourceLoader.exists(glb_path):
-		var scene: PackedScene = load(glb_path)
-		if scene:
-			var instance := scene.instantiate()
-			instance.name = "RicoBlockout"
-			instance.scale = Vector3(1.7, 1.7, 1.7)
-			# Z-up → Y-up, compensate TripoSR intrinsic lean (~7° X, ~3.5° Z)
-			instance.rotation_degrees = Vector3(-87.0, 180.0, 7.0)
-			# Feet at original Z=-0.499, after rotation ≈ Y=-0.498 * 1.7 = -0.85
-			instance.position.y = 0.85
-
-			# Load baked texture
-			var tex_path := "res://assets/models/characters/rico_blockout_texture.png"
-			var texture: Texture2D = null
-			if ResourceLoader.exists(tex_path):
-				texture = load(tex_path)
-
-			# Apply materials
-			var mesh_nodes := instance.find_children("*", "MeshInstance3D", true)
-			for node in mesh_nodes:
-				var mesh_inst: MeshInstance3D = node
-				for surf_idx in range(mesh_inst.mesh.get_surface_count()):
-					var mat := StandardMaterial3D.new()
-					mat.albedo_color = Color.WHITE
-					mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-					mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-					mat.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED
-					mat.no_depth_test = false
-					if texture:
-						mat.albedo_texture = texture
-						mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
-					mesh_inst.set_surface_override_material(surf_idx, mat)
-
-			model.add_child(instance)
-			print("[FIGHT] Rico: loaded .glb blockout (texture: %s)" % str(texture != null))
-			return
-
-	print("[FIGHT] Rico: using procedural fallback")
-	_build_rico_model_procedural(model, primary, secondary, accent)
-
-func _build_rico_model_procedural(model: Node3D, primary: Color, secondary: Color, accent: Color) -> void:
-	## Rico procedural fallback — Cable Specialist. Blue/yellow. Hard hat, cable whip on belt, tool pouch.
+	## Rico — Cable Specialist. Blue/yellow. Orange hard hat, cable whip on belt, tool pouch.
 
 	# Boots (dark brown, chunky)
 	var boot_l := ProceduralMesh.create_box(Vector3(0.14, 0.15, 0.2), Color("#3B2507"))
@@ -2258,11 +2233,12 @@ func _build_rico_model_procedural(model: Node3D, primary: Color, secondary: Colo
 	mouth.position = Vector3(0.0, 1.32, 0.2)
 	model.add_child(mouth)
 
-	# Hard hat (safety helmet — accent yellow)
-	var hat_brim := ProceduralMesh.create_cylinder(0.28, 0.04, 8, accent)
+	# Hard hat (safety helmet)
+	var hat_color := Color("#F97316")
+	var hat_brim := ProceduralMesh.create_cylinder(0.28, 0.04, 8, hat_color)
 	hat_brim.position.y = 1.52
 	model.add_child(hat_brim)
-	var hat_dome := ProceduralMesh.create_sphere(0.22, 8, accent)
+	var hat_dome := ProceduralMesh.create_sphere(0.22, 8, hat_color)
 	hat_dome.position.y = 1.58
 	model.add_child(hat_dome)
 
