@@ -4,7 +4,9 @@ extends Node
 ## is not included in exported builds. Reimport after editing the CSV.
 ## Change language at runtime with set_language().
 
-const SETTINGS_PATH := "user://language.cfg"
+const SettingsFile = preload("res://scripts/core/settings_file.gd")
+const SETTINGS_PATH := "user://language.json"
+const OLD_SETTINGS_PATH := "user://language.cfg"
 
 var _translations: Dictionary = {}  # { lang: Translation }
 var _current_language: String = "es"  # Default Spanish for WISP LATAM
@@ -15,11 +17,9 @@ signal language_changed(lang: String)
 func _ready() -> void:
 	for lang in _available_languages:
 		_translations[lang] = load("res://data/localization/messages.%s.translation" % lang)
-	var settings := ConfigFile.new()
-	if settings.load(SETTINGS_PATH) == OK:
-		var saved: String = str(settings.get_value("locale", "language", ""))
-		if saved in _available_languages:
-			_current_language = saved
+	var saved: Variant = SettingsFile.read(SETTINGS_PATH, OLD_SETTINGS_PATH).get("language")
+	if saved is String and saved in _available_languages:
+		_current_language = saved
 	print("[LOCALE] Loaded %d keys, language: %s" % [
 		_translations[_current_language].get_translated_message_list().size(), _current_language])
 
@@ -35,9 +35,7 @@ func t(key: String) -> String:
 func set_language(lang: String) -> void:
 	if lang in _available_languages:
 		_current_language = lang
-		var settings := ConfigFile.new()
-		settings.set_value("locale", "language", lang)
-		settings.save(SETTINGS_PATH)
+		SettingsFile.write(SETTINGS_PATH, {"language": lang})
 		language_changed.emit(lang)
 		print("[LOCALE] Language changed to: %s" % lang)
 

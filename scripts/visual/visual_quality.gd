@@ -4,7 +4,9 @@ extends RefCounted
 
 enum { LOW, MEDIUM, HIGH }
 
-const SETTINGS_PATH := "user://visual.cfg"
+const SettingsFile = preload("res://scripts/core/settings_file.gd")
+const SETTINGS_PATH := "user://visual.json"
+const OLD_SETTINGS_PATH := "user://visual.cfg"
 ## [LOW, MEDIUM, HIGH]
 const TABLE := {
 	"render_scale": [0.75, 1.0, 1.0],  # 3D resolution; the HUD stays at native size
@@ -29,17 +31,16 @@ static var reduced_motion: bool = false  ## No blur, shake or camera moves to th
 static var frame_counter: bool = false
 
 static func _static_init() -> void:
-	var settings := ConfigFile.new()
-	if settings.load(SETTINGS_PATH) == OK:
-		var saved: Variant = settings.get_value("visual", "level", MEDIUM)
-		level = clampi(int(saved), LOW, HIGH) if saved is int or saved is float else MEDIUM
-		is_auto = _read_flag(settings, "is_auto", true)
-		reduced_motion = _read_flag(settings, "reduced_motion", false)
-		frame_counter = _read_flag(settings, "frame_counter", false)
+	var settings := SettingsFile.read(SETTINGS_PATH, OLD_SETTINGS_PATH)
+	var saved: Variant = settings.get("level", MEDIUM)
+	level = clampi(int(saved), LOW, HIGH) if saved is int or saved is float else MEDIUM
+	is_auto = _read_flag(settings, "is_auto", true)
+	reduced_motion = _read_flag(settings, "reduced_motion", false)
+	frame_counter = _read_flag(settings, "frame_counter", false)
 
 ## Anything but a yes or a no counts as missing
-static func _read_flag(settings: ConfigFile, key: String, missing: bool) -> bool:
-	var saved: Variant = settings.get_value("visual", key, missing)
+static func _read_flag(settings: Dictionary, key: String, missing: bool) -> bool:
+	var saved: Variant = settings.get(key, missing)
 	return saved if saved is bool else missing
 
 ## 0 is automatic: starts again from medium, and the game lowers it when it is slow
@@ -49,12 +50,8 @@ static func choose(option: int) -> void:
 
 ## Saves the settings and applies them to the fight on screen, if there is one
 static func commit(tree: SceneTree) -> void:
-	var settings := ConfigFile.new()
-	settings.set_value("visual", "level", level)
-	settings.set_value("visual", "is_auto", is_auto)
-	settings.set_value("visual", "reduced_motion", reduced_motion)
-	settings.set_value("visual", "frame_counter", frame_counter)
-	settings.save(SETTINGS_PATH)
+	SettingsFile.write(SETTINGS_PATH, {"level": level, "is_auto": is_auto, "reduced_motion": reduced_motion,
+		"frame_counter": frame_counter})
 	tree.call_group("visual_quality", "apply_quality")
 
 static func value(key: String) -> Variant:

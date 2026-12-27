@@ -31,9 +31,7 @@ func pad(button: JoyButton) -> void:
 		await frames(2)
 
 func saved(key: String) -> Variant:
-	var settings := ConfigFile.new()
-	settings.load(VisualQuality.SETTINGS_PATH)
-	return settings.get_value("visual", key)
+	return JSON.parse_string(FileAccess.get_file_as_string(VisualQuality.SETTINGS_PATH)).get(key)
 
 func go(path: String) -> Node:
 	get_tree().change_scene_to_file(path)

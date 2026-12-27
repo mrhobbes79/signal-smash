@@ -266,3 +266,37 @@ func test_a_bad_minigame_file_is_refused() -> void:
 	editor._game_type_index = 0
 	editor._load_minigame("CUSTOM_01")
 	ok(editor._grid == drawn and editor._game_type_index == 1, "what the editor saves, it opens")
+
+## The language of a new session
+func _next_language() -> String:
+	var next: Node = LocaleManager.get_script().new()
+	add_child(next)
+	var language: String = next.get_language()
+	next.free()
+	return language
+
+func test_options_and_language_are_read_without_building_objects() -> void:
+	# As ConfigFile wrote them, plus a line with an object: it must never be built
+	var old_visual := '[visual]\n\nlevel=2\nis_auto=false\nreduced_motion=true\nframe_counter=true\nextra=Object(Node,"name":"x")\n'
+	_write("user://visual.cfg", old_visual)
+	_write("user://language.cfg", '[locale]\n\nlanguage="pt"\n')
+	var orphans := Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)
+	VisualQuality._static_init()
+	var language := _next_language()
+	ok(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT) == orphans, "no object was built from the old file")
+	ok(VisualQuality.level == VisualQuality.HIGH and not VisualQuality.is_auto and VisualQuality.reduced_motion
+		and VisualQuality.frame_counter and language == "pt", "the first launch keeps the old options and language")
+	VisualQuality.choose(1)
+	VisualQuality.commit(get_tree())
+	LocaleManager.set_language("en")
+	VisualQuality.level = VisualQuality.HIGH
+	VisualQuality._static_init()
+	ok(VisualQuality.level == VisualQuality.LOW and VisualQuality.reduced_motion and _next_language() == "en", "the new files win")
+	ok(JSON.parse_string(_read("user://visual.json")) is Dictionary and JSON.parse_string(_read("user://language.json")) is Dictionary
+		and _read("user://visual.cfg") == old_visual, "saved as JSON, the old files untouched")
+	for damaged: String in ["", "[1]", "not json", '{"level":"2","is_auto":5,"reduced_motion":[],"language":5}']:
+		_write("user://visual.json", damaged)
+		_write("user://language.json", damaged)
+		VisualQuality._static_init()
+		ok(VisualQuality.level == VisualQuality.MEDIUM and VisualQuality.is_auto and not VisualQuality.reduced_motion
+			and _next_language() == "es", "'%s': the default options" % damaged.c_escape())
