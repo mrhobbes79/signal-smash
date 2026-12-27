@@ -22,6 +22,8 @@ func test_scripts_and_resources_load() -> void:
 		var resource := load(path)
 		if resource == null or (resource is GDScript and not resource.can_instantiate()):
 			broken.append(path)
+		elif resource is Shader:
+			ShaderMaterial.new().shader = resource  # Compiled here, not by load(): run.sh counts the errors
 	ok(broken.is_empty(), "all of them load %s" % broken)
 
 func test_scenes_open() -> void:
