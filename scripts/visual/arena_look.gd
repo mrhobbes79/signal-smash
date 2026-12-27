@@ -60,7 +60,7 @@ const LOOKS := {
 	},
 	# neon dusk
 	6: {
-		"set": "", "dust": "#FFE3C0", "surf": {"cdb3b8": MeshKit.TILE, "f29ac0": MeshKit.PAINT, "3fb7d9": MeshKit.TILE},
+		"set": "miami", "dust": "#FFE3C0", "surf": {"cdb3b8": MeshKit.TILE, "f29ac0": MeshKit.PAINT, "3fb7d9": MeshKit.TILE},
 		"sun": Vector2(-19, 3.4), "sc": "#FF7FB0", "se": 1.45, "z": "#1C1454", "m": "#B52C9A", "h": "#FF8A5C", "tur": 1.4,
 		"scat": 0.30, "art": 0.75, "cl": [0.44, 1.1, 2.2, 0.18], "clit": "#FF9EC4", "csh": "#4A2A86", "key": "#FFEAF4",
 		"ke": 1.6, "fill": 0.45, "amb": 0.8, "fog": "#7E3FA6", "fd": 0.005, "air": 0.6, "p": "motes", "pc": "#7DF3FF",
