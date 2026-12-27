@@ -123,7 +123,8 @@ func _try_secure(pid: int) -> void:
 		if _player_secured[pid][i]:
 			continue
 		var cp: float = CHECKPOINTS[i]
-		if absf(_player_height[pid] - cp) <= 3.0:
+		# One climb step of reach: the last safe height is a full step below the checkpoint
+		if absf(_player_height[pid] - cp) <= CLIMB_AMOUNT:
 			_player_secured[pid][i] = true
 			_base.add_score(pid, 50.0)
 			if AudioManager:
