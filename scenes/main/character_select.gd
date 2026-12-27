@@ -9,44 +9,7 @@ const WARN := Color("#F59E0B")
 const TEXT := Color("#E2E8F0")
 const LOCKED := Color("#4B5563")
 
-const CHARACTERS := [
-	{
-		"name": "RICO",
-		"role": "Cable Specialist",
-		"color": Color("#2563EB"),
-		"accent": Color("#FCD34D"),
-		"stats": {"SPD": 7, "PWR": 6, "RNG": 7, "DEF": 5},
-		"locked": false,
-		"catchphrase": "Señal confirmada!",
-	},
-	{
-		"name": "ING. VERO",
-		"role": "Spectrum Engineer",
-		"color": Color("#7C3AED"),
-		"accent": Color("#06B6D4"),
-		"stats": {"SPD": 5, "PWR": 5, "RNG": 8, "DEF": 7},
-		"locked": false,
-		"catchphrase": "Canal limpio detectado.",
-	},
-	{
-		"name": "DON AURELIO",
-		"role": "Old School Veteran",
-		"color": Color("#92400E"),
-		"accent": Color("#D97706"),
-		"stats": {"SPD": 3, "PWR": 9, "RNG": 5, "DEF": 9},
-		"locked": false,
-		"catchphrase": "En mis tiempos...",
-	},
-	{
-		"name": "MORXEL",
-		"role": "Reality Hacker",
-		"color": Color("#059669"),
-		"accent": Color("#10B981"),
-		"stats": {"SPD": 9, "PWR": 8, "RNG": 6, "DEF": 2},
-		"locked": false,
-		"catchphrase": "root@signal:~# sudo smash",
-	},
-]
+const CHARACTERS := GameManager.CHARACTER_DATA
 
 var _p1_index: int = 0
 var _p2_index: int = 1
@@ -56,10 +19,7 @@ var _time: float = 0.0
 var _draw_node: Control
 
 func _is_locked(index: int) -> bool:
-	var char_name: String = CHARACTERS[index]["name"]
-	if Progression:
-		return not Progression.is_character_unlocked(char_name)
-	return CHARACTERS[index]["locked"]
+	return not Progression.is_character_unlocked(CHARACTERS[index]["name"])
 
 func _ready() -> void:
 	var bg_rect := ColorRect.new()
@@ -185,7 +145,7 @@ class _SelectDraw extends Control:
 		for i in range(sel.CHARACTERS.size()):
 			var ch: Dictionary = sel.CHARACTERS[i]
 			var card_x: float = 15.0 + i * (card_w + 12)
-			var is_locked: bool = not Progression.is_character_unlocked(ch["name"]) if Progression else ch["locked"]
+			var is_locked: bool = sel._is_locked(i)
 			var p1_sel: bool = i == sel._p1_index
 			var p2_sel: bool = i == sel._p2_index
 			var color: Color = LOCKED if is_locked else ch["color"]

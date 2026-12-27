@@ -30,6 +30,9 @@ var is_grounded: bool = false
 var is_invincible: bool = false
 var hitstun_timer: float = 0.0
 
+## Character stats (SPD, PWR, RNG, DEF). Set before the equipment, which sizes the hitbox
+var stats: Dictionary = {}
+
 ## Equipment modifiers (applied from loadout)
 var equip_speed_mod: float = 0.0     ## Adds to MOVE_SPEED
 var equip_power_mod: float = 0.0     ## Multiplier on attack damage (0.0 = no bonus)
@@ -174,21 +177,26 @@ func is_device_button_pressed(button: int) -> bool:
 func can_act() -> bool:
 	return not controls_locked and hitstun_timer <= 0.0 and signal_percent > 0.0
 
-## Get effective move speed (base + equipment)
+## 1.0 for a neutral stat, more or less for each point away from it
+func get_stat_factor(stat: String) -> float:
+	return 1.0 + (stats.get(stat, GameMgr.STAT_NEUTRAL) - GameMgr.STAT_NEUTRAL) * GameMgr.STAT_STEP
+
+## Get effective move speed (character + equipment)
 func get_move_speed() -> float:
-	return MOVE_SPEED + equip_speed_mod
+	return MOVE_SPEED * get_stat_factor("SPD") + equip_speed_mod
 
 ## Get effective attack damage multiplier
 func get_damage_multiplier() -> float:
-	return 1.0 + equip_power_mod
+	return get_stat_factor("PWR") * (1.0 + equip_power_mod)
 
-## Get effective defense reduction (0.0 to ~0.5)
+## Get effective defense reduction (up to 0.5; negative for a DEF below neutral)
 func get_defense_reduction() -> float:
-	return clampf(equip_defense_mod, 0.0, 0.5)
+	var damage_taken: float = (2.0 - get_stat_factor("DEF")) * (1.0 - equip_defense_mod)
+	return minf(1.0 - damage_taken, 0.5)
 
 ## Get effective hitbox scale
 func get_hitbox_scale() -> float:
-	return 1.0 + equip_range_mod
+	return get_stat_factor("RNG") * (1.0 + equip_range_mod)
 
 ## Apply knockback force from a hit
 func apply_knockback(direction: Vector3, base_force: float) -> void:

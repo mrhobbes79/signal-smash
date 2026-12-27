@@ -43,40 +43,7 @@ var _minigame_index: int = 0
 
 ## ═══════════ CREW TAB STATE ═══════════
 
-const CHARACTERS := [
-	{
-		"name": "RICO",
-		"role": "Cable Specialist",
-		"color": Color("#2563EB"),
-		"accent": Color("#FCD34D"),
-		"stats": {"SPD": 7, "PWR": 6, "RNG": 7, "DEF": 5},
-		"catchphrase": "Señal confirmada!",
-	},
-	{
-		"name": "ING. VERO",
-		"role": "Spectrum Engineer",
-		"color": Color("#7C3AED"),
-		"accent": Color("#06B6D4"),
-		"stats": {"SPD": 5, "PWR": 5, "RNG": 8, "DEF": 7},
-		"catchphrase": "Canal limpio detectado.",
-	},
-	{
-		"name": "DON AURELIO",
-		"role": "Old School Veteran",
-		"color": Color("#92400E"),
-		"accent": Color("#D97706"),
-		"stats": {"SPD": 3, "PWR": 9, "RNG": 5, "DEF": 9},
-		"catchphrase": "En mis tiempos...",
-	},
-	{
-		"name": "MORXEL",
-		"role": "Reality Hacker",
-		"color": Color("#059669"),
-		"accent": Color("#10B981"),
-		"stats": {"SPD": 9, "PWR": 8, "RNG": 6, "DEF": 2},
-		"catchphrase": "root@signal:~# sudo smash",
-	},
-]
+const CHARACTERS := GameManager.CHARACTER_DATA
 
 var _crew_index: int = 0
 

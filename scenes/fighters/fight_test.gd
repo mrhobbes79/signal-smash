@@ -1261,6 +1261,7 @@ func _build_fighters() -> void:
 	var p1 := GameMgr.get_p1()
 	_fighter1 = _create_fighter(1, Vector3(-3.0, 1.0, 0.0), p1["color"], p1["secondary"], p1["accent"], p1["name"])
 	add_child(_fighter1)
+	_fighter1.stats = p1["stats"]
 	_apply_equipment(_fighter1, GameMgr.p1_equipment)
 	_fighter1.add_to_group("fighters")
 
@@ -1268,6 +1269,7 @@ func _build_fighters() -> void:
 	_fighter2 = _create_fighter(2, Vector3(3.0, 1.0, 0.0), p2["color"], p2["secondary"], p2["accent"], p2["name"])
 	_fighter2.set("facing_right", false)
 	add_child(_fighter2)
+	_fighter2.stats = p2["stats"]
 	_apply_equipment(_fighter2, GameMgr.p2_equipment)
 	_fighter2.add_to_group("fighters")
 
