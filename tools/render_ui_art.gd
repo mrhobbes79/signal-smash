@@ -2,7 +2,7 @@ extends Node
 ## Renders the images of the menus from the real arenas and fighters. Run it again whenever they change:
 ##   godot --path . res://tools/render_ui_art.tscn
 ##   godot --path . --import
-## Add "-- arenas" or "-- poses" to render only one kind. It needs a window: headless draws nothing.
+## Add "-- arenas" or "-- poses" to render only one kind, or "-- arenas 0 3" for some arenas. It needs a window: headless draws nothing.
 
 const FIGHT := "res://scenes/fighters/fight_test.tscn"
 const ARENA_SIZE := Vector2i(708, 726)
@@ -14,12 +14,8 @@ const POSES := {
 	"attack": {"body": Vector3(14, 52, -6), "head": Vector3(-6, -30, 0), "arm_l": Vector3(42, 0, -30), "arm_r": Vector3(-96, -20, 10),
 		"leg_l": Vector3(-34, 0, -10), "leg_r": Vector3(40, 0, 10)},
 	"win": {"body": Vector3(-6, 24, 5), "head": Vector3(-8, -10, 0), "arm_l": Vector3(-14, 0, -52), "arm_r": Vector3(-14, 0, 158),
-		"leg_l": Vector3(-46, 0, -12), "leg_r": Vector3(16, 0, 12)},
+		"leg_l": Vector3(12, 0, -16), "leg_r": Vector3(-14, 0, 16)},
 }
-## Joints of the parts of a fighter, found by their position
-const JOINTS := {"head": Vector3(0, 1.14, 0), "arm_l": Vector3(-0.31, 1.0, 0), "arm_r": Vector3(0.31, 1.0, 0),
-	"leg_l": Vector3(-0.15, 0.6, 0), "leg_r": Vector3(0.15, 0.6, 0)}
-
 func _ready() -> void:
 	var what: PackedStringArray = OS.get_cmdline_user_args()
 	if what.is_empty() or "arenas" in what:
@@ -31,7 +27,10 @@ func _ready() -> void:
 func _render_arenas() -> void:
 	DirAccess.make_dir_recursive_absolute("res://assets/ui/arenas")
 	GameMgr.selected_weather = 0
+	var chosen: Array = Array(OS.get_cmdline_user_args()).filter(func(arg: String) -> bool: return arg.is_valid_int())
 	for i in range(GameMgr.ARENA_DATA.size()):
+		if not chosen.is_empty() and str(i) not in chosen:
+			continue
 		GameMgr.selected_arena = i
 		var viewport := _add_viewport(ARENA_SIZE)
 		var fight: Node3D = load(FIGHT).instantiate()
@@ -41,6 +40,8 @@ func _render_arenas() -> void:
 			node.visible = false
 		fight._fighter1.visible = false
 		fight._fighter2.visible = false
+		for shadow in fight._visual._shadows:
+			shadow.visible = false
 		fight.process_mode = Node.PROCESS_MODE_DISABLED
 		var camera: Camera3D = fight._camera
 		camera.position = Vector3(0, 4.0, 13.5)
@@ -59,7 +60,7 @@ func _render_poses() -> void:
 			var fight: Node3D = load(FIGHT).instantiate()
 			add_child(fight)
 			await get_tree().process_frame
-			var body: Node3D = fight._fighter1.get_node("Model/Body").duplicate()
+			var body: Node3D = fight._visual.rigs[0].duplicate()
 			fight.queue_free()
 			viewport.add_child(_build_stage(body, POSES[pose]))
 			var image := await _capture(await _add_sticker_edge(viewport))
@@ -72,15 +73,14 @@ func _render_poses() -> void:
 
 func _build_stage(body: Node3D, pose: Dictionary) -> Node3D:
 	var stage := Node3D.new()
-	body.get_node("Slash").free()
-	for part: MeshInstance3D in body.get_children():
+	body.transform = Transform3D(Basis.from_euler(pose["body"] * PI / 180.0), Vector3.ZERO)
+	for joint in FighterRig.PIVOTS:
+		var limb: Node3D = body.get_node(joint)
+		limb.transform = Transform3D(Basis.from_euler(pose.get(joint, Vector3.ZERO) * PI / 180.0), FighterRig.PIVOTS[joint])
+		var part: MeshInstance3D = limb.get_child(0)
 		part.material_override = part.material_override.duplicate()
+		part.material_override.set_shader_parameter("detail", 0.25)
 		part.material_override.next_pass = null  # The edge goes around the whole figure instead
-		var joint: String = _find_joint(part.position)
-		if joint:
-			var turn := Basis.from_euler(pose[joint] * PI / 180.0)
-			part.transform = Transform3D(turn, JOINTS[joint] - turn * JOINTS[joint]) * part.transform
-	body.rotation_degrees = pose["body"]
 	stage.add_child(body)
 
 	var camera := Camera3D.new()
@@ -89,7 +89,7 @@ func _build_stage(body: Node3D, pose: Dictionary) -> Node3D:
 	camera.position = Vector3(0.05, 0.75, 5.4)
 	camera.rotation_degrees.x = 2.0
 	stage.add_child(camera)
-	for light in [[Vector3(-30, 35, 0), Color.WHITE, 1.25], [Vector3(-10, -140, 0), Color("#FF4FB8"), 1.6], [Vector3(10, 120, 0), Color("#35E0FF"), 1.0]]:
+	for light in [[Vector3(-30, 35, 0), Color.WHITE, 0.85], [Vector3(-10, -140, 0), Color("#FF4FB8"), 0.8], [Vector3(10, 120, 0), Color("#35E0FF"), 0.45]]:
 		var sun := DirectionalLight3D.new()
 		sun.rotation_degrees = light[0]
 		sun.light_color = light[1]
@@ -102,15 +102,6 @@ func _build_stage(body: Node3D, pose: Dictionary) -> Node3D:
 	world.environment.ambient_light_energy = 0.45
 	stage.add_child(world)
 	return stage
-
-func _find_joint(position: Vector3) -> String:
-	if position.y > 1.16:
-		return "head"
-	if absf(position.x) > 0.27 and position.y > 0.42 and position.y < 1.08:
-		return "arm_l" if position.x < 0.0 else "arm_r"
-	if position.y < 0.56 and absf(position.x) > 0.04:
-		return "leg_l" if position.x < 0.0 else "leg_r"
-	return ""
 
 ## Second pass over the figure: dark line and white edge, as in the key art
 func _add_sticker_edge(source: SubViewport) -> SubViewport:
