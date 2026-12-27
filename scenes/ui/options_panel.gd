@@ -6,7 +6,7 @@ const UI = preload("res://scenes/ui/ui_kit.gd")
 
 ## Label and values, as translation keys. The help under the panel is the label + "_HELP"
 const ROWS: Array[Array] = [
-	["OPT_QUALITY", ["QUALITY_0", "QUALITY_1", "QUALITY_2"]],
+	["OPT_QUALITY", ["QUALITY_AUTO", "QUALITY_0", "QUALITY_1", "QUALITY_2"]],
 	["OPT_MOTION", ["OPT_OFF", "OPT_ON"]],
 	["OPT_COUNTER", ["OPT_OFF", "OPT_ON"]],
 ]
@@ -52,7 +52,7 @@ func _close() -> void:
 	AudioManager.play_sfx("menu_back")
 
 func get_value(row: int) -> int:
-	return [VisualQuality.level, int(VisualQuality.reduced_motion), int(VisualQuality.frame_counter)][row]
+	return [0 if VisualQuality.is_auto else VisualQuality.level + 1, int(VisualQuality.reduced_motion), int(VisualQuality.frame_counter)][row]
 
 func _change(step: int, wraps: bool) -> void:
 	if _selected == BACK:
@@ -62,8 +62,7 @@ func _change(step: int, wraps: bool) -> void:
 	value = posmod(value, count) if wraps else clampi(value, 0, count - 1)
 	match _selected:
 		0:
-			VisualQuality.level = value
-			VisualQuality.is_auto = false
+			VisualQuality.choose(value)
 		1:
 			VisualQuality.reduced_motion = value == 1
 		2:
@@ -82,12 +81,18 @@ func _draw() -> void:
 		var is_selected: bool = row == _selected
 		UI.panel(self, Rect2(left, y, 1500, 112), UI.SUN if is_selected else UI.CYAN, Color(UI.INK, 0.95), 6.0 if is_selected else 2.0)
 		UI.title(self, Vector2(left + 50, y + 72), LocaleManager.t(ROWS[row][0]), 42, UI.SUN if is_selected else UI.TEXT,
-			HORIZONTAL_ALIGNMENT_LEFT, 610)
+			HORIZONTAL_ALIGNMENT_LEFT, 410)
 		var values: Array = ROWS[row][1]
-		var width: float = 750.0 / values.size()
+		var x: float = left + 480
 		for i in range(values.size()):
-			var rect := Rect2(left + 700 + i * width, y + 22, width - 24, 68)
+			var width: float = 980.0 / values.size()
+			if values.size() == 4:  # The automatic one also says a level
+				width = 410.0 if i == 0 else 190.0
+			var rect := Rect2(x, y + 22, width - 24, 68)
+			x += width
 			var label: String = LocaleManager.t(values[i])
+			if values[i] == "QUALITY_AUTO" and VisualQuality.is_auto:  # Says the level in use
+				label += ": " + LocaleManager.t("QUALITY_%d" % VisualQuality.level)
 			if i == get_value(row):  # The dot tells the chosen one without the color
 				UI.panel(self, rect, UI.INK, UI.SUN if is_selected else UI.CYAN, 3.0)
 				draw_circle(rect.position + Vector2(38, 34), 9.0, UI.INK)

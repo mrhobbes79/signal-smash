@@ -36,6 +36,11 @@ static func _static_init() -> void:
 		reduced_motion = settings.get_value("visual", "reduced_motion", false) == true
 		frame_counter = settings.get_value("visual", "frame_counter", false) == true
 
+## 0 is automatic: starts again from medium, and the game lowers it when it is slow
+static func choose(option: int) -> void:
+	is_auto = option == 0
+	level = MEDIUM if is_auto else option - 1
+
 ## Saves the settings and applies them to the fight on screen, if there is one
 static func commit(tree: SceneTree) -> void:
 	var settings := ConfigFile.new()

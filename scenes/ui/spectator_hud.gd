@@ -22,6 +22,7 @@ var _commentary_text: String = ""
 var _commentary_timer: float = 0.0
 var _commentary_queue: Array[String] = []
 var _last_signal: Array[float] = [100.0, 100.0]
+var _off_screen_time: Array[float] = [0.0, 0.0]
 
 ## Big callout over the fight
 var _callout_text: String = ""
@@ -58,11 +59,19 @@ func _process(delta: float) -> void:
 		_latency[i].append(randf_range(1, 5) + (100.0 - signal_percent) * 0.2)
 		_latency[i].pop_front()
 
+	for i in range(2):
+		_off_screen_time[i] = _off_screen_time[i] + delta if is_off_screen(i) else 0.0
 	_check_events()
 	_draw_node.queue_redraw()
 
 func _fighter(index: int) -> CharacterBody3D:
 	return fighter1 if index == 0 else fighter2
+
+func screen_position(index: int) -> Vector2:
+	return get_viewport().get_camera_3d().unproject_position(_fighter(index).global_position + Vector3(0, 0.9, 0))
+
+func is_off_screen(index: int) -> bool:
+	return _fighter(index).signal_percent > 0.0 and not get_viewport().get_visible_rect().has_point(screen_position(index))
 
 func _check_events() -> void:
 	for i in range(2):
@@ -72,12 +81,13 @@ func _check_events() -> void:
 		if signal_percent <= 0.0 and _last_signal[i] > 0.0:
 			_add_commentary("COMMENT_KO_", 2, words)
 			AudioManager.play_sfx("announce_ko")
+			_callout_timer = 0.0  # The result takes its place
 		elif signal_percent <= 25.0 and _last_signal[i] > 25.0:
 			_add_commentary("COMMENT_CRITICAL_", 2, words)
 			_show_callout(LocaleManager.t("CALLOUT_CRITICAL"), UI.BAD)
 		elif lost > 10.0:
 			_add_commentary("COMMENT_HIT_", 5, words)
-			if lost >= 20.0:
+			if lost >= 20.0 and not (fighter1.combo_active or fighter2.combo_active):  # FULL SIGNAL has its own banner
 				_show_callout(LocaleManager.t("CALLOUT_%d" % randi_range(1, 6)), UI.SUN)
 				AudioManager.play_sfx("announce_hype")
 		_last_signal[i] = signal_percent
@@ -113,6 +123,8 @@ class _HudDraw extends Control:
 	func _draw() -> void:
 		for i in range(2):
 			_draw_player(i)
+			if hud._off_screen_time[i] > 0.1:
+				_draw_marker(i)
 		_draw_round()
 		if hud.noc_visible:
 			_draw_noc_panel()
@@ -160,6 +172,19 @@ class _HudDraw extends Control:
 
 		# Portrait, over the outer end of the panel
 		UI.head(self, hud._names[i], Vector2(78.0 if is_left else get_viewport_rect().size.x - 78.0, 75), 64, COLORS[i], not is_left)
+
+	## Head of a fighter at the edge of the screen, with an arrow to where it is
+	func _draw_marker(i: int) -> void:
+		const RADIUS: float = 54.0
+		var target: Vector2 = hud.screen_position(i)
+		var s := get_viewport_rect().size
+		var at := target.clamp(Vector2(100, 240), s - Vector2(100, 200))
+		var way: Vector2 = (target - at).normalized()
+		var side := way.orthogonal() * 26.0
+		var base := at + way * (RADIUS + 8.0)
+		draw_colored_polygon([base + way * 44.0, base + side * 1.4, base - side * 1.4], UI.INK)
+		draw_colored_polygon([base + way * 32.0, base + side, base - side], COLORS[i])
+		UI.head(self, hud._names[i], at, RADIUS, COLORS[i], way.x < 0.0)
 
 	## The bars empty towards the outer edge of the screen
 	func _mirrored_bar(rect: Rect2, ratio: float, color: Color, is_left: bool) -> void:

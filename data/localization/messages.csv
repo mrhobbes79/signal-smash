@@ -588,7 +588,8 @@ MENU_OPTIONS_DESC,Graphics quality and reduced motion,Calidad gráfica y movimie
 OPT_TITLE,OPTIONS,OPCIONES,OPÇÕES
 OPT_QUALITY,Quality,Calidad,Qualidade
 OPT_QUALITY_HELP,Low runs better on laptops. High adds soft shadows and motion blur,Baja corre mejor en laptops. Alta agrega sombras suaves y desenfoque,Baixa roda melhor em notebooks. Alta adiciona sombras suaves e desfoque
-OPT_QUALITY_AUTO,The game lowers it by itself if the fight runs slowly,El juego la baja solo si la pelea va lenta,O jogo a reduz sozinho se a luta ficar lenta
+OPT_QUALITY_AUTO,Starts at medium and the game lowers it if the fight runs slowly,Empieza en media y el juego la baja si la pelea va lenta,Começa em média e o jogo a reduz se a luta ficar lenta
+QUALITY_AUTO,Auto,Automática,Automática
 QUALITY_0,Low,Baja,Baixa
 QUALITY_1,Medium,Media,Média
 QUALITY_2,High,Alta,Alta
