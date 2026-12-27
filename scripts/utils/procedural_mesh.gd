@@ -5,10 +5,8 @@ extends RefCounted
 
 static func create_box(size: Vector3, color: Color) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _create_material(color)
+	mesh_instance.mesh = MeshKit.bevel_box(size)
+	_dress(mesh_instance, color, size)
 	return mesh_instance
 
 static func create_cylinder(radius: float, height: float, segments: int, color: Color) -> MeshInstance3D:
@@ -20,7 +18,7 @@ static func create_cylinder(radius: float, height: float, segments: int, color: 
 	mesh.radial_segments = segments
 	mesh.rings = 1
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _create_material(color)
+	_dress(mesh_instance, color, mesh.get_aabb().size)
 	return mesh_instance
 
 static func create_cone(radius: float, height: float, segments: int, color: Color) -> MeshInstance3D:
@@ -32,7 +30,7 @@ static func create_cone(radius: float, height: float, segments: int, color: Colo
 	mesh.radial_segments = segments
 	mesh.rings = 1
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _create_material(color)
+	_dress(mesh_instance, color, mesh.get_aabb().size)
 	return mesh_instance
 
 static func create_sphere(radius: float, segments: int, color: Color) -> MeshInstance3D:
@@ -43,7 +41,7 @@ static func create_sphere(radius: float, segments: int, color: Color) -> MeshIns
 	mesh.radial_segments = segments
 	mesh.rings = segments / 2
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _create_material(color)
+	_dress(mesh_instance, color, mesh.get_aabb().size)
 	return mesh_instance
 
 static func create_capsule(radius: float, height: float, color: Color) -> MeshInstance3D:
@@ -54,15 +52,13 @@ static func create_capsule(radius: float, height: float, color: Color) -> MeshIn
 	mesh.radial_segments = 8
 	mesh.rings = 2
 	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _create_material(color)
+	_dress(mesh_instance, color, mesh.get_aabb().size)
 	return mesh_instance
 
 static func create_platform(width: float, depth: float, height: float, color: Color) -> MeshInstance3D:
 	var mesh_instance := MeshInstance3D.new()
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(width, height, depth)
-	mesh_instance.mesh = mesh
-	mesh_instance.material_override = _create_material(color)
+	mesh_instance.mesh = MeshKit.bevel_box(Vector3(width, height, depth))
+	_dress(mesh_instance, color, Vector3(width, height, depth))
 	return mesh_instance
 
 ## Flat glowing shape for combat effects: triangle list with one color per vertex, seen from both sides
@@ -84,14 +80,10 @@ static func create_effect(vertices: PackedVector3Array, colors: PackedColorArray
 	mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mesh_instance
 
-static func _create_material(color: Color) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	if color.a < 1.0:
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA  # Fog and mist layers
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if color.v > 0.9 else BaseMaterial3D.SHADING_MODE_PER_PIXEL
-	mat.roughness = 1.0
-	mat.metallic = 0.0
-	# Flat shading for low-poly look
-	mat.detail_enabled = false
-	return mat
+## Every prop in the game passes through here: one shared material, and the look travels as instance data.
+## Very bright colors stay self-lit, as before.
+static func _dress(mesh_instance: MeshInstance3D, color: Color, size: Vector3) -> void:
+	mesh_instance.visible = color.a > 0.5  # The smog and mist sheets of the arenas: real haze replaces them
+	var layer: int = Surfaces.guess(color, size)
+	var glow: float = 0.55 if color.v > 0.9 and color.s > 0.5 and size.length() < 1.2 else 0.0
+	Surfaces.dress(mesh_instance, color, layer, 0.6 if layer == MeshKit.METAL else 0.0, 0.4, glow)

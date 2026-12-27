@@ -1,0 +1,37 @@
+class_name Surfaces
+extends RefCounted
+## The one shared prop material and the rules that turn today's flat colours into surfaces.
+
+const MAPS := preload("res://assets/visual/surfaces.res")
+const SHADER := preload("res://scripts/visual/shaders/surface.gdshader")
+static var _mat: ShaderMaterial
+static var _mat_cloth: ShaderMaterial
+static var palette := {}  ## arena override: Color html -> surface layer
+
+static func material() -> ShaderMaterial:
+	if _mat == null:
+		_mat = ShaderMaterial.new()
+		_mat.shader = SHADER
+		_mat.set_shader_parameter("maps", MAPS)
+	return _mat
+
+static func dress(mi: GeometryInstance3D, color: Color, layer := 0, metallic := 0.0, tiles := 0.4, emission := 0.0,
+	sway := 0.0) -> void:
+	mi.material_override = material()
+	mi.set_instance_shader_parameter("tint", color)
+	mi.set_instance_shader_parameter("surf", Vector4(layer, metallic, tiles, emission))
+	if sway > 0.0:
+		mi.set_instance_shader_parameter("sway", sway)
+
+## Surface for a mesh that only knows its colour. Greys become metal or concrete by size, browns wood, greens foliage.
+static func guess(color: Color, size: Vector3) -> int:
+	if palette.has(color.to_html(false)):
+		return palette[color.to_html(false)]
+	var big := maxf(size.x, maxf(size.y, size.z))
+	if color.s < 0.28:
+		return MeshKit.CONCRETE if big > 1.4 else MeshKit.METAL
+	if color.h > 0.02 and color.h < 0.12 and color.v < 0.62:
+		return MeshKit.WOOD
+	if color.h > 0.20 and color.h < 0.42 and big < 6.0:
+		return MeshKit.FOLIAGE
+	return MeshKit.PAINT
