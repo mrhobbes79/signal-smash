@@ -46,6 +46,8 @@ var _p2_round_wins: int = 0
 var _round_over: bool = false
 var _round_over_timer: float = 0.0
 var _match_over: bool = false
+var _p1_signal_lost: float = 0.0  # Whole match, counting ring-outs and damage healed later
+var _p1_last_signal: float = 100.0
 
 # Weather system
 var _weather: int = 0  # 0=normal, 1=night, 2=storm
@@ -1848,16 +1850,15 @@ func _update_combo_cinematic(delta: float) -> void:
 				if AudioManager:
 					AudioManager.play_sfx("victory")
 					AudioManager.play_sfx("hit_critical")
-
-		2:  # Flash + FULL SIGNAL text — 1.0s
-			_combo_flash_alpha = maxf(_combo_flash_alpha - delta * 1.5, 0.0)
-			_combo_flash_rect.color = Color(1, 1, 1, _combo_flash_alpha)
-			# Apply massive damage to target
-			if _combo_phase_timer < delta * 2:  # Only first frame
+				# Massive damage on the phase change, so it lands exactly once at any frame rate
 				var combo_damage: float = 35.0
 				var combo_kb: float = 12.0
 				_combo_target.take_damage(combo_damage, _combo_attacker.global_position, combo_kb)
 				print("[FIGHT] FULL SIGNAL COMBO! %.0f damage to P%d!" % [combo_damage, _combo_target.player_id])
+
+		2:  # Flash + FULL SIGNAL text — 1.0s
+			_combo_flash_alpha = maxf(_combo_flash_alpha - delta * 1.5, 0.0)
+			_combo_flash_rect.color = Color(1, 1, 1, _combo_flash_alpha)
 			if _combo_phase_timer >= 1.0:
 				_combo_phase = 3
 				_combo_phase_timer = 0.0
@@ -1949,6 +1950,9 @@ func _update_camera() -> void:
 		Vector3(center.x, center.y + 4.0, target_z), 0.12)
 
 func _check_fight_end(delta: float) -> void:
+	_p1_signal_lost += maxf(_p1_last_signal - _fighter1.signal_percent, 0.0)
+	_p1_last_signal = _fighter1.signal_percent
+
 	# Match over — waiting to go to victory screen
 	if _match_over:
 		_fight_over_timer -= delta
@@ -2023,7 +2027,7 @@ func _end_match() -> void:
 	var phase_before: int = Progression.current_phase
 
 	if _p1_round_wins > _p2_round_wins:
-		var result := Progression.record_fight_win(_fighter1.damage_accumulated)
+		var result := Progression.record_fight_win(_p1_signal_lost)
 		result["phase_before"] = phase_before
 		result["p1_rounds"] = _p1_round_wins
 		result["p2_rounds"] = _p2_round_wins
