@@ -22,6 +22,7 @@ var _commentary_text: String = ""
 var _commentary_timer: float = 0.0
 var _commentary_queue: Array[String] = []
 var _last_signal: Array[float] = [100.0, 100.0]
+var _name_lift: float = 0.0  # Name of P2 over the name of P1 when they are side by side
 var _off_screen_time: Array[float] = [0.0, 0.0]
 
 ## Big callout over the fight
@@ -121,6 +122,7 @@ class _HudDraw extends Control:
 	const COLORS: Array[Color] = [UI.P1, UI.P2]
 
 	func _draw() -> void:
+		_draw_names()
 		for i in range(2):
 			_draw_player(i)
 			if hud._off_screen_time[i] > 0.1:
@@ -135,8 +137,8 @@ class _HudDraw extends Control:
 			var size: int = int(56.0 * (1.0 + maxf(0.15 - age, 0.0) * 4.0))
 			var alpha: float = minf(hud._callout_timer * 3.0, 1.0)
 			var y: float = 800.0 if hud.noc_visible else 950.0
-			var width: float = UI.display_font().get_string_size(hud._callout_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x + 120.0
-			UI.panel(self, Rect2(950.0 - width / 2.0, y - 56, width, 76), Color(hud._callout_color, alpha), Color(UI.INK, 0.9 * alpha))
+			var width: float = UI.display_font().get_string_size(hud._callout_text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 120.0  # Grows with the text when it pops in
+			UI.panel(self, Rect2(950.0 - width / 2.0, y - size, width, size * 1.36), Color(hud._callout_color, alpha), Color(UI.INK, 0.9 * alpha))
 			UI.title(self, Vector2(160, y), hud._callout_text, size, Color(hud._callout_color, alpha), HORIZONTAL_ALIGNMENT_CENTER, 1600)
 
 	func _draw_player(i: int) -> void:
@@ -173,12 +175,28 @@ class _HudDraw extends Control:
 		# Portrait, over the outer end of the panel
 		UI.head(self, hud._names[i], Vector2(78.0 if is_left else get_viewport_rect().size.x - 78.0, 75), 64, COLORS[i], not is_left)
 
+	## Names over the fighters. Drawn here and not in the 3D scene, so the haze does not touch them
+	func _draw_names() -> void:
+		var fight: Node = hud.get_parent()
+		if fight._round_over or (fight._combo_attacker and fight._combo_phase == 2):
+			return
+		var camera := get_viewport().get_camera_3d()
+		var spots: Array[Vector2] = []
+		for i in range(2):
+			spots.append(camera.unproject_position(hud._fighter(i).global_position + Vector3(0, 2.05, 0)))
+		var is_close: bool = absf(spots[0].x - spots[1].x) < 300.0 and absf(spots[0].y - spots[1].y) < 40.0
+		hud._name_lift = move_toward(hud._name_lift, 40.0 if is_close else 0.0, get_process_delta_time() * 300.0)
+		spots[1].y -= hud._name_lift
+		for i in range(2):
+			if hud._off_screen_time[i] == 0.0:
+				UI.title(self, Vector2(spots[i].x - 200, maxf(spots[i].y + 10.0, 172.0)), "P%d %s" % [i + 1, hud._names[i]], 30, COLORS[i], HORIZONTAL_ALIGNMENT_CENTER, 400)
+
 	## Head of a fighter at the edge of the screen, with an arrow to where it is
 	func _draw_marker(i: int) -> void:
 		const RADIUS: float = 54.0
 		var target: Vector2 = hud.screen_position(i)
 		var s := get_viewport_rect().size
-		var at := target.clamp(Vector2(100, 240), s - Vector2(100, 200))
+		var at := target.clamp(Vector2(140, 285), s - Vector2(140, 240))
 		var way: Vector2 = (target - at).normalized()
 		var side := way.orthogonal() * 26.0
 		var base := at + way * (RADIUS + 8.0)

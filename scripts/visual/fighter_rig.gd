@@ -37,6 +37,7 @@ var hold := ""  ## Pose set by the director during FULL SIGNAL: "Cast" or "Hit"
 var _cast: Dictionary
 var _held_at := Vector3.ZERO  ## Where the body is drawn during a hold, while the fighter already flies
 var _held_for := 9.0
+var _drop := 0.0
 const HOLD := 0.12        ## Seconds the body stays in place...
 const HOLD_EXIT := 0.10   ## ...and what it takes to catch up
 var _pose := {}
@@ -102,6 +103,10 @@ func flash(v := 1.0) -> void:
 func hold_at(place: Vector3) -> void:
 	_held_at = place
 	_held_for = 0.0
+
+## Floor under the drawn body
+func feet() -> Vector3:
+	return global_position - Vector3(0, _drop, 0)
 
 func is_held() -> bool:
 	return _held_for < HOLD
@@ -224,6 +229,7 @@ func _process(delta: float) -> void:
 	_squash = clampf(_squash + _squash_v * delta, 0.62, 1.25)
 	var st := _squash * (1.0 + clampf(absf(v.y) * 0.006, 0.0, 0.10) * float(air))
 	scale = Vector3(1.0 / sqrt(st), st, 1.0 / sqrt(st))
+	_drop = drop
 	position = Vector3(0, drop, 0)
 	_held_for += delta
 	if _held_for < HOLD + HOLD_EXIT:

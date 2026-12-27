@@ -134,7 +134,7 @@ func hit(at: Vector3, attacker: CharacterBody3D) -> void:
 
 func _process(delta: float) -> void:
 	_measure()
-	fx.bodies(_fighters[0].global_position, _fighters[1].global_position)
+	fx.bodies(rigs[0].feet(), rigs[1].feet())  # Where they are drawn, also while a blow holds one
 	for i in 2:
 		_update_shadow(i)
 		_update_steps(_fighters[i], delta)
@@ -159,12 +159,11 @@ func _update_steps(fighter: CharacterBody3D, delta: float) -> void:
 			_step = 2.6
 			fx.dust(fighter.global_position, _dust_color, 0.0)
 
-## The slash fades over the rival it hits, and the names leave the screen while the winner is announced
+## The slash fades over the rival it hits
 func _update_readability(fighter: CharacterBody3D) -> void:
 	var slash: MeshInstance3D = fighter.get_node("Model/Body/Slash")
 	var is_over_rival: bool = fighter.global_position.distance_to(fighter.rival.global_position) < 2.2
 	slash.material_override.albedo_color.a = 0.3 if is_over_rival else 1.0
-	fighter.get_node("Model/Label").visible = not fight._round_over
 
 ## FULL SIGNAL: the set goes dark and the two fighters keep their own light
 func _update_combo(delta: float) -> void:
