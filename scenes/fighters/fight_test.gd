@@ -182,95 +182,14 @@ func _build_arena_monterrey() -> void:
 	_build_hazard()
 
 func _build_arena_cdmx() -> void:
-	## Torre CDMX — Vertical tower with stacked platforms, swinging cable hazard
-	# Base platform (narrow)
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(12.0, 0.5, 7.0), Color("#64748B"))
-	# Stacked vertical platforms (tower structure)
-	_add_one_way_platform(Vector3(-3.0, 2.0, 0), Vector3(4.0, 0.3, 3.0), Color("#475569"))
-	_add_one_way_platform(Vector3(3.0, 3.5, 0), Vector3(4.0, 0.3, 3.0), Color("#475569"))
-	_add_one_way_platform(Vector3(-1.0, 5.0, 0), Vector3(3.5, 0.3, 3.0), Color("#475569"))
-	_add_one_way_platform(Vector3(4.0, 6.5, 0), Vector3(3.0, 0.3, 2.5), Color("#475569"))
-	# Main tower structure with cross-beams
-	_build_tower(Vector3(0.0, 0.0, -4.0), 10.0, Color("#334155"), Color("#3B82F6"))
-	_build_tower(Vector3(-5.0, 0.0, -3.0), 7.0, Color("#334155"), Color("#3B82F6"))
-	# Tower cross-beams (diagonal bracing)
-	for cb_i in range(4):
-		var cb := ProceduralMesh.create_cylinder(0.03, 3.5, 4, Color("#475569"))
-		cb.position = Vector3(0.0, 2.0 + cb_i * 2.0, -4.0)
-		cb.rotation_degrees.z = 45.0 if cb_i % 2 == 0 else -45.0
-		add_child(cb)
-	# Guy-wires from tower top to ground
-	for gw_angle in [-35.0, 35.0]:
-		var gw := ProceduralMesh.create_cylinder(0.015, 8.0, 4, Color("#9CA3AF"))
-		gw.position = Vector3(gw_angle * 0.08, 5.0, -4.0)
-		gw.rotation_degrees.z = gw_angle
-		add_child(gw)
-	# Equipment shelves on tower
-	for es_i in range(3):
-		var shelf := ProceduralMesh.create_box(Vector3(1.2, 0.15, 0.6), Color("#6B7280"))
-		shelf.position = Vector3(0.0, 3.0 + es_i * 2.5, -3.7)
-		add_child(shelf)
-		# Equipment box on shelf
-		var eq_box := ProceduralMesh.create_box(Vector3(0.5, 0.4, 0.4), Color("#1E293B"))
-		eq_box.position = Vector3(0.0, 3.3 + es_i * 2.5, -3.7)
-		add_child(eq_box)
-		# Status LED on equipment
-		var eq_led := ProceduralMesh.create_sphere(0.03, 4, Color("#22C55E"))
-		eq_led.position = Vector3(0.28, 3.3 + es_i * 2.5, -3.48)
-		add_child(eq_led)
-	# Smog layers (background only, behind play area)
-	for i in range(3):
-		var opacity: float = 0.04 + i * 0.03
-		var fog := ProceduralMesh.create_platform(20.0, 15.0, 0.02, Color(0.55, 0.55, 0.6, opacity))
-		fog.position = Vector3(0, 1.0 + i * 4.0, -12.0 - i * 5.0)
-		add_child(fog)
-	# Bellas Artes dome (more detailed)
-	var dome := ProceduralMesh.create_sphere(2.5, 8, Color("#D4A574"))
-	dome.position = Vector3(8.0, 4.5, -20.0)
-	add_child(dome)
-	# Dome ornament on top
-	var dome_orn := ProceduralMesh.create_sphere(0.4, 6, Color("#FCD34D"))
-	dome_orn.position = Vector3(8.0, 7.0, -20.0)
-	add_child(dome_orn)
-	# Bellas Artes building base
-	var dome_base := ProceduralMesh.create_box(Vector3(6.0, 4.0, 5.0), Color("#E5E7EB"))
-	dome_base.position = Vector3(8.0, 1.5, -20.0)
-	add_child(dome_base)
-	# Columns on facade
-	for col_i in range(5):
-		var column := ProceduralMesh.create_cylinder(0.15, 3.5, 6, Color("#D1D5DB"))
-		column.position = Vector3(5.8 + col_i * 1.1, 2.0, -17.5)
-		add_child(column)
-	# Front stairs
-	var stairs := ProceduralMesh.create_box(Vector3(6.5, 0.5, 1.5), Color("#D1D5DB"))
-	stairs.position = Vector3(8.0, -0.25, -16.5)
-	add_child(stairs)
-	var stairs2 := ProceduralMesh.create_box(Vector3(5.5, 0.3, 1.0), Color("#E5E7EB"))
-	stairs2.position = Vector3(8.0, 0.1, -15.8)
-	add_child(stairs2)
-	# Urban backdrop buildings at different heights
-	var cdmx_bldgs := [
-		[Vector3(-12.0, 4.0, -25.0), Vector3(3.0, 8.0, 3.0), Color("#374151")],
-		[Vector3(-8.0, 6.0, -28.0), Vector3(2.5, 12.0, 2.5), Color("#4B5563")],
-		[Vector3(-4.0, 3.0, -22.0), Vector3(2.0, 6.0, 2.0), Color("#6B7280")],
-		[Vector3(14.0, 5.0, -26.0), Vector3(3.0, 10.0, 3.0), Color("#374151")],
-		[Vector3(18.0, 3.5, -23.0), Vector3(2.5, 7.0, 2.5), Color("#4B5563")],
-		[Vector3(-15.0, 2.5, -20.0), Vector3(2.0, 5.0, 2.0), Color("#6B7280")],
-		[Vector3(10.0, 7.0, -30.0), Vector3(2.0, 14.0, 2.0), Color("#334155")],
-	]
-	for bd in cdmx_bldgs:
-		var bldg := ProceduralMesh.create_box(bd[1], bd[2])
-		bldg.position = bd[0]
-		add_child(bldg)
-	# Satellite dishes on rooftops
-	for sd_pos in [Vector3(-12.0, 8.3, -25.0), Vector3(14.0, 10.3, -26.0), Vector3(-4.0, 6.3, -22.0)]:
-		var dish := ProceduralMesh.create_sphere(0.5, 6, Color("#D1D5DB"))
-		dish.position = sd_pos
-		add_child(dish)
-		var dish_arm := ProceduralMesh.create_cylinder(0.03, 0.6, 4, Color("#6B7280"))
-		dish_arm.position = sd_pos + Vector3(0, -0.3, 0)
-		add_child(dish_arm)
-	_build_hazard()  # Rotating antenna
+	# Roof terrace of the old center (narrow)
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(12.0, 0.5, 7.0), Color("#8C4A44"))
+	# Planks of a scaffold, one over the other
+	_add_one_way_platform(Vector3(-3.0, 2.0, 0), Vector3(4.0, 0.3, 3.0), Color("#D08A3C"))
+	_add_one_way_platform(Vector3(3.0, 3.5, 0), Vector3(4.0, 0.3, 3.0), Color("#D08A3C"))
+	_add_one_way_platform(Vector3(-1.0, 5.0, 0), Vector3(3.5, 0.3, 3.0), Color("#D08A3C"))
+	_add_one_way_platform(Vector3(4.0, 6.5, 0), Vector3(3.0, 0.3, 2.5), Color("#D08A3C"))
+	_build_hazard()
 
 func _build_arena_rio() -> void:
 	# Rooftop court, tight quarters
@@ -902,7 +821,7 @@ func _find_occluders() -> void:
 func _update_visibility(delta: float) -> void:
 	var points: Array[Vector3] = []
 	for fighter in [_fighter1, _fighter2]:
-		for height in [0.3, 0.9, 1.5]:
+		for height in [0.3, 0.9, 1.5, 1.8]:
 			points.append(fighter.global_position + Vector3(0, height, 0))
 	# Side by side, the name of P2 goes over the name of P1
 	var is_close: bool = absf(_fighter1.global_position.x - _fighter2.global_position.x) < 2.2 and absf(_fighter1.global_position.y - _fighter2.global_position.y) < 0.6

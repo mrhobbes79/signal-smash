@@ -24,10 +24,10 @@ const LOOKS := {
 	},
 	# late morning smog
 	1: {
-		"set": "", "dust": "#D8CDBB",
+		"set": "cdmx", "dust": "#D8CDBB", "surf": {"8c4a44": MeshKit.TILE, "d08a3c": MeshKit.WOOD},
 		"sun": Vector2(38, 34), "sc": "#FFE9C7", "se": 2.0, "z": "#5E8FC4", "m": "#A9BFD0", "h": "#E3D2B4", "tur": 5.0,
 		"scat": 0.20, "art": 0.75, "cl": [0.42, 1.2, 2.0, 0.15], "clit": "#FFF6E6", "csh": "#8FA0B4", "key": "#FFF6E8",
-		"ke": 1.4, "fill": 0.6, "amb": 0.9, "fog": "#D9C7A6", "fd": 0.012, "air": 0.35, "p": "dust", "pc": "#E8DCC4",
+		"ke": 1.4, "fill": 0.6, "amb": 0.9, "fog": "#D9C7A6", "fd": 0.0072, "air": 0.35, "p": "dust", "pc": "#E8DCC4",
 	},
 	# clear noon by the sea
 	2: {
