@@ -1345,6 +1345,7 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 	label.modulate = UI.P1 if id == 1 else UI.P2
 	label.outline_size = 18
 	label.outline_modulate = UI.INK
+	label.no_depth_test = true  # The scenery does not cover the name
 	model_node.add_child(label)
 
 	fighter.add_child(model_node)
