@@ -39,8 +39,8 @@ func _cloud_sea() -> void:
 		tones = [Color("#7F93C4"), Color("#6A80B4"), Color("#93A6D2"), Color("#5C70A4")]
 	elif weather == 2:
 		tones = [Color("#8E98A4"), Color("#7C8794"), Color("#A0A9B2"), Color("#6C7884")]
-	var puff := MeshKit.new().ball(1.0, Vector3.ZERO, 7).mesh()
-	for layer: Array in [[-12.0, -4.6, 46, 3.1, 26.0], [-30.0, -5.2, 64, 4.8, 46.0], [-62.0, -5.6, 54, 9.0, 90.0], [8.0, -5.6, 26, 3.2, 24.0]]:
+	var puff := MeshKit.new().ball(1.0, Vector3.ZERO, 8).mesh()
+	for layer: Array in [[-12.0, -4.6, 46, 3.1, 26.0], [-30.0, -5.2, 64, 4.8, 46.0], [-62.0, -5.6, 54, 9.0, 90.0], [7.0, -5.2, 34, 2.7, 22.0]]:
 		var places: Array[Transform3D] = []
 		for i in layer[2]:
 			var size: float = layer[3] * rng.randf_range(0.6, 1.35)
@@ -150,6 +150,8 @@ func _terrace() -> void:
 		if level < 2 and rng.randf() < 0.6:
 			k.use(MOSS[rng.randi() % 4], MeshKit.FOLIAGE).ball(rng.randf_range(0.3, 0.55), Vector3(x, -0.62 - level * 1.2, 3.62 - level * 0.3), 6, Vector3(1.6, 0.6, 0.7))
 	k.use(Color("#5A665C"), MeshKit.ROCK).box(Vector3(15.4, 4.5, 6.2), at(Vector3(0, -2.7, -0.3)), 0.4, 1.0)
+	for crag: Array in [[-4.6, -6.6, 1.0, 8.6, 14.0], [3.4, -7.2, 0.6, 9.4, -9.0], [0.2, -8.4, 2.0, 11.0, 4.0], [8.0, -8.0, -1.0, 6.0, -16.0], [-8.6, -8.4, -1.0, 6.4, 18.0]]:
+		k.use(Color("#56625A"), MeshKit.ROCK).box(Vector3(crag[3], 7.4, 6.6), at(Vector3(crag[0], crag[1], crag[2] - 0.6), Vector3(0, crag[4], 0)), 0.5, 0.72)  # Down into the clouds
 	# Slabs at the edge of the floor
 	for i in 11:
 		k.use(Color("#8A9684").lerp(Color("#A4AC98"), rng.randf()), MeshKit.ROCK).box(Vector3(1.32, 0.42, 0.34), at(Vector3(-6.85 + i * 1.37, -0.26, 3.42), Vector3(0, rng.randf_range(-3, 3), rng.randf_range(-2, 2))), 0.07)

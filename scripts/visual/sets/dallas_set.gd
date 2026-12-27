@@ -220,10 +220,12 @@ func _underfloor() -> void:
 	for cable in 6:
 		k.use([Color("#2F86FF"), Color("#FF8A2E"), Color("#3FD07A"), Color("#FFD23F"), Color("#E8506A"), Color("#35E8FF")][cable], MeshKit.PLASTIC)
 		k.cable(Vector3(-8.0, -0.62 - (cable % 2) * 0.09, 3.1 + cable * 0.09), Vector3(8.0, -0.62 - (cable % 2) * 0.09, 3.1 + cable * 0.09), 0.14, 0.04, 14)
-	k.use(Color("#2A3852"), MeshKit.CONCRETE).box(Vector3(30.0, 0.4, 9.0), at(Vector3(0, -2.2, 3.0)), 0.0)
+	k.use(Color("#2A3852"), MeshKit.TILE).box(Vector3(46.0, 0.4, 22.0), at(Vector3(0, -2.2, 9.0)), 0.0)
 	k.use(Color("#1C2638"), MeshKit.METAL).box(Vector3(12.0, 3.0, 9.0), at(Vector3(14.4, -1.9, 0)), 0.0).box(Vector3(12.0, 3.0, 9.0), at(Vector3(-14.4, -1.9, 0)), 0.0)
 	add(k)
 	var light := MeshKit.new().use(CYAN, MeshKit.PLASTIC)
+	for x: float in [-9.0, 0.0, 9.0]:  # Guides on the lower floor
+		light.box(Vector3(0.08, 0.02, 9.0), at(Vector3(x, -1.99, 9.5)), 0.0)
 	light.box(Vector3(15.8, 0.05, 0.05), at(Vector3(0, -0.55, 3.86)), 0.0).box(Vector3(15.8, 0.04, 0.05), at(Vector3(0, -1.96, 2.1)), 0.0)
 	add_glow(light, 2.4)
 

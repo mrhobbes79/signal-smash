@@ -43,6 +43,7 @@ func _ready() -> void:
 		"read": await read()
 		"special": await special()
 		"equip": await equip()
+		"wide": await wide()
 	print("DONE"); get_tree().quit()
 
 var _last := 0
@@ -120,6 +121,10 @@ func special() -> void:
 	for i in 5: await fr(10); await shot("s%d" % i)
 	while f._combo_phase == 1: await fr(1)
 	for i in 8: await fr(3 if i < 4 else 6); await shot("e%d" % i)   # the ending
+
+func wide() -> void:
+	# The farthest the camera goes in play: gaps in the scenery show here
+	place(Vector3(-5.8, 0.05, 0.6), Vector3(5.8, 0.05, -0.6)); await fr(110); await shot("wide")
 
 func equip() -> void:
 	# Special of the equipment (Q) of both fighters
