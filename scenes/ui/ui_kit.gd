@@ -80,6 +80,10 @@ static func card(ci: CanvasItem, rect: Rect2, edge: Color) -> void:
 	ci.draw_rect(rect, Color(INK, 0.93))
 	ci.draw_rect(rect, edge, false, 5.0)
 
+## The arenas of the associations keep their name
+static func arena_name(arena: Dictionary) -> String:
+	return LocaleManager.t(arena.get("name_key", arena["name"]))
+
 static func player_color(pid: int) -> Color:
 	return P1 if pid == 1 else P2
 
@@ -147,10 +151,10 @@ static func ink_title(ci: CanvasItem, pos: Vector2, string: String, size: int, a
 	ci.draw_string(display_font(), pos, string, align, width, fit(string, size, width, display_font()), INK)
 
 ## Selection screens: who is missing and what they have to press
-static func join_prompt(ci: CanvasItem, t: float, p1_ready: bool, p2_ready: bool) -> void:
+static func join_prompt(ci: CanvasItem, t: float, p1_ready: bool, p2_ready: bool, p2_key: String = "SELECT_JOIN_P2") -> void:
 	if p1_ready and p2_ready:
 		return
-	var string: String = LocaleManager.t("SELECT_JOIN_P2") % ("SHIFT" if InputManager.get_device(1) < 0 else "A")
+	var string: String = LocaleManager.t(p2_key) % ("SHIFT" if InputManager.get_device(1) < 0 else "A")
 	if p2_ready:
 		string = LocaleManager.t("SELECT_JOIN_P1") % (LocaleManager.t("KEY_SPACE_NAME") if InputManager.get_device(0) < 0 else "A")
 		if InputManager.has_lone_pad():

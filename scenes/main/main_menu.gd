@@ -108,7 +108,7 @@ class _MenuDraw extends Control:
 			24, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 870)
 
 		UI.footer(self, [
-			["↑↓ %s   |   ENTER %s   |   ESC %s   |   F10 %s: %s" % [LocaleManager.t("MENU_NAV"), LocaleManager.t("MENU_SELECT"),
+			["↑↓ / Stick %s   |   ENTER / A %s   |   ESC / B %s   |   F10 %s: %s" % [LocaleManager.t("MENU_NAV"), LocaleManager.t("MENU_SELECT"),
 				LocaleManager.t("MENU_QUIT"), LocaleManager.t("SETTINGS_LANGUAGE"), LocaleManager.get_language_name()], UI.TEXT],
 			["%s   |   Rigel Open Labs   |   v0.1" % LocaleManager.t("MENU_COMMUNITY"), UI.SOFT],
 		])

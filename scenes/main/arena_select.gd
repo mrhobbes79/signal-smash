@@ -48,16 +48,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_selected = (_selected + COLS) % count
 			if AudioManager:
 				AudioManager.play_sfx("menu_move")
-		KEY_W, KEY_PAGEUP:
+		KEY_W, KEY_PAGEUP when not _is_indoor():
 			GameMgr.selected_weather = (GameMgr.selected_weather - 1 + weather_count) % weather_count
 			if AudioManager:
 				AudioManager.play_sfx("menu_move")
-		KEY_S, KEY_PAGEDOWN:
+		KEY_S, KEY_PAGEDOWN when not _is_indoor():
 			GameMgr.selected_weather = (GameMgr.selected_weather + 1) % weather_count
 			if AudioManager:
 				AudioManager.play_sfx("menu_move")
 		KEY_ENTER, KEY_SPACE:
 			GameMgr.selected_arena = _selected
+			if _is_indoor():
+				GameMgr.selected_weather = 0
 			Unlocks.record_arena_visit(GameMgr.get_arena()["city"])
 			if AudioManager:
 				AudioManager.play_sfx("menu_select")
@@ -70,6 +72,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_selected = randi() % count
 			if AudioManager:
 				AudioManager.play_sfx("equip")
+
+
+func _is_indoor() -> bool:
+	return GameMgr.ARENA_DATA[_selected].get("indoor", false)
 
 
 class _ArenaDraw extends Control:
@@ -236,8 +242,8 @@ class _ArenaDraw extends Control:
 
 			# Name and city
 			draw_rect(Rect2(cx, cy + card_h - 84, card_w, 84), Color(UI.INK, 0.88))
-			UI.title(self, Vector2(cx + 14, cy + card_h - 46), arena_name, 28, UI.SUN if is_sel else UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, card_w - 32)
-			UI.text(self, Vector2(cx + 14, cy + card_h - 16), arena["city"], 20, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, card_w - 32)
+			UI.title(self, Vector2(cx + 14, cy + card_h - 46), UI.arena_name(arena), 28, UI.SUN if is_sel else UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, card_w - 32)
+			UI.text(self, Vector2(cx + 14, cy + card_h - 16), arena["city"], 24, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, card_w - 32)
 			if is_sel:
 				var grow: float = 5.0 + sin(t * 5.0) * 2.0
 				draw_rect(Rect2(cx, cy, card_w, card_h).grow(grow), UI.INK, false, 14.0)
@@ -245,12 +251,17 @@ class _ArenaDraw extends Control:
 			else:
 				draw_rect(Rect2(cx, cy, card_w, card_h), UI.INK, false, 4.0)
 
-		# Hazard and weather of the fight
-		UI.panel(self, Rect2(40, 890, 880, 64), UI.CYAN)
-		UI.text(self, Vector2(80, 932), "%s: %s" % [LocaleManager.t("ARENA_HAZARD"),
-			LocaleManager.t("HAZARD_" + arenas[screen._selected]["hazard"].to_upper())], 28, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, 810)
-		UI.panel(self, Rect2(960, 890, 890, 64), UI.PINK)
-		UI.title(self, Vector2(1000, 932), "%s:  ◀  %s  ▶" % [LocaleManager.t("ARENA_WEATHER"),
-			LocaleManager.t("WEATHER_%d" % GameMgr.selected_weather)], 30, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, 820)
+		# Weather, hazard and the way out of here
+		if screen._is_indoor():
+			UI.panel(self, Rect2(40, 886, 560, 80), UI.SOFT)
+			UI.text(self, Vector2(80, 936), LocaleManager.t("ARENA_INDOOR"), 32, UI.SOFT, HORIZONTAL_ALIGNMENT_CENTER, 490)
+		else:
+			UI.panel(self, Rect2(40, 886, 560, 80), UI.PINK)
+			UI.title(self, Vector2(80, 938), "%s:  ▲ %s ▼" % [LocaleManager.t("ARENA_WEATHER"),
+				LocaleManager.t("WEATHER_%d" % GameMgr.selected_weather)], 36, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 490)
+		UI.panel(self, Rect2(640, 886, 560, 80), UI.CYAN)
+		UI.text(self, Vector2(680, 936), "%s: %s" % [LocaleManager.t("ARENA_HAZARD"),
+			LocaleManager.t("HAZARD_" + arenas[screen._selected]["hazard"].to_upper())], 32, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 490)
+		UI.button(self, Rect2(1246, 880, 610, 92), LocaleManager.t("ARENA_FIGHT"), true, t, 50)
 
 		UI.footer(self, [[LocaleManager.t("ARENA_KEYS"), UI.TEXT], [LocaleManager.t("ARENA_PAD"), UI.SOFT]])

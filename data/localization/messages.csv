@@ -24,7 +24,7 @@ NOC_PKT_LOSS,PACKET LOSS,PAQUETES PERDIDOS,PACOTES PERDIDOS
 NOC_THROUGHPUT,THROUGHPUT,VELOCIDAD,VELOCIDADE
 NOC_LATENCY,LATENCY,LATENCIA,LATÊNCIA
 NOC_ROUND,ROUND,RONDA,RODADA
-CONF_PRESS_START,PRESS ENTER TO START THE DEMO,PRESIONA ENTER PARA INICIAR LA DEMO,PRESSIONE ENTER PARA INICIAR A DEMO
+CONF_PRESS_START,ENTER / A:  START THE DEMO,ENTER / A:  INICIAR LA DEMO,ENTER / A:  INICIAR A DEMO
 CONF_BRACKET,DEMO BRACKET,LLAVES DE LA DEMO,CHAVES DA DEMO
 CONF_SEMIFINAL,SEMIFINAL,SEMIFINAL,SEMIFINAL
 CONF_GRAND_FINAL,GRAND FINAL,GRAN FINAL,GRANDE FINAL
@@ -65,8 +65,8 @@ RANK_4,Engineer,Ingeniero,Engenheiro
 RANK_5,Legend,Leyenda,Lenda
 RECORD,Wins: %d   Losses: %d,Ganadas: %d   Perdidas: %d,Vitórias: %d   Derrotas: %d
 CONF_NOTE,Simulated fights: the results are random,Peleas simuladas: los resultados son al azar,Lutas simuladas: os resultados são aleatórios
-CONF_AGAIN,ENTER Run again   |   ESC Back to menu,ENTER Repetir   |   ESC Volver al menú,ENTER Repetir   |   ESC Voltar ao menu
-CONF_START_HELP,ENTER Start   |   ESC Back to menu,ENTER Iniciar   |   ESC Volver al menú,ENTER Iniciar   |   ESC Voltar ao menu
+CONF_AGAIN,ENTER / A  Run again   |   ESC / B  Back to menu,ENTER / A  Repetir   |   ESC / B  Volver al menú,ENTER / A  Repetir   |   ESC / B  Voltar ao menu
+CONF_START_HELP,ENTER / A  Start   |   ESC / B  Back to menu,ENTER / A  Iniciar   |   ESC / B  Volver al menú,ENTER / A  Iniciar   |   ESC / B  Voltar ao menu
 CONF_WINS,%s WINS!,¡GANA %s!,%s VENCE!
 CONF_NEXT,"Next: %s, %s vs %s","Sigue: %s, %s vs %s","A seguir: %s, %s vs %s"
 CONF_SCORE,Score: %d,Puntos: %d,Pontos: %d
@@ -175,18 +175,18 @@ TUTORIAL_TITLE,TRAINING,ENTRENAMIENTO,TREINO
 TUTORIAL_STEP,STEP %d OF %d,PASO %d DE %d,PASSO %d DE %d
 TUTORIAL_1_TITLE,"WELCOME, TECHNICIAN","BIENVENIDO, TÉCNICO","BEM-VINDO, TÉCNICO"
 TUTORIAL_1_TEXT,Your training starts now.,Tu entrenamiento empieza ahora.,Seu treino começa agora.
-TUTORIAL_2_TITLE,MOVE,MUÉVETE,MOVA-SE
-TUTORIAL_2_TEXT,Move around the arena. Try it!,Muévete por la arena. ¡Pruébalo!,Mova-se pela arena. Experimente!
-TUTORIAL_3_TITLE,JUMP,SALTA,PULE
-TUTORIAL_3_TEXT,Press again in the air for a double jump.,Presiona otra vez en el aire para un doble salto.,Aperte de novo no ar para um pulo duplo.
-TUTORIAL_4_TITLE,ATTACK,ATACA,ATAQUE
-TUTORIAL_4_TEXT,Every hit takes signal away from your rival.,Cada golpe le quita señal a tu rival.,Cada golpe tira sinal do seu rival.
-TUTORIAL_5_TITLE,SPECIAL,ESPECIAL,ESPECIAL
-TUTORIAL_5_TEXT,Each character and each piece of gear has its own.,Cada personaje y cada equipo tiene el suyo.,Cada personagem e cada equipamento tem o seu.
-TUTORIAL_6_TITLE,FULL SIGNAL COMBO,COMBO SEÑAL COMPLETA,COMBO SINAL COMPLETO
-TUTORIAL_6_TEXT,"Fight to fill the meter, then let it go!",Pelea para llenar el medidor ¡y suéltalo!,Lute para encher o medidor e solte!
-TUTORIAL_7_TITLE,YOU ARE READY!,¡ESTÁS LISTO!,VOCÊ ESTÁ PRONTO!
-TUTORIAL_7_TEXT,Choose %s in the menu and fight.,Elige %s en el menú y pelea.,Escolha %s no menu e lute.
+TUTORIAL_3_TITLE,MOVE,MUÉVETE,MOVA-SE
+TUTORIAL_3_TEXT,Move around the arena. Try it!,Muévete por la arena. ¡Pruébalo!,Mova-se pela arena. Experimente!
+TUTORIAL_4_TITLE,JUMP,SALTA,PULE
+TUTORIAL_4_TEXT,Press again in the air for a double jump.,Presiona otra vez en el aire para un doble salto.,Aperte de novo no ar para um pulo duplo.
+TUTORIAL_5_TITLE,ATTACK,ATACA,ATAQUE
+TUTORIAL_5_TEXT,Every hit takes signal away from your rival.,Cada golpe le quita señal a tu rival.,Cada golpe tira sinal do seu rival.
+TUTORIAL_6_TITLE,SPECIAL,ESPECIAL,ESPECIAL
+TUTORIAL_6_TEXT,Each character and each piece of gear has its own.,Cada personaje y cada equipo tiene el suyo.,Cada personagem e cada equipamento tem o seu.
+TUTORIAL_7_TITLE,FULL SIGNAL COMBO,COMBO SEÑAL COMPLETA,COMBO SINAL COMPLETO
+TUTORIAL_7_TEXT,"Fight to fill the meter, then let it go!",Pelea para llenar el medidor ¡y suéltalo!,Lute para encher o medidor e solte!
+TUTORIAL_8_TITLE,YOU ARE READY!,¡ESTÁS LISTO!,VOCÊ ESTÁ PRONTO!
+TUTORIAL_8_TEXT,Choose %s in the menu and fight.,Elige %s en el menú y pelea.,Escolha %s no menu e lute.
 TUTORIAL_CONTINUE,ENTER / A  Continue,ENTER / A  Continuar,ENTER / A  Continuar
 TUTORIAL_TRY,Press any of these,Presiona cualquiera de estas,Aperte qualquer uma destas
 TUTORIAL_KEYS,ESC / B  Skip the training,ESC / B  Saltar el entrenamiento,ESC / B  Pular o treino
@@ -558,3 +558,27 @@ EDITOR_HELP_1,Move over the grid and put walls with ENTER.,Muévete por la cuadr
 EDITOR_HELP_2,"Mark where it starts (1) and where it ends (2), or put items (3).","Marca dónde empieza (1) y dónde termina (2), o pon objetos (3).","Marque onde começa (1) e onde termina (2), ou ponha itens (3)."
 EDITOR_HELP_3,"With T, choose the goal: reach the end or gather every item.",Con T eliges la meta: llegar al final o juntar todos los objetos.,"Com T, escolha o objetivo: chegar ao fim ou pegar todos os itens."
 EDITOR_HELP_4,Play it with F7 and save it with F5.,Pruébalo con F7 y guárdalo con F5.,Teste com F7 e salve com F5.
+TUTORIAL_2_TITLE,HOW TO WIN,CÓMO SE GANA,COMO VENCER
+TUTORIAL_2_TEXT,Leave your rival at 0% signal. Win 2 rounds.,Deja a tu rival en 0% de señal. Gana 2 rondas.,Deixe seu rival em 0% de sinal. Vença 2 rodadas.
+LOADOUT_READY_P2,P2: CHOOSE YOUR GEAR AND PRESS %s,P2: ELIGE TU EQUIPO Y PRESIONA %s,P2: ESCOLHA SEU EQUIPAMENTO E APERTE %s
+ARENA_ROOFTOP,Monterrey Rooftop,Azotea Monterrey,Terraço Monterrey
+ARENA_TOWER,Mexico City Tower,Torre CDMX,Torre CDMX
+ARENA_FAVELA,Rio Hillside,Favela de Río,Favela do Rio
+ARENA_DATA_CENTER,Dallas Data Center,Centro de Datos Dallas,Data Center Dallas
+ARENA_JUNGLE,Bogotá Jungle,Selva Bogotá,Selva Bogotá
+ARENA_PAMPA,Buenos Aires Pampas,Pampa Buenos Aires,Pampa Buenos Aires
+ARENA_BEACH,Miami Beach,Playa Miami,Praia Miami
+ARENA_INDOOR,INDOORS: NO WEATHER,BAJO TECHO: SIN CLIMA,COBERTA: SEM CLIMA
+ARENA_FIGHT,ENTER / A:  FIGHT,ENTER / A:  PELEAR,ENTER / A:  LUTAR
+UNLOCK_DANCE_SIGNAL_LOCK,Locked signal dance,Baile de la señal fija,Dança do sinal travado
+UNLOCK_DANCE_FIVE_NINES,Five nines shuffle,Baile de los cinco nueves,Dança dos cinco noves
+UNLOCK_DANCE_PACKET_DROP,Lost packet drop,Caída del paquete,Queda do pacote
+UNLOCK_TITLE_ROOKIE_INSTALLER,Rookie installer,Instalador novato,Instalador novato
+UNLOCK_TITLE_SIGNAL_MASTER,Signal master,Maestro de la señal,Mestre do sinal
+UNLOCK_TITLE_LEYENDA,Living legend,Leyenda viviente,Lenda viva
+UNLOCK_UNIFORM_MONTERREY,Monterrey uniform,Uniforme Monterrey,Uniforme Monterrey
+UNLOCK_UNIFORM_CDMX,Mexico City uniform,Uniforme CDMX,Uniforme CDMX
+UNLOCK_UNIFORM_RIO,Rio uniform,Uniforme Río,Uniforme Rio
+UNLOCK_UNIFORM_MIAMI,Miami uniform,Uniforme Miami,Uniforme Miami
+UNLOCK_EMOTE_GG,Good game signal,Señal de buen juego,Sinal de bom jogo
+UNLOCK_EMOTE_PING,Low ping,Ping bajo,Ping baixo

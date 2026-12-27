@@ -8,6 +8,7 @@ const CONTINUE_KEYS: Array[Key] = [KEY_ENTER, KEY_SPACE]
 ## Keys that complete each step, and how they are shown for P1, P2 and the gamepad
 const STEPS: Array[Dictionary] = [
 	{"keys": CONTINUE_KEYS},
+	{"keys": CONTINUE_KEYS, "goal": true},
 	{"keys": [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT], "shown": ["W A S D", "↑ ↓ ← →", "PAD_STICK"]},
 	{"keys": [KEY_SPACE, KEY_SHIFT], "shown": ["KEY_SPACE_NAME", "SHIFT", "A"]},
 	{"keys": [KEY_J, KEY_L, KEY_CTRL], "shown": ["J", "L / CTRL", "X"]},
@@ -63,7 +64,7 @@ class _TutorialDraw extends Control:
 		UI.background(self, t)
 		UI.header(self, LocaleManager.t("TUTORIAL_TITLE"))
 
-		UI.portrait(self, "RICO", Vector2(300, 960 - (absf(sin(t * 5.0)) * 60.0 if current == 2 else 0.0)), 740)
+		UI.portrait(self, "RICO", Vector2(300, 960 - (absf(sin(t * 5.0)) * 60.0 if current == 3 else 0.0)), 740)
 
 		var box := Rect2(590, 200, 1230, 640)
 		var x: float = box.position.x + 60
@@ -75,6 +76,9 @@ class _TutorialDraw extends Control:
 		if current == STEPS.size() - 1:
 			text = text % LocaleManager.t("MENU_VERSUS")
 		UI.text(self, Vector2(x, 430), text, 36, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, width)
+
+		if step.has("goal"):
+			_draw_goal(x, t)
 
 		# One key cap per player and the gamepad
 		if step.has("shown"):
@@ -90,5 +94,18 @@ class _TutorialDraw extends Control:
 
 		# Progress
 		for i in range(STEPS.size()):
-			UI.bar(self, Rect2(x + i * 158, 780, 144, 20), 1.0, UI.GOOD if i < current else (UI.SUN if i == current else Color("#5C4A80")))
+			UI.bar(self, Rect2(x + i * 138, 780, 124, 20), 1.0, UI.GOOD if i < current else (UI.SUN if i == current else Color("#5C4A80")))
 		UI.footer(self, [[LocaleManager.t("TUTORIAL_KEYS"), UI.TEXT]])
+
+	## A signal bar that empties, and the two rounds it takes
+	func _draw_goal(x: float, t: float) -> void:
+		var percent: float = clampf(130.0 - fmod(t, 4.0) * 45.0, 0.0, 100.0)
+		var color: Color = UI.GOOD if percent > 70.0 else (UI.SUN if percent > 30.0 else UI.BAD)
+		UI.head(self, "ING. VERO", Vector2(x + 60, 574), 58, UI.P2)
+		UI.title(self, Vector2(x + 150, 546), "%s %d%%" % [LocaleManager.t("FIGHT_SIGNAL").to_upper(), percent], 38, color)
+		UI.bar(self, Rect2(x + 146, 566, 640, 54), percent / 100.0, color)
+		for i in range(2):
+			var spot := Vector2(x + 900 + i * 110, 590)
+			draw_circle(spot, 44, UI.TEXT)
+			draw_circle(spot, 37, UI.P1 if percent <= 0.0 or i == 0 else Color("#5C4A80"))
+			UI.ink_title(self, spot + Vector2(-26, 16), str(i + 1), 46, HORIZONTAL_ALIGNMENT_CENTER, 48)

@@ -155,7 +155,7 @@ class _LoadoutDraw extends Control:
 		UI.header(self, LocaleManager.t("LOADOUT_TITLE"))
 		_draw_player_panel(0, 36.0, GameMgr.get_p1(), screen._p1_slot_index, screen._p1_equipped, screen._p1_ready, screen._p1_item_index)
 		_draw_player_panel(1, 974.0, GameMgr.get_p2(), screen._p2_slot_index, screen._p2_equipped, screen._p2_ready, screen._p2_item_index)
-		UI.join_prompt(self, screen._time, screen._p1_ready, screen._p2_ready)
+		UI.join_prompt(self, screen._time, screen._p1_ready, screen._p2_ready, "LOADOUT_READY_P2")
 		UI.footer(self, [[LocaleManager.t("LOADOUT_P1_KEYS"), UI.P1], [LocaleManager.t("LOADOUT_P2_KEYS"), UI.P2]])
 
 	func _draw_player_panel(player: int, x: float, character: Dictionary, active_slot: int, equipped: Dictionary,
@@ -175,7 +175,7 @@ class _LoadoutDraw extends Control:
 		# Total of the three slots
 		var totals: Dictionary = screen._get_total_stats(equipped)
 		UI.title(self, Vector2(x + 26, 834), LocaleManager.t("LOADOUT_TOTAL"), 28, UI.SUN)
-		_draw_stats(Vector2(x + 150, 834), {"RNG": totals["range"], "SPD": totals["speed"], "DEF": totals["stability"], "PWR": totals["power"]}, 22)
+		_draw_stats(Vector2(x + 150, 834), {"RNG": totals["range"], "SPD": totals["speed"], "DEF": totals["stability"], "PWR": totals["power"]}, 24)
 
 	func _draw_stats(pos: Vector2, stats: Dictionary, size: int) -> void:
 		for stat in stats:
@@ -218,11 +218,11 @@ class _LoadoutDraw extends Control:
 		for stat in stats.keys():
 			if stats[stat] == 0:
 				stats.erase(stat)
-		_draw_stats(Vector2(x, y + 98), stats, 21)
+		_draw_stats(Vector2(x, y + 98), stats, 24)
 		if item.special_passive != "":
 			UI.text(self, Vector2(x, y + 126), LocaleManager.t("LOADOUT_SPECIAL") % [["Q", "K"][player],
-				LocaleManager.t("SPECIAL_" + item.special_passive.to_upper())], 21, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, width)
-		UI.text(self, Vector2(x, y + 153), LocaleManager.t(item.description), 19, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, width)
+				LocaleManager.t("SPECIAL_" + item.special_passive.to_upper())], 24, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, width)
+		UI.text(self, Vector2(x, y + 153), LocaleManager.t(item.description), 24, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, width)
 
 	## ═══════════ EQUIPMENT ICONS ═══════════
 

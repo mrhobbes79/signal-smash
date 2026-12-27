@@ -82,6 +82,7 @@ const WEATHER_NAMES := ["Normal", "Night", "Storm"]
 const ARENA_DATA := [
 	{
 		"name": "Azotea Monterrey",
+		"name_key": "ARENA_ROOFTOP",
 		"city": "Monterrey",
 		"color": Color("#EA580C"),
 		"accent": Color("#FCD34D"),
@@ -92,6 +93,7 @@ const ARENA_DATA := [
 	},
 	{
 		"name": "Torre CDMX",
+		"name_key": "ARENA_TOWER",
 		"city": "CDMX",
 		"color": Color("#64748B"),
 		"accent": Color("#3B82F6"),
@@ -102,6 +104,7 @@ const ARENA_DATA := [
 	},
 	{
 		"name": "Favela Rio",
+		"name_key": "ARENA_FAVELA",
 		"city": "Rio de Janeiro",
 		"color": Color("#16A34A"),
 		"accent": Color("#FDE047"),
@@ -112,6 +115,8 @@ const ARENA_DATA := [
 	},
 	{
 		"name": "Data Center Dallas",
+		"indoor": true,  # No weather
+		"name_key": "ARENA_DATA_CENTER",
 		"city": "Dallas",
 		"color": Color("#1E293B"),
 		"accent": Color("#06B6D4"),
@@ -122,6 +127,7 @@ const ARENA_DATA := [
 	},
 	{
 		"name": "Selva Bogotá",
+		"name_key": "ARENA_JUNGLE",
 		"city": "Bogotá",
 		"color": Color("#166534"),
 		"accent": Color("#A3E635"),
@@ -132,6 +138,7 @@ const ARENA_DATA := [
 	},
 	{
 		"name": "Pampa Buenos Aires",
+		"name_key": "ARENA_PAMPA",
 		"city": "Buenos Aires",
 		"color": Color("#78716C"),
 		"accent": Color("#F59E0B"),
@@ -142,6 +149,7 @@ const ARENA_DATA := [
 	},
 	{
 		"name": "Beach Miami",
+		"name_key": "ARENA_BEACH",
 		"city": "Miami",
 		"color": Color("#F472B6"),
 		"accent": Color("#FB923C"),
@@ -152,6 +160,7 @@ const ARENA_DATA := [
 	},
 	{
 		"name": "WISPA Convention",
+		"indoor": true,  # No weather
 		"city": "WISPA",
 		"color": Color("#1D4ED8"),
 		"accent": Color("#FFFFFF"),
@@ -162,6 +171,7 @@ const ARENA_DATA := [
 	},
 	{
 		"name": "WISPA 2026",
+		"indoor": true,  # No weather
 		"city": "WISPA Dallas",
 		"color": Color("#7C3AED"),
 		"accent": Color("#FBBF24"),

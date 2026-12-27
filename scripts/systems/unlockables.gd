@@ -95,7 +95,7 @@ func check_unlocks() -> Array[String]:
 func check_unlocks_text() -> String:
 	var new_ids := check_unlocks()
 	var names: Array = UNLOCKABLES.filter(func(item: Dictionary) -> bool: return item["id"] in new_ids) \
-		.map(func(item: Dictionary) -> String: return item["name"])
+		.map(func(item: Dictionary) -> String: return LocaleManager.t("UNLOCK_" + item["id"].to_upper()))
 	return "%s: %s" % [LocaleManager.t("UNLOCKED"), ", ".join(names)] if names else ""
 
 func _evaluate_condition(condition: String) -> bool:
