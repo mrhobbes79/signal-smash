@@ -106,11 +106,26 @@ static func header(ci: CanvasItem, string: String) -> void:
 ## Controls strip at the bottom of a screen; one line per entry of `lines`: [text, color]
 static func footer(ci: CanvasItem, lines: Array) -> void:
 	var s := ci.get_viewport_rect().size
-	var h: float = 22.0 + lines.size() * 32.0
+	var h: float = 24.0 + lines.size() * 34.0
 	ci.draw_rect(Rect2(0, s.y - h, s.x, h), INK)
 	ci.draw_rect(Rect2(0, s.y - h, s.x, 4), CYAN)
 	for i in range(lines.size()):
-		text(ci, Vector2(48, s.y - h + 36 + i * 32), lines[i][0], 22, lines[i][1], HORIZONTAL_ALIGNMENT_LEFT, s.x - 96)
+		text(ci, Vector2(48, s.y - h + 38 + i * 34), lines[i][0], 24, lines[i][1], HORIZONTAL_ALIGNMENT_LEFT, s.x - 96)
+
+## Big button; the selected one is yellow and breathes
+static func button(ci: CanvasItem, rect: Rect2, label: String, is_selected: bool, t: float, size: int = 40) -> void:
+	if is_selected:
+		rect = rect.grow_individual(6.0 + sin(t * 5.0) * 4.0, 0, 6.0 + sin(t * 5.0) * 4.0, 0)
+	panel(ci, rect, INK if is_selected else PINK, SUN if is_selected else Color(INK, 0.9), 5.0 if is_selected else 3.0)
+	var pos := rect.position + Vector2(30, rect.size.y / 2.0 + fit(label, size, rect.size.x - 60, display_font()) * 0.36)
+	if is_selected:
+		ink_title(ci, pos, label, size, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 40)
+	else:
+		title(ci, pos, label, size, TEXT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 40)
+
+## Dark title without outline, for bright panels
+static func ink_title(ci: CanvasItem, pos: Vector2, string: String, size: int, align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0) -> void:
+	ci.draw_string(display_font(), pos, string, align, width, fit(string, size, width, display_font()), INK)
 
 ## Selection screens: who is missing and what they have to press
 static func join_prompt(ci: CanvasItem, t: float, p1_ready: bool, p2_ready: bool) -> void:

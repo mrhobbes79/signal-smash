@@ -170,19 +170,13 @@ ARENA_KEYS,Arrows  Choose   |   W/S  Weather   |   ENTER  Fight   |   R  Random 
 ARENA_PAD,Gamepad:  stick choose   |   LB / RB weather   |   A fight   |   B back,Mando:  stick elegir   |   LB / RB clima   |   A pelear   |   B atrás,Controle:  analógico escolher   |   LB / RB clima   |   A lutar   |   B voltar
 RESULT_WINS,%s WINS!,¡GANA %s!,%s VENCE!
 RESULT_DRAW,DRAW!,¡EMPATE!,EMPATE!
-RESULT_LOCKED,P1: signal locked,P1: señal fijada,P1: sinal travado
-RESULT_LOST,P1: link down. Rematch?,P1: enlace caído. ¿Revancha?,P1: link caiu. Revanche?
 RESULT_EVEN,Nobody gave up an inch of spectrum,Nadie cedió ni un canal,Ninguém cedeu um canal
 RESULT_PERFECT,ZERO PACKET LOSS!,¡CERO PAQUETES PERDIDOS!,ZERO PACOTES PERDIDOS!
-RESULT_REWARDS,P1 REWARDS,PREMIOS DE P1,PRÊMIOS DO P1
-RESULT_SP,Signal points,Puntos de señal,Pontos de sinal
-RESULT_KT,Knowledge tokens,Fichas de conocimiento,Fichas de conhecimento
-RESULT_TOTAL,total %d,total %d,total %d
 RESULT_RANK_UP,RANK UP!,¡SUBISTE DE RANGO!,SUBIU DE NÍVEL!
 RESULT_NEXT_RANK,Next rank: %s,Siguiente rango: %s,Próximo nível: %s
 RESULT_WIN_COUNT,Wins: %d/%d,Ganadas: %d/%d,Vitórias: %d/%d
 RESULT_MAX_RANK,Highest rank reached,Rango máximo alcanzado,Nível máximo alcançado
-RESULT_KEYS,ENTER / A  Rematch   |   ESC / B  Menu,ENTER / A  Revancha   |   ESC / B  Menú,ENTER / A  Revanche   |   ESC / B  Menu
+RESULT_KEYS,Arrows / Stick  Choose   |   ENTER / A  Confirm   |   ESC / B  Menu,Flechas / Stick  Elegir   |   ENTER / A  Confirmar   |   ESC / B  Menú,Setas / Analógico  Escolher   |   ENTER / A  Confirmar   |   ESC / B  Menu
 UNLOCKED,UNLOCKED,DESBLOQUEASTE,DESBLOQUEADO
 TUTORIAL_TITLE,TRAINING,ENTRENAMIENTO,TREINO
 TUTORIAL_STEP,STEP %d OF %d,PASO %d DE %d,PASSO %d DE %d
@@ -244,3 +238,12 @@ EDITOR_NO_END,Set an end first (2),Pon primero una meta (2),Coloque primeiro um 
 EDITOR_NO_ITEMS,Place at least one item first (3),Pon primero al menos un objeto (3),Coloque primeiro pelo menos um item (3)
 EDITOR_WIN,YOU WIN! Back to editing,¡GANASTE! De vuelta a editar,VOCÊ VENCEU! De volta à edição
 EDITOR_PLAY_KEYS,PLAY TEST:  Arrows / WASD move   |   ESC back to editing,PRUEBA:  Flechas / WASD mover   |   ESC volver a editar,TESTE:  Setas / WASD mover   |   ESC voltar a editar
+RESULT_MEDALS,MEDALS OF %s,MEDALLAS DE %s,MEDALHAS DE %s
+MEDAL_SWEEP,"Clean sweep, no rounds lost",Barrida: ni una ronda perdida,Varrida: nenhuma rodada perdida
+MEDAL_CLOSE,Won in the last round,Ganó en la última ronda,Venceu na última rodada
+MEDAL_COMBO,Full signal combos: %d,Combos de señal completa: %d,Combos de sinal completo: %d
+MEDAL_HITS,Hits landed: %d,Golpes acertados: %d,Golpes acertados: %d
+RESULT_PROFILE,SAVED PROFILE (P1),PERFIL GUARDADO (P1),PERFIL SALVO (P1)
+RESULT_REMATCH,REMATCH,REVANCHA,REVANCHE
+RESULT_CHANGE,CHANGE FIGHTERS,CAMBIAR PELEADORES,TROCAR LUTADORES
+RESULT_MENU,MAIN MENU,MENÚ PRINCIPAL,MENU PRINCIPAL

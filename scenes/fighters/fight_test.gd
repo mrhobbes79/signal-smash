@@ -19,10 +19,13 @@ const PauseMenuScript = preload("res://scenes/ui/pause_menu.gd")
 
 const ATTACK_DAMAGE: float = 8.0
 const ATTACK_KNOCKBACK: float = 4.0
+const HEAVY_HIT: float = 9.0          ## Damage that makes the camera push in...
+const HEAVY_HIT_SIGNAL: float = 30.0  ## ...as any hit on a fighter with this signal or less
 
 var _fighter1: CharacterBody3D
 var _fighter2: CharacterBody3D
 var _camera: Camera3D
+var _occluders: Array[Array] = []  # [mesh, its box in the world]
 var _spectator_hud: CanvasLayer
 var _pause_menu: CanvasLayer
 var _fight_over: bool = false
@@ -37,6 +40,7 @@ var _p2_round_wins: int = 0
 var _round_over: bool = false
 var _round_over_timer: float = 0.0
 var _match_over: bool = false
+var _stats: Array[Dictionary] = [{"hits": 0, "combos": 0}, {"hits": 0, "combos": 0}]  # Whole match, for the medals of the winner
 var _round_winner: CharacterBody3D = null  # The camera moves in on it; null while fighting and on a double KO
 var _p1_signal_lost: float = 0.0  # Whole match, counting ring-outs and damage healed later
 var _p1_last_signal: float = 100.0
@@ -59,6 +63,7 @@ func _exit_tree() -> void:
 
 func _ready() -> void:
 	_build_arena()
+	_find_occluders()
 	_build_fighters()
 	_build_camera()
 	_build_lighting()
@@ -1327,7 +1332,7 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 		_:
 			_build_rico_model(body, primary, secondary, accent)
 
-	_add_outline(body)
+	_add_outline(body, UI.P1 if id == 1 else UI.P2)
 
 	var slash := _create_slash(accent)
 	slash.name = "Slash"
@@ -1337,7 +1342,7 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 
 	# Name label
 	var label := Label3D.new()
-	label.text = fighter_name
+	label.text = "P%d %s" % [id, fighter_name]
 	label.font = UI.display_font()
 	label.font_size = 52
 	label.position.y = 2.0
@@ -1346,6 +1351,7 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 	label.outline_size = 18
 	label.outline_modulate = UI.INK
 	label.no_depth_test = true  # The scenery does not cover the name
+	label.name = "Label"
 	model_node.add_child(label)
 
 	fighter.add_child(model_node)
@@ -1400,6 +1406,9 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 				var hit_pos: Vector3 = fighter.global_position.lerp(target.global_position, 0.8)
 				hit_pos.y += 0.8
 				_spawn_attack_effect(hit_pos)
+				_stats[fighter.player_id - 1]["hits"] += 1
+				if dmg >= HEAVY_HIT or target.signal_percent <= HEAVY_HIT_SIGNAL:
+					_trigger_push()
 				# Charge attacker's combo meter
 				fighter.combo_meter = minf(fighter.combo_meter + fighter.COMBO_HIT_CHARGE, fighter.COMBO_MAX)
 				# Hit SFX
@@ -1461,16 +1470,44 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 
 	return fighter
 
-## White edge around the fighter, so it stands out on any arena
-func _add_outline(body: Node3D) -> void:
-	var outline := StandardMaterial3D.new()
-	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	outline.albedo_color = Color.WHITE
-	outline.cull_mode = BaseMaterial3D.CULL_FRONT
-	outline.grow = true
-	outline.grow_amount = 0.03
+## Edge in the color of the player with a dark one around it
+func _add_outline(body: Node3D, color: Color) -> void:
+	var dark := ShaderMaterial.new()
+	dark.shader = preload("res://scripts/visual/shaders/outline.gdshader")
+	dark.set_shader_parameter("color", UI.INK)
+	dark.set_shader_parameter("px", 8.0)
+	dark.set_shader_parameter("push", 0.8)
+	var bright: ShaderMaterial = dark.duplicate()
+	bright.set_shader_parameter("color", color)
+	bright.set_shader_parameter("px", 4.5)
+	bright.set_shader_parameter("push", 0.7)
+	bright.next_pass = dark
 	for part: MeshInstance3D in body.get_children():
-		part.material_override.next_pass = outline
+		part.material_override.next_pass = bright
+
+## The scenery that can come between the camera and a fighter: everything but the floor and what is far behind
+func _find_occluders() -> void:
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = mesh.global_transform * mesh.get_aabb()
+		if box.end.z > -1.5 and box.end.y > 0.3 and box.size.x < 9.0 and not _hazard_antenna.is_ancestor_of(mesh):
+			_occluders.append([mesh, box.grow(0.1)])
+
+## Turns translucent whatever covers a fighter, and keeps the names apart
+func _update_visibility(delta: float) -> void:
+	var points: Array[Vector3] = []
+	for fighter in [_fighter1, _fighter2]:
+		for part in fighter.get_node("Model/Body").get_children():
+			part.set_instance_shader_parameter("floor_y", fighter.global_position.y)  # For the outline
+		for height in [0.3, 0.9, 1.5]:
+			points.append(fighter.global_position + Vector3(0, height, 0))
+	# Side by side, the name of P2 goes over the name of P1
+	var is_close: bool = absf(_fighter1.global_position.x - _fighter2.global_position.x) < 2.2 and absf(_fighter1.global_position.y - _fighter2.global_position.y) < 0.6
+	var label: Label3D = _fighter2.get_node("Model/Label")
+	label.position.y = move_toward(label.position.y, 2.32 if is_close else 2.0, delta * 3.0)
+	for occluder in _occluders:
+		var is_covering: bool = points.any(func(point: Vector3) -> bool:
+			return point.z < occluder[1].end.z and occluder[1].intersects_segment(_camera.position, point))
+		occluder[0].transparency = move_toward(occluder[0].transparency, 0.65 if is_covering else 0.0, delta * 4.0)
 
 ## Crescent in front of the body (+Z), widest in the middle and fading at the tail
 func _create_slash(color: Color) -> MeshInstance3D:
@@ -1493,8 +1530,8 @@ func _create_slash(color: Color) -> MeshInstance3D:
 
 func _build_camera() -> void:
 	_camera = Camera3D.new()
-	_camera.position = Vector3(0, 5, 14)
-	_camera.rotation_degrees.x = -15
+	_camera.position = Vector3(0, 4.5, 13)
+	_camera.rotation_degrees.x = -12.5
 	_camera.fov = 55.0
 	_camera.current = true
 	add_child(_camera)
@@ -1657,7 +1694,8 @@ var _combo_phase_timer: float = 0.0
 var _combo_flash_alpha: float = 0.0
 var _combo_flash_rect: ColorRect = null
 const COMBO_TEXT_Y: float = 290.0
-var _camera_original_pos: Vector3
+const COMBO_CAMERA_DISTANCE: float = 7.5
+const COMBO_GAP: float = 2.6  ## Metres between both fighters at the hit
 
 # Hit-stop + screen-shake persistente (sumado DESPUÉS del lerp del camera_update)
 var _hit_stop_end_ms: int = 0  # Wall-clock time, not affected by Engine.time_scale (0 = inactive)
@@ -1668,6 +1706,10 @@ func _trigger_hit_stop(duration: float = 0.05, time_scale: float = 0.05) -> void
 	Engine.time_scale = time_scale
 	_hit_stop_end_ms = Time.get_ticks_msec() + int(duration * 1000.0)
 
+## Short move towards the fighters
+func _trigger_push() -> void:
+	_camera_push = 1.0
+
 func _trigger_shake(strength: float) -> void:
 	_camera_shake_strength = max(_camera_shake_strength, strength)
 
@@ -1677,6 +1719,8 @@ func _process(delta: float) -> void:
 		_hit_stop_end_ms = 0
 		Engine.time_scale = 1.0
 
+	_update_visibility(delta)
+
 	# Countdown gate — bloquea movement + ataques durante 3-2-1-FIGHT
 	if _countdown_active:
 		_countdown_timer += delta
@@ -1684,7 +1728,7 @@ func _process(delta: float) -> void:
 			_countdown_timer = 0.0
 			_countdown_step += 1
 			_show_countdown_step()
-		_update_camera()
+		_update_camera(delta)
 		_apply_camera_shake(delta)
 		return
 
@@ -1694,7 +1738,7 @@ func _process(delta: float) -> void:
 		return
 
 	_update_hazard(delta)
-	_update_camera()
+	_update_camera(delta)
 	_apply_camera_shake(delta)
 	_check_fight_end(delta)
 	_update_combo_meters(delta)
@@ -1763,7 +1807,7 @@ func _spawn_attack_effect(pos: Vector3) -> void:
 
 	# Hit-stop (freeze frames) + screen shake persistente — pilar del género party-fighter.
 	_trigger_hit_stop(0.05, 0.05)
-	_trigger_shake(0.6)
+	_trigger_shake(0.22)
 
 func _update_attack_effects(delta: float) -> void:
 	var to_remove: Array[int] = []
@@ -1796,7 +1840,6 @@ func _trigger_combo(attacker: CharacterBody3D, target: CharacterBody3D) -> void:
 	_combo_target = target
 	_combo_phase = 0
 	_combo_phase_timer = 0.0
-	_camera_original_pos = _camera.position
 
 	attacker.activate_combo()
 	attacker.velocity = Vector3.ZERO
@@ -1821,10 +1864,8 @@ func _update_combo_cinematic(delta: float) -> void:
 	_combo_phase_timer += delta
 
 	match _combo_phase:
-		0:  # Zoom out — 0.8s
-			var progress := clampf(_combo_phase_timer / 0.8, 0.0, 1.0)
-			var center := (_combo_attacker.global_position + _combo_target.global_position) / 2.0
-			_camera.position = _camera.position.lerp(Vector3(center.x, center.y + 5.0, 18.0), 0.1)
+		0:  # Move in — 0.8s
+			_frame_fighters(COMBO_CAMERA_DISTANCE, delta)
 			if _combo_phase_timer >= 0.8:
 				_combo_phase = 1
 				_combo_phase_timer = 0.0
@@ -1834,12 +1875,15 @@ func _update_combo_cinematic(delta: float) -> void:
 					AudioManager.play_sfx("hit_heavy")
 
 		1:  # Character attack name display — 1.0s
+			_frame_fighters(COMBO_CAMERA_DISTANCE, delta)
 			# Shake camera
-			_camera.position.x += randf_range(-0.1, 0.1)
-			_camera.position.y += randf_range(-0.05, 0.05)
-			# Move attacker toward target
-			var dir := (_combo_target.global_position - _combo_attacker.global_position).normalized()
-			_combo_attacker.global_position += dir * delta * 8.0
+			_camera.position.x += randf_range(-0.05, 0.05)
+			_camera.position.y += randf_range(-0.03, 0.03)
+			# The attacker rushes to the near side of the target and stays in front of it
+			var side: float = 1.0 if _combo_attacker.global_position.x > _combo_target.global_position.x else -1.0
+			var spot: Vector3 = _combo_target.global_position + Vector3(side * COMBO_GAP, 0, 0)
+			_combo_attacker.global_position = _combo_attacker.global_position.move_toward(spot, delta * 14.0)
+			_combo_attacker.set_facing(side < 0.0)
 			if _combo_phase_timer >= 1.0:
 				_combo_phase = 2
 				_combo_phase_timer = 0.0
@@ -1852,11 +1896,13 @@ func _update_combo_cinematic(delta: float) -> void:
 				var combo_damage: float = 35.0
 				var combo_kb: float = 12.0
 				_combo_target.take_damage(combo_damage, _combo_attacker.global_position, combo_kb)
+				_stats[_combo_attacker.player_id - 1]["combos"] += 1
 				print("[FIGHT] FULL SIGNAL COMBO! %.0f damage to P%d!" % [combo_damage, _combo_target.player_id])
 
 		2:  # Flash + FULL SIGNAL text — 1.0s
 			_combo_flash_alpha = maxf(_combo_flash_alpha - delta * 1.5, 0.0)
 			_combo_flash_rect.color = Color(1, 1, 1, _combo_flash_alpha)
+			_frame_fighters(COMBO_CAMERA_DISTANCE, delta)
 			if _combo_phase_timer >= 1.0:
 				_combo_phase = 3
 				_combo_phase_timer = 0.0
@@ -1864,7 +1910,7 @@ func _update_combo_cinematic(delta: float) -> void:
 		3:  # Return to normal — 0.5s
 			_combo_flash_rect.color = Color(1, 1, 1, 0)
 			_countdown_label_node.text = ""
-			_camera.position = _camera.position.lerp(_camera_original_pos, 0.15)
+			_update_camera(delta)
 			if _combo_phase_timer >= 0.5:
 				_combo_attacker.combo_active = false
 				_combo_attacker.is_invincible = false
@@ -1901,27 +1947,56 @@ func _on_hazard_hit(body: Node3D) -> void:
 
 	print("[FIGHT] HAZARD hit P%d! Sector antenna sweep!" % pid)
 
-## Rise per metre of the line of sight that passes just below the HUD bars (15° tilt, 55° fov)
-const CAMERA_TOP_SLOPE: float = 0.08
+## Rise per metre of the lines of sight that pass just below the HUD bars and just above
+## the bottom of the screen (12.5° tilt, 55° fov)
+const CAMERA_TOP_SLOPE: float = 0.124
+const CAMERA_BOTTOM_SLOPE: float = -0.75
+const CAMERA_TILT_SLOPE: float = 0.222
+const CAMERA_WIDTH_SLOPE: float = 0.926  ## Half of the visible width per metre of distance
+const CAMERA_NEAR: float = 7.5
+const CAMERA_FAR: float = 16.0
+const CAMERA_MAX: float = 20.0  ## Only for fighters that need it to fit
+const CAMERA_PUSH: float = 0.16  ## Part of the distance that a heavy hit takes away for a moment
 
-func _update_camera() -> void:
-	# Simple dynamic camera — track center between fighters
-	if _fighter1 == null or _fighter2 == null:
-		return
+var _camera_push: float = 0.0
+
+func _update_camera(delta: float) -> void:
+	_camera_push = move_toward(_camera_push, 0.0, delta * 3.0)
 	if _round_over:
 		# A double KO leaves the camera where it is
 		if _round_winner:
-			_camera.position = _camera.position.lerp(_round_winner.global_position + Vector3(0, 2.7, 5.5), 0.08)
+			_move_camera(_round_winner.global_position + Vector3(0, 2.7, 5.5), delta, 5.0)
 		return
-	var center: Vector3 = (_fighter1.global_position + _fighter2.global_position) / 2.0
-	var dist: float = _fighter1.global_position.distance_to(_fighter2.global_position)
-	var target_z: float = clampf(dist * 0.8 + 8.0, 10.0, 20.0)
+	var distance: float = _fighter1.global_position.distance_to(_fighter2.global_position)
+	_frame_fighters(distance * 0.95 + 6.0, delta)
 
-	# High enough to keep the top fighter (2.2 with its name) below the HUD bars
-	var highest: float = maxf(_fighter1.global_position.y, _fighter2.global_position.y)
-	var target_y: float = maxf(center.y + 4.0, highest + 2.2 - target_z * CAMERA_TOP_SLOPE)
+## Moves the camera to keep both fighters on screen, at `distance` or as far as they need
+func _frame_fighters(distance: float, delta: float) -> void:
+	# A fighter that falls out of the arena does not drag the camera down
+	var spots: Array = [_fighter1, _fighter2].map(func(fighter: Node3D) -> Vector3:
+		return fighter.global_position.max(Vector3(-INF, -2.0, -INF)))
+	# Nor does one that was launched very high
+	for i in range(2):
+		spots[i].y = minf(spots[i].y, spots[1 - i].y + 8.0)
+	if _combo_attacker:  # The launched target leaves the arena very fast: do not chase it
+		for i in range(2):
+			spots[i] = _combo_attacker.global_position + (spots[i] - _combo_attacker.global_position).limit_length(5.0)
+	var center: Vector3 = (spots[0] + spots[1]) / 2.0
+	distance = clampf(distance * (1.0 - CAMERA_PUSH * _camera_push), CAMERA_NEAR, CAMERA_FAR)
+	var spread: Vector3 = (spots[0] - spots[1]).abs()
+	distance = maxf(distance, (spread.x / 2.0 + 0.9) / CAMERA_WIDTH_SLOPE + spread.z / 2.0)
+	distance = maxf(distance, (spread.y + 2.6) / (CAMERA_TOP_SLOPE - CAMERA_BOTTOM_SLOPE) + spread.z / 2.0)
+	distance = minf(distance, CAMERA_MAX)
 
-	_camera.position = _camera.position.lerp(Vector3(center.x, target_y, target_z), 0.12)
+	var target := Vector3(center.x, center.y + 1.3 + distance * CAMERA_TILT_SLOPE, center.z + distance)
+	for spot in spots:
+		target.y = minf(target.y, spot.y - 0.2 - (target.z - spot.z) * CAMERA_BOTTOM_SLOPE)
+	for spot in spots:
+		target.y = maxf(target.y, spot.y + 2.4 - (target.z - spot.z) * CAMERA_TOP_SLOPE)
+	_move_camera(target, delta, 9.0)
+
+func _move_camera(target: Vector3, delta: float, speed: float) -> void:
+	_camera.position = _camera.position.lerp(target, 1.0 - exp(-speed * delta))
 
 func _check_fight_end(delta: float) -> void:
 	_p1_signal_lost += maxf(_p1_last_signal - _fighter1.signal_percent, 0.0)
@@ -1954,6 +2029,7 @@ func _check_fight_end(delta: float) -> void:
 	# Someone got KO'd — determine round winner
 	_round_over = true
 	_set_controls_locked(true)
+	_trigger_push()
 	# KOState would revive the loser after 3 s, in the middle of the announcement after a combo
 	for fighter in [_fighter1, _fighter2]:
 		if fighter.signal_percent <= 0.0:
@@ -2055,6 +2131,8 @@ func _end_match() -> void:
 		Progression.last_fight_result = result
 		Progression.save_game()
 		print("[FIGHT] MATCH OVER: DRAW %d-%d! P1 gets +%d SP" % [_p1_round_wins, _p2_round_wins, result["sp_earned"]])
+
+	Progression.last_fight_result["stats"] = _stats
 
 	if AudioManager:
 		AudioManager.stop_music()
@@ -2773,7 +2851,7 @@ func _build_arena_wispmx() -> void:
 	_add_one_way_platform(Vector3(-6.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#16A34A"))
 	_add_one_way_platform(Vector3(6.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#16A34A"))
 	# Center white platform
-	_add_one_way_platform(Vector3(0, 1.0, 0), Vector3(5.0, 0.3, 3.0), Color("#F5F5F4"))
+	_add_one_way_platform(Vector3(0, 2.2, 0), Vector3(5.0, 0.3, 3.0), Color("#F5F5F4"))
 	# Mariachi stage (elevated, right side)
 	_add_one_way_platform(Vector3(7.0, 3.0, -2.0), Vector3(4.0, 0.4, 3.0), Color("#7F1D1D"))
 	# Mariachi stage backdrop

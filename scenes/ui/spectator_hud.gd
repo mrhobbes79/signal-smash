@@ -117,12 +117,15 @@ class _HudDraw extends Control:
 		if hud.noc_visible:
 			_draw_noc_panel()
 		else:
-			UI.text(self, Vector2(36, get_viewport_rect().size.y - 24), LocaleManager.t("HUD_KEYS"), 20, UI.SOFT)
+			UI.text(self, Vector2(36, get_viewport_rect().size.y - 22), LocaleManager.t("HUD_KEYS"), 24, UI.TEXT)
 		if hud._callout_timer > 0.0:
 			var age: float = hud.CALLOUT_TIME - hud._callout_timer
-			var size: int = int(64.0 * (1.0 + maxf(0.15 - age, 0.0) * 6.0))
-			var color := Color(hud._callout_color, minf(hud._callout_timer * 3.0, 1.0))
-			UI.title(self, Vector2(160, 800), hud._callout_text, size, color, HORIZONTAL_ALIGNMENT_CENTER, 1600)
+			var size: int = int(56.0 * (1.0 + maxf(0.15 - age, 0.0) * 4.0))
+			var alpha: float = minf(hud._callout_timer * 3.0, 1.0)
+			var y: float = 800.0 if hud.noc_visible else 950.0
+			var width: float = UI.display_font().get_string_size(hud._callout_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x + 120.0
+			UI.panel(self, Rect2(950.0 - width / 2.0, y - 56, width, 76), Color(hud._callout_color, alpha), Color(UI.INK, 0.9 * alpha))
+			UI.title(self, Vector2(160, y), hud._callout_text, size, Color(hud._callout_color, alpha), HORIZONTAL_ALIGNMENT_CENTER, 1600)
 
 	func _draw_player(i: int) -> void:
 		var fighter: CharacterBody3D = hud._fighter(i)
@@ -143,22 +146,17 @@ class _HudDraw extends Control:
 		_mirrored_bar(bar, hud._shown_signal[i] / 100.0, Color("#FFE3EC"), is_left)
 		_mirrored_bar(bar, signal_percent / 100.0, hud.signal_color(signal_percent), is_left)
 
-		# Combo meter and damage
-		var damage_x: float = x + PANEL_W - 190.0 if is_left else x + 20.0
-		UI.text(self, Vector2(damage_x, 122), "%s %d" % [LocaleManager.t("FIGHT_DAMAGE").to_upper(), roundi(fighter.damage_accumulated)],
-			24, UI.TEXT, far_align, 180)
-		var meter := Rect2(x + 24.0 if is_left else x + PANEL_W - 446.0, 100, 440, 24)
+		# Combo meter
+		var meter := Rect2(x + 26, 96, PANEL_W - 40, 30)
 		var is_full: bool = fighter.combo_meter >= fighter.COMBO_MAX
-		var pulse: float = (sin(hud._uptime * 10.0) + 1.0) / 2.0
 		UI.bar(self, meter, 1.0, Color("#3A2A5C"))
-		_mirrored_bar(meter, fighter.combo_meter / fighter.COMBO_MAX, UI.SUN.lerp(Color.WHITE, pulse) if is_full else Color("#B0157C"), is_left)
-		var label: String = "COMBO %d%%" % int(fighter.combo_meter)
+		_mirrored_bar(meter, fighter.combo_meter / fighter.COMBO_MAX,
+			UI.SUN.lerp(Color.WHITE, (sin(hud._uptime * 10.0) + 1.0) / 2.0) if is_full else Color("#B0157C"), is_left)
 		if is_full:
-			label = LocaleManager.t("HUD_COMBO_READY") % ("B" if fighter.device_id >= 0 else ["E", "O"][i])
-		if is_full:
-			draw_string(UI.display_font(), meter.position + Vector2(20, 20), label, HORIZONTAL_ALIGNMENT_CENTER, 400, UI.fit(label, 21, 400, UI.display_font()), UI.INK)
+			UI.ink_title(self, meter.position + Vector2(20, 24), LocaleManager.t("HUD_COMBO_READY") % ("B" if fighter.device_id >= 0 else ["E", "O"][i]),
+				25, HORIZONTAL_ALIGNMENT_CENTER, meter.size.x - 40)
 		else:
-			UI.text(self, meter.position + Vector2(20, 19), label, 18, UI.TEXT, align, 400)
+			UI.text(self, meter.position + Vector2(20, 24), "COMBO %d%%" % int(fighter.combo_meter), 24, UI.TEXT, align, meter.size.x - 40)
 
 		# Portrait, over the outer end of the panel
 		UI.head(self, hud._names[i], Vector2(78.0 if is_left else get_viewport_rect().size.x - 78.0, 75), 64, COLORS[i], not is_left)
@@ -173,34 +171,34 @@ class _HudDraw extends Control:
 
 	func _draw_round() -> void:
 		var center: float = get_viewport_rect().size.x / 2.0
-		UI.panel(self, Rect2(center - 118, 16, 210, 78), UI.SUN, Color(UI.INK, 0.9))
-		UI.title(self, Vector2(center - 100, 66), "%s %d/%d" % [LocaleManager.t("NOC_ROUND"), hud.round_number, hud.max_rounds],
+		UI.panel(self, Rect2(center - 118, 16, 212, 116), UI.SUN, Color(UI.INK, 0.9))
+		UI.title(self, Vector2(center - 100, 64), "%s %d/%d" % [LocaleManager.t("NOC_ROUND"), hud.round_number, hud.max_rounds],
 			32, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 190)
 		# Rounds won by each player, towards their side
 		for i in range(2):
 			for j in range(hud.max_rounds / 2 + 1):
-				var pos := Vector2(center + (34.0 + j * 36.0) * (-1.0 if i == 0 else 1.0), 116)
-				draw_circle(pos, 14, UI.INK)
-				draw_circle(pos, 10, COLORS[i] if j < hud.round_wins[i] else Color("#5C4A80"))
+				var pos := Vector2(center + (34.0 + j * 36.0) * (-1.0 if i == 0 else 1.0), 100)
+				draw_circle(pos, 14, UI.TEXT)
+				draw_circle(pos, 11, COLORS[i] if j < hud.round_wins[i] else Color("#5C4A80"))
 
 	func _draw_noc_panel() -> void:
 		var s := get_viewport_rect().size
-		var y: float = s.y - 226.0
-		UI.panel(self, Rect2(20, y, s.x - 90, 206), UI.CYAN)
+		var y: float = s.y - 236.0
+		UI.panel(self, Rect2(20, y, s.x - 80, 220), UI.CYAN)
 		UI.title(self, Vector2(90, y + 36), LocaleManager.t("NOC_DASHBOARD"), 26, UI.CYAN)
 		UI.text(self, Vector2(s.x - 620, y + 36), "%s %02d:%02d" % [LocaleManager.t("NOC_UPTIME"), int(hud._uptime) / 60, int(hud._uptime) % 60],
-			22, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 520)
+			24, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 520)
 
 		for i in range(2):
 			var x: float = 80.0 + i * 890.0
 			var signal_percent: float = hud._fighter(i).signal_percent
-			UI.text(self, Vector2(x, y + 70), "P%d   %d dBm   %s %.1f%%   %s %d Mbps" % [i + 1, roundi(-90.0 + signal_percent * 0.5),
+			UI.text(self, Vector2(x, y + 72), "P%d   %s %d   %s %.1f%%   %s %d Mbps" % [i + 1, LocaleManager.t("FIGHT_DAMAGE").to_upper(), roundi(hud._fighter(i).damage_accumulated),
 				LocaleManager.t("NOC_PKT_LOSS"), (100.0 - signal_percent) * 0.4, LocaleManager.t("NOC_THROUGHPUT"), roundi(signal_percent * 10.0)],
-				20, COLORS[i], HORIZONTAL_ALIGNMENT_LEFT, 850)
-			_draw_graph(Rect2(x, y + 82, 840, 66), hud._latency[i], COLORS[i])
-			UI.text(self, Vector2(x + 8, y + 104), "%s (ms)" % LocaleManager.t("NOC_LATENCY"), 16, UI.SOFT)
+				24, COLORS[i], HORIZONTAL_ALIGNMENT_LEFT, 850)
+			_draw_graph(Rect2(x, y + 86, 840, 80), hud._latency[i], COLORS[i])
+			UI.text(self, Vector2(x + 10, y + 114), "%s (ms)" % LocaleManager.t("NOC_LATENCY"), 24, UI.SOFT)
 		if hud._commentary_timer > 0.0:
-			UI.text(self, Vector2(60, y + 186), hud._commentary_text, 24, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, s.x - 170)
+			UI.text(self, Vector2(60, y + 204), hud._commentary_text, 28, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, s.x - 170)
 
 	func _draw_graph(rect: Rect2, data: Array, color: Color) -> void:
 		draw_rect(rect, Color("#2B1650"))
