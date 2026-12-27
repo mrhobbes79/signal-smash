@@ -17,6 +17,10 @@ const CELL_SIZE: float = 66.0
 const GAME_TYPES := ["race", "collect"]
 const GAME_TYPE_DESCS := ["EDITOR_RACE", "EDITOR_COLLECT"]  # Translation keys
 
+# Limits of a shared file. A full grid takes under 2 KB
+const MAX_FILE_BYTES: int = 16384
+const MAX_TEXT: int = 64
+
 var _time: float = 0.0
 var _draw_node: Control
 
@@ -189,8 +193,9 @@ func _save_minigame() -> void:
 	var dir_path := "user://custom_minigames/"
 	DirAccess.make_dir_recursive_absolute(dir_path)
 
+	var file_name := _minigame_name.validate_filename()  # No separators: it cannot leave the folder
 	var data := {
-		"name": _minigame_name,
+		"name": file_name,
 		"type": GAME_TYPES[_game_type_index],
 		"grid_w": GRID_W,
 		"grid_h": GRID_H,
@@ -202,12 +207,12 @@ func _save_minigame() -> void:
 			row.append(_grid[y][x])
 		data["grid"].append(row)
 
-	var file_path := dir_path + _minigame_name + ".json"
+	var file_path := dir_path + file_name + ".json"
 	var file := FileAccess.open(file_path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data, "\t"))
 		file.close()
-		_show_status(LocaleManager.t("EDITOR_SAVED") % _minigame_name)
+		_show_status(LocaleManager.t("EDITOR_SAVED") % file_name)
 		_load_file_list()
 	else:
 		_show_status(LocaleManager.t("EDITOR_SAVE_ERROR"))
@@ -227,34 +232,43 @@ func _load_file_list() -> void:
 	_saved_files.sort()
 
 func _load_minigame(file_name: String) -> void:
-	var file_path := "user://custom_minigames/" + file_name + ".json"
-	var file := FileAccess.open(file_path, FileAccess.READ)
-	if not file:
-		_show_status(LocaleManager.t("EDITOR_LOAD_ERROR"))
-		return
-	var json_text := file.get_as_text()
-	file.close()
-
-	var json := JSON.new()
-	var error := json.parse(json_text)
-	if error != OK:
+	var data: Variant = _read_minigame("user://custom_minigames/" + file_name + ".json")
+	if data == null:
 		_show_status(LocaleManager.t("EDITOR_LOAD_ERROR"))
 		return
 
-	var data: Dictionary = json.data
-	_minigame_name = data.get("name", "CUSTOM_01")
-	var type_str: String = data.get("type", "race")
-	_game_type_index = GAME_TYPES.find(type_str)
-	if _game_type_index < 0:
-		_game_type_index = 0
-
-	var grid_data: Array = data.get("grid", [])
-	for y in range(mini(grid_data.size(), GRID_H)):
-		var row: Array = grid_data[y]
-		for x in range(mini(row.size(), GRID_W)):
-			_grid[y][x] = int(row[x])
+	_minigame_name = file_name  # Never the "name" inside: the file is saved back over itself
+	_game_type_index = maxi(GAME_TYPES.find(data.get("type", "race")), 0)
+	var grid_data: Array = data["grid"]
+	for y in range(grid_data.size()):
+		for x in range(grid_data[y].size()):
+			_grid[y][x] = int(grid_data[y][x])
 
 	_show_status(LocaleManager.t("EDITOR_LOADED") % file_name)
+
+## A shared file can hold anything: null unless all of it has the shape of a mini-game
+static func _read_minigame(path: String) -> Variant:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if not file or file.get_length() > MAX_FILE_BYTES:
+		return null
+	var json := JSON.new()
+	if json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
+		return null
+	var data: Dictionary = json.data
+	for key in ["name", "type"]:
+		var text: Variant = data.get(key, "")
+		if not text is String or text.length() > MAX_TEXT:
+			return null
+	var grid: Variant = data.get("grid")
+	if not grid is Array or grid.size() > GRID_H:
+		return null
+	for row: Variant in grid:
+		if not row is Array or row.size() > GRID_W:
+			return null
+		for cell: Variant in row:
+			if not cell is float or not cell in [0.0, 1.0, 2.0, 3.0, 4.0]:
+				return null
+	return data
 
 func _play_test() -> void:
 	var starts := _find_cells(2)

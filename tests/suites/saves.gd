@@ -1,8 +1,10 @@
 extends "res://tests/suite.gd"
-## Saved games: nothing is lost when a file is cut, corrupted or has wrong values.
+## Saved games, settings and shared mini-games: nothing is lost or run when a file is cut, corrupted, crafted or has wrong values.
 
 const SAVE := "user://signal_smash_save.json"
 const UNLOCKS := "user://signal_smash_unlockables.json"
+const EDITOR := "res://scenes/community/minigame_editor.tscn"
+const MINIGAMES := "user://custom_minigames/"
 
 const GOOD := {"version": 1, "phase": 2, "sp": 2500, "kt": 90, "wins": 20, "losses": 4, "fights": 24, "minigames": 8,
 	"best_scores": {"cable_run": 230.0}, "campaign_complete": [1, 2, 3], "tutorial_shown": true,
@@ -189,3 +191,78 @@ func test_damaged_unlocks() -> void:
 	unlocks.check_unlocks()
 	ok("uniform_rio" in unlocks.unlocked, "visiting Rio unlocks its uniform")
 	unlocks.free()
+
+func _editor() -> Node:
+	DirAccess.make_dir_recursive_absolute(MINIGAMES)
+	var editor := await go(EDITOR)
+	editor._show_help = false
+	return editor
+
+## Files under `folder`, without the mini-games and what the engine writes
+func _files_outside(folder: String) -> PackedStringArray:
+	var found: PackedStringArray = []
+	for file in DirAccess.get_files_at(folder):
+		found.append(folder.path_join(file))
+	for sub in DirAccess.get_directories_at(folder):
+		if sub not in ["custom_minigames", "logs", "shader_cache", "vulkan"]:
+			found.append_array(_files_outside(folder.path_join(sub)))
+	return found
+
+func test_a_shared_minigame_cannot_write_outside_its_folder() -> void:
+	_write(SAVE, "owner save")
+	var editor := await _editor()
+	# Everything that ".." can reach from the folder, inside the sandbox
+	var reachable := OS.get_user_data_dir().get_base_dir().get_base_dir().get_base_dir()
+	var before := _files_outside(reachable)
+	for crafted: String in ["../signal_smash_save", "../../../../escaped"]:
+		_write(MINIGAMES + "friend.json", JSON.stringify({"name": crafted, "type": "race", "grid": []}))
+		await taps([KEY_F6, KEY_ENTER, KEY_F5])
+		ok(_read(SAVE) == "owner save" and _files_outside(reachable) == before and editor._minigame_name == "friend",
+			"a file that calls itself %s is saved as friend (%s)" % [crafted, editor._status_msg])
+	for crafted: String in ["../signal_smash_save", "../../escaped", "..\\..\\escaped", "/escaped", "sub/escaped", "..", ""]:
+		editor._minigame_name = crafted
+		editor._save_minigame()
+		ok(_read(SAVE) == "owner save" and _files_outside(reachable) == before and DirAccess.get_directories_at(MINIGAMES).is_empty(),
+			"saving as '%s' stays in the folder" % crafted.c_escape())
+
+func test_a_bad_minigame_file_is_refused() -> void:
+	var editor := await _editor()
+	var row := []
+	row.resize(17)
+	row.fill(0)
+	var rows := []
+	rows.resize(13)
+	rows.fill([])
+	var bad := {"not JSON": "{", "a list at the root": "[1,2]", "a number at the root": "42", "nothing": "null",
+		"no grid": "{}", "grid not a list": '{"grid":5}', "row not a list": '{"grid":[1]}', "13 rows": JSON.stringify({"grid": rows}),
+		"17 cells": JSON.stringify({"grid": [row]}), "cell not a number": '{"grid":[[[1]]]}', "cell as text": '{"grid":[["1"]]}',
+		"cell 5": '{"grid":[[5]]}', "cell 99": '{"grid":[[99]]}', "cell -9": '{"grid":[[-9]]}', "cell 1.5": '{"grid":[[1.5]]}',
+		"cell 1e999": '{"grid":[[1e999]]}', "type not text": '{"type":5,"grid":[]}', "name not text": '{"name":5,"grid":[]}',
+		"a name too long": JSON.stringify({"name": "A".repeat(200), "grid": []}),
+		"a type too long": JSON.stringify({"type": "A".repeat(200), "grid": []}),
+		"a file too big": '{"grid":[]}' + " ".repeat(100000), "lists too deep": "[".repeat(10000)}
+	editor._grid[5][5] = 1
+	var drawn: Array = editor._grid.duplicate(true)
+	for what: String in bad:
+		_write(MINIGAMES + "bad.json", bad[what])
+		editor._grid = drawn.duplicate(true)
+		editor._game_type_index = 1
+		editor._status_msg = ""
+		editor._load_minigame("bad")
+		await frames(2)  # The grid is drawn with what was loaded
+		ok(editor._grid == drawn and editor._game_type_index == 1 and editor._minigame_name == "CUSTOM_01"
+			and editor._status_msg == LocaleManager.t("EDITOR_LOAD_ERROR"), "%s: refused with a message (%s)" % [what, editor._status_msg])
+	var messages := {}
+	for language: String in LANGUAGES:
+		LocaleManager.set_language(language)
+		editor._load_minigame("bad")
+		messages[editor._status_msg] = true
+	ok(messages.size() == 3 and not messages.has("EDITOR_LOAD_ERROR"), "the message is in the three languages %s" % [messages.keys()])
+	editor._grid[2][3] = 4
+	editor._game_type_index = 1
+	drawn = editor._grid.duplicate(true)
+	editor._save_minigame()
+	editor._clear_grid()
+	editor._game_type_index = 0
+	editor._load_minigame("CUSTOM_01")
+	ok(editor._grid == drawn and editor._game_type_index == 1, "what the editor saves, it opens")
