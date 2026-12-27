@@ -90,6 +90,10 @@ var _boss_paper_timer: float = 0.0
 var _boss_hits: int = 0
 var _boss_antenna_progress: float = 0.0
 var _boss_installing: bool = false
+var _boss_aimed: bool = false  ## Every other paper falls on the player
+var _boss_lost: bool = false
+const BOSS_INSTALL_TIME: float = 20.0  ## Seconds holding SPACE to finish the antenna
+const BOSS_HIT_COST: float = 0.15      ## Progress lost per hit; more than what is installed between two aimed papers
 
 ## Story dialog per chapter
 const INTRO_DIALOG: Dictionary = {
@@ -219,6 +223,7 @@ func _init_chapter_gameplay() -> void:
 			_boss_hits = 0
 			_boss_antenna_progress = 0.0
 			_boss_installing = false
+			_boss_lost = false
 			_max_score = 100.0
 
 func _start_outro() -> void:
@@ -234,6 +239,8 @@ func _start_outro() -> void:
 
 func _show_results() -> void:
 	_state = State.RESULTS
+	if _boss_lost:
+		return
 	# Mark chapter complete and award rewards (only on first completion)
 	if Progression:
 		if _chapter not in Progression.campaign_chapters_complete:
@@ -331,7 +338,8 @@ func _update_ch7_boss(delta: float) -> void:
 	# Spawn papers
 	if _boss_paper_timer >= 0.6:
 		_boss_paper_timer = 0.0
-		_boss_papers.append({"x": randf(), "y": 0.0})
+		_boss_aimed = not _boss_aimed
+		_boss_papers.append({"x": _boss_player_x if _boss_aimed else randf(), "y": 0.0})
 
 	# Move papers down
 	var to_remove: Array[int] = []
@@ -341,6 +349,7 @@ func _update_ch7_boss(delta: float) -> void:
 		if _boss_papers[i]["y"] > 0.85 and _boss_papers[i]["y"] < 0.95:
 			if absf(_boss_papers[i]["x"] - _boss_player_x) < 0.08:
 				_boss_hits += 1
+				_boss_antenna_progress = maxf(_boss_antenna_progress - BOSS_HIT_COST, 0.0)
 				if i not in to_remove:
 					to_remove.append(i)
 				if AudioManager:
@@ -355,8 +364,9 @@ func _update_ch7_boss(delta: float) -> void:
 			_boss_papers.remove_at(i)
 
 	# Installing antenna (hold SPACE)
+	_boss_installing = Input.is_key_pressed(KEY_SPACE)
 	if _boss_installing:
-		_boss_antenna_progress += 0.5 * get_process_delta_time()
+		_boss_antenna_progress += delta / BOSS_INSTALL_TIME
 
 	# Win/lose
 	if _boss_antenna_progress >= 1.0:
@@ -366,7 +376,8 @@ func _update_ch7_boss(delta: float) -> void:
 	elif _boss_time_left <= 0.0:
 		_game_active = false
 		_score = maxf(0.0, _boss_antenna_progress * 100.0 - _boss_hits * 10.0)
-		_start_outro()
+		_boss_lost = true  # The outro tells a victory: go straight to the results
+		_show_results()
 
 ## ═══════════ INPUT ═══════════
 
@@ -382,7 +393,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		State.OUTRO:
 			_handle_dialog_input_outro(event.keycode)
 		State.RESULTS:
-			if event.keycode == KEY_ENTER or event.keycode == KEY_ESCAPE:
+			if _boss_lost and event.keycode == KEY_ENTER:
+				_start_gameplay()
+			elif event.keycode == KEY_ENTER or event.keycode == KEY_ESCAPE:
 				get_tree().change_scene_to_file("res://scenes/campaign/campaign_mode.tscn")
 
 func _handle_dialog_input(keycode: int) -> void:
@@ -574,13 +587,13 @@ func _input_ch6_dish(event: InputEventKey) -> void:
 			_dish_current = (_dish_current + 1) % 3
 
 func _input_ch7_boss(event: InputEventKey) -> void:
+	if _boss_installing:
+		return
 	match event.keycode:
 		KEY_LEFT, KEY_A:
 			_boss_player_x = maxf(0.05, _boss_player_x - 0.05)
 		KEY_RIGHT, KEY_D:
 			_boss_player_x = minf(0.95, _boss_player_x + 0.05)
-		KEY_SPACE:
-			_boss_installing = not _boss_installing
 
 
 ## ═══════════ DRAW ═══════════
@@ -888,7 +901,7 @@ class _ChapterDraw extends Control:
 
 	func _draw_ch7(s: Vector2, font: Font, t: float) -> void:
 		# Boss fight
-		draw_string(font, Vector2(100, 28), "EL REGULADOR — A/D dodge, SPACE install antenna", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
+		draw_string(font, Vector2(100, 28), "EL REGULADOR — A/D dodge, hold SPACE to install, hits undo it", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
 		draw_string(font, Vector2(s.x - 200, 28), "Time: %.1fs" % chapter._boss_time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN if chapter._boss_time_left > 20.0 else FAIL)
 
 		# Boss at top
@@ -931,10 +944,15 @@ class _ChapterDraw extends Control:
 		var pulse: float = (sin(t * 2.0) + 1.0) / 2.0
 
 		# Title
-		draw_string(font, Vector2(center_x - 120, s.y * 0.25), "CHAPTER COMPLETE!", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, SUCCESS)
+		var lost: bool = chapter._boss_lost
+		draw_string(font, Vector2(center_x - 120, s.y * 0.25), "LINK DOWN" if lost else "CHAPTER COMPLETE!", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, FAIL if lost else SUCCESS)
 
 		# Score
 		draw_string(font, Vector2(center_x - 80, s.y * 0.4), "Score: %.0f / %.0f" % [chapter._score, chapter._max_score], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, TEXT)
+
+		if lost:
+			draw_string(font, Vector2(center_x - 100, s.y * 0.75), "ENTER to retry  |  ESC to return to hub", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(ACCENT, 0.5 + pulse * 0.5))
+			return
 
 		# Rewards
 		draw_string(font, Vector2(center_x - 80, s.y * 0.5), "+%d SP" % chapter.CHAPTER_SP, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ACCENT)
