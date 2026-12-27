@@ -23,6 +23,7 @@ void fragment() {
 	float ring = smoothstep(0.05 * (1.0 - t) + 0.012, 0.0, abs(o - e * 0.92)) * (1.0 - t);
 	float ring2 = smoothstep(0.03 * (1.0 - t) + 0.008, 0.0, abs(o - e * 0.62)) * (1.0 - t) * step(0.0, sin(a * 8.0));
 	float ln = step(0.86, fract(sin(floor(a * 7.0) * 12.99 + shape.z) * 437.5)) * smoothstep(0.35, 0.6, r) * smoothstep(1.0, 0.75, r) * smoothstep(e * 1.1, e * 0.7, r) * (1.0 - t);
+	if (shape.y < 1.0) { star = 0.0; ln = 0.0; }   // no spikes: only the rings
 	float fade = smoothstep(1.0, 0.92, r);
 	ALBEDO = (mix(col.rgb, vec3(1.0), smoothstep(0.30, 0.0, r)) * star * 1.5 + col.rgb * (ring * 2.2 + ring2 * 1.6) + vec3(1.0, 0.95, 0.85) * ln * 0.9) * fade * shape.w * body;
 }

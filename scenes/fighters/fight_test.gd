@@ -1473,7 +1473,7 @@ var _combo_phase: int = 0  # 0=zoom, 1=attack, 2=flash, 3=damage, 4=done
 var _combo_phase_timer: float = 0.0
 var _combo_flash_alpha: float = 0.0
 var _combo_flash_rect: ColorRect = null
-const COMBO_TEXT_Y: float = 290.0
+const COMBO_TEXT_Y: float = 925.0  ## Low strip: above it the special would be covered
 const COMBO_CAMERA_DISTANCE: float = 7.5
 const COMBO_GAP: float = 2.6  ## Metres between both fighters at the hit
 
@@ -1586,7 +1586,7 @@ func _update_combo_cinematic(delta: float) -> void:
 				_combo_phase = 1
 				_combo_phase_timer = 0.0
 				var character: Dictionary = GameMgr.get_p1() if _combo_attacker == _fighter1 else GameMgr.get_p2()
-				_announce(LocaleManager.t(character["combo"]), 140, UI.P1 if _combo_attacker == _fighter1 else UI.P2, COMBO_TEXT_Y)
+				_announce(LocaleManager.t(character["combo"]), 104, UI.P1 if _combo_attacker == _fighter1 else UI.P2, COMBO_TEXT_Y)
 				if AudioManager:
 					AudioManager.play_sfx("hit_heavy")
 
@@ -1604,7 +1604,7 @@ func _update_combo_cinematic(delta: float) -> void:
 			if _combo_phase_timer >= 1.0:
 				_combo_phase = 2
 				_combo_phase_timer = 0.0
-				_announce(LocaleManager.t("FULL_SIGNAL"), 170, UI.SUN, COMBO_TEXT_Y)
+				_announce(LocaleManager.t("FULL_SIGNAL"), 120, UI.SUN, COMBO_TEXT_Y)
 				_combo_flash_alpha = 0.35 if not VisualQuality.reduced_motion and FxPool.claim_flash() == 0 else 0.0
 				if AudioManager:
 					AudioManager.play_sfx("victory")
@@ -1673,6 +1673,7 @@ const CAMERA_WIDTH_SLOPE: float = 0.926  ## Half of the visible width per metre 
 const CAMERA_NEAR: float = 7.5
 const CAMERA_FAR: float = 16.0
 const CAMERA_MAX: float = 20.0  ## Only for fighters that need it to fit
+const CAMERA_REACH: float = 12.0  ## Metres from the center of the arena: past it, a fighter is not chased
 const CAMERA_PUSH: float = 0.16  ## Part of the distance that a heavy hit takes away for a moment
 
 var _camera_push: float = 0.0
@@ -1698,8 +1699,8 @@ func _frame_combo(delta: float) -> void:
 func _frame_fighters(distance: float, delta: float) -> void:
 	# A fighter that falls out of the arena does not drag the camera down
 	var spots: Array = [_fighter1, _fighter2].map(func(fighter: Node3D) -> Vector3:
-		return fighter.global_position.max(Vector3(-INF, -2.0, -INF)))
-	# Nor does one that was launched very high
+		return fighter.global_position.clamp(Vector3(-CAMERA_REACH, -2.0, -CAMERA_REACH), Vector3(CAMERA_REACH, INF, CAMERA_REACH)))
+	# Nor does one that was launched very high; to the sides, CAMERA_REACH does the same
 	for i in range(2):
 		spots[i].y = minf(spots[i].y, spots[1 - i].y + 8.0)
 	if _combo_attacker:  # The launched target leaves the arena very fast: do not chase it

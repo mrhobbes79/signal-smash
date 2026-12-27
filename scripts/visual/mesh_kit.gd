@@ -153,8 +153,8 @@ func cable(a: Vector3, b: Vector3, sag: float, r := 0.02, seg := 14) -> MeshKit:
 		p.append(q)
 	return tube(p, [r], 4)
 
-## Three-legged antenna tower with red and white sections
-func lattice(base: Vector3, height: float, wide: float, narrow: float) -> MeshKit:
+## Three-legged antenna tower with sections of two colors
+func lattice(base: Vector3, height: float, wide: float, narrow: float, color := Color("#E23A2E"), other := Color("#F2EEE6")) -> MeshKit:
 	var sections := int(height / 0.62)
 	for s in sections:
 		var low: Array[Vector3] = []
@@ -163,7 +163,7 @@ func lattice(base: Vector3, height: float, wide: float, narrow: float) -> MeshKi
 			var out := Vector3.RIGHT.rotated(Vector3.DOWN, TAU * q / 3.0 + 0.52)
 			low.append(base + out * lerpf(wide, narrow, s / float(sections)) + Vector3(0, height * s / sections, 0))
 			high.append(base + out * lerpf(wide, narrow, (s + 1) / float(sections)) + Vector3(0, height * (s + 1) / sections, 0))
-		use(Color("#E23A2E") if int(s / 2) % 2 == 0 else Color("#F2EEE6"), PAINT)
+		use(color if int(s / 2) % 2 == 0 else other, PAINT)
 		for q in 3:
 			tube([low[q], high[q]], [wide * 0.082], 4)
 			tube([low[q], high[(q + 1) % 3]], [wide * 0.038], 3)

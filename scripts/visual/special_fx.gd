@@ -8,6 +8,7 @@ const TOWER_START := 0.25  ## Seconds of the special before the tower falls...
 const TOWER_FALL := 0.35   ## ...and what it takes to come down
 const TOWER_HEIGHT := 12.0
 const CUBES := 60
+const BLOW := 1.0  ## Second of the special when the rival is hit
 const MARK_MINIMUM := 0.6  ## Seconds on screen of the specials that act at once
 
 signal tower_landed(at: Vector3)
@@ -24,6 +25,7 @@ var _waves: Array[MeshInstance3D] = []
 var _wave_mat: ShaderMaterial
 var _tower: MeshInstance3D
 var _tower_side := 1.0
+var _spot := Vector3.ZERO  ## Where the rival is hit
 var _cubes: MultiMeshInstance3D
 var _seeds: Array[Vector4] = []
 var _marks: Array[Dictionary] = []
@@ -54,6 +56,13 @@ func play(kind: String, from: Node3D, to: Node3D, color: Color) -> void:
 	_color = color
 	_arc_next = 0.0
 	_tower_side = signf(to.global_position.x - from.global_position.x)
+	if _tower:
+		_tower.scale = Vector3.ONE
+
+## The hit landed
+func finish(at: Vector3) -> void:
+	_t = maxf(_t, BLOW)
+	_spot = at
 
 func _process(delta: float) -> void:
 	_t += delta
@@ -148,7 +157,7 @@ func _update_waves() -> void:
 # ─── Don Aurelio: a tower falls from the sky ────────────────────────────
 
 func _build_tower() -> void:
-	var kit := MeshKit.new().lattice(Vector3.ZERO, 4.6, 0.62, 0.24)
+	var kit := MeshKit.new().lattice(Vector3.ZERO, 4.6, 0.62, 0.24, Color("#FFB020"), Color("#FFE9B8"))
 	kit.use(Color("#F4F4F0"), MeshKit.PLASTIC)
 	for q in 3:
 		var turn := Basis(Vector3.UP, TAU * q / 3.0)
@@ -165,7 +174,7 @@ func _update_tower(delta: float) -> void:
 	if not _tower.visible:
 		return
 	var fall := clampf((_t - TOWER_START) / TOWER_FALL, 0.0, 1.0)
-	if _t < 1.0:  # Beside and behind the rival, so it never covers it
+	if _t < BLOW:  # Beside and behind the rival, so it never covers it
 		var at := _to.global_position + Vector3(_tower_side * 0.55, TOWER_HEIGHT * (1.0 - fall * fall), -1.15)
 		_tower.global_position = at
 		var since := maxf(_t - TOWER_START - TOWER_FALL, 0.0)
@@ -173,7 +182,7 @@ func _update_tower(delta: float) -> void:
 		if fall >= 1.0 and since <= delta:
 			tower_landed.emit(at)
 	else:  # The blow knocks it down towards the back
-		var k := (_t - 1.0) / 0.6
+		var k := (_t - BLOW) / 0.6
 		_tower.rotation = Vector3(-1.5 * k * k, 0.4, 0)
 		_tower.scale = Vector3.ONE * (1.0 - smoothstep(0.7, 1.0, k))
 
@@ -199,8 +208,11 @@ func _build_cubes() -> void:
 	add_child(_cubes)
 
 func _update_cubes() -> void:
-	_cubes.visible = _is_on("MORXEL", 1.05)
+	_cubes.visible = _is_on("MORXEL", BLOW + 0.7)
 	if not _cubes.visible:
+		return
+	if _t >= BLOW:
+		_burst_cubes((_t - BLOW) / 0.7)
 		return
 	var start := _from.global_position + Vector3(0, 0.95, 0)
 	var end := _to.global_position + Vector3(0, 0.9, 0)
@@ -216,6 +228,16 @@ func _update_cubes() -> void:
 		at = at.lerp(end + Vector3(r.x * 0.35, (r.y - 0.5) * 1.3, -0.55), go * go) + bend
 		var size := (0.09 + r.z * 0.13) * out * (1.0 - smoothstep(0.88, 1.0, go))
 		var turn := Basis.from_euler(Vector3(_t * 7.0 * r.x, _t * 6.0 + r.w * 6.0, 0)).scaled(Vector3.ONE * maxf(size, 0.0001))
+		_cubes.multimesh.set_instance_transform(i, Transform3D(turn, at))
+
+## They leave the rival in every direction, always behind it
+func _burst_cubes(k: float) -> void:
+	for i in CUBES:
+		var r := _seeds[i]
+		var way := Vector3(sin(r.w * TAU), cos(r.w * TAU), -0.25 - r.z * 0.4) * (1.2 + r.y * 2.6)
+		var at := _spot + Vector3(0, 0, -0.5) + way * ease(k, 0.35) + Vector3(0, -1.6 * k * k, 0)
+		var size := (0.08 + r.z * 0.14) * (1.0 - k * k)
+		var turn := Basis.from_euler(Vector3(k * 9.0 * r.x, k * 7.0, 0)).scaled(Vector3.ONE * maxf(size, 0.0001))
 		_cubes.multimesh.set_instance_transform(i, Transform3D(turn, at))
 
 # ─── Equipment specials ─────────────────────────────────────────────────

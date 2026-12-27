@@ -35,6 +35,10 @@ var accent := Color.WHITE
 var limbs := {}
 var hold := ""  ## Pose set by the director during FULL SIGNAL: "Cast" or "Hit"
 var _cast: Dictionary
+var _held_at := Vector3.ZERO  ## Where the body is drawn during a hold, while the fighter already flies
+var _held_for := 9.0
+const HOLD := 0.12        ## Seconds the body stays in place...
+const HOLD_EXIT := 0.10   ## ...and what it takes to catch up
 var _pose := {}
 var _mat: ShaderMaterial
 var _t := 0.0
@@ -62,10 +66,9 @@ static func attach(f: CharacterBody3D, kits: Dictionary, col: Color, rim: Color,
 	r._mat.set_shader_parameter("rim_color", rim)
 	# Ink inside, the color of the player outside, a thin ink line around: one of them contrasts with whatever is behind
 	var inner := _shell(UI.INK, 2.2, 0.55)
-	var middle := _shell(edge, 5.8, 0.75)
-	middle.set_shader_parameter("energy", 1.3)
+	var middle := _shell(edge, 7.0, 0.75)
 	inner.next_pass = middle
-	middle.next_pass = _shell(UI.INK, 7.6, 0.85)
+	middle.next_pass = _shell(UI.INK, 9.0, 0.85)
 	r._mat.next_pass = inner
 	for k: String in PIVOTS:
 		var piv := Node3D.new()
@@ -94,6 +97,14 @@ static func _shell(color: Color, px: float, push: float) -> ShaderMaterial:
 
 func flash(v := 1.0) -> void:
 	_flash = v
+
+## Only the drawing waits: the fighter is launched on time
+func hold_at(place: Vector3) -> void:
+	_held_at = place
+	_held_for = 0.0
+
+func is_held() -> bool:
+	return _held_for < HOLD
 
 func _process(delta: float) -> void:
 	if fighter == null or fighter.state_machine.current_state == null:
@@ -213,7 +224,11 @@ func _process(delta: float) -> void:
 	_squash = clampf(_squash + _squash_v * delta, 0.62, 1.25)
 	var st := _squash * (1.0 + clampf(absf(v.y) * 0.006, 0.0, 0.10) * float(air))
 	scale = Vector3(1.0 / sqrt(st), st, 1.0 / sqrt(st))
-	position.y = drop
+	position = Vector3(0, drop, 0)
+	_held_for += delta
+	if _held_for < HOLD + HOLD_EXIT:
+		var real := global_position
+		global_position = (_held_at + Vector3(0, drop, 0)).lerp(real, clampf((_held_for - HOLD) / HOLD_EXIT, 0.0, 1.0))
 	_tumble = lerpf(_tumble, pitch, w)
 	_yaw = lerp_angle(_yaw, deg_to_rad(fighter.BODY_TURN if fighter.facing_right else -fighter.BODY_TURN),
 		1.0 - exp(-18.0 * delta))

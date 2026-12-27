@@ -151,9 +151,10 @@ func _city() -> void:
 
 func _building() -> void:
 	# The building you are standing on: the lower fifth of the screen used to be an empty void
-	var k := MeshKit.new().use(Color("#7E3B36"), MeshKit.BRICK)
+	var k := MeshKit.new().use(Color("#6E4B45"), MeshKit.BRICK)
 	k.box(Vector3(15.7, 11.0, 7.7), Transform3D(Basis(), Vector3(0, -6.1, 0)), 0.0)
-	k.use(Color("#B08C80"), MeshKit.CONCRETE)
+	k.use(Color("#B08E7C"), MeshKit.CONCRETE)
+	k.box(Vector3(16.06, 0.52, 0.10), Transform3D(Basis(), Vector3(0, -0.27, 3.98)), 0.02)  # Band over the edge of the roof
 	k.box(Vector3(16.3, 0.34, 8.3), Transform3D(Basis(), Vector3(0, -0.70, 0)), 0.07)
 	k.box(Vector3(16.0, 0.16, 8.0), Transform3D(Basis(), Vector3(0, -4.05, 0)), 0.04)
 	for x in [-7.75, -3.9, 0.0, 3.9, 7.75]:
@@ -176,7 +177,7 @@ func _building() -> void:
 	var aw := MeshKit.new()
 	for x0: float in [-5.85, 5.85]:
 		for s in 7:
-			aw.use(Color("#C9B8AC") if s % 2 else Color("#A32A34"), MeshKit.FABRIC)
+			aw.use(Color("#C9B8AC") if s % 2 else Color("#9C4846"), MeshKit.FABRIC)
 			aw.box(Vector3(0.44, 0.05, 0.9), Transform3D(Basis(Vector3.RIGHT, 0.5), Vector3(x0 + (s - 3) * 0.44, -1.42, 4.25)),
 				0.0)
 	_kit(aw)

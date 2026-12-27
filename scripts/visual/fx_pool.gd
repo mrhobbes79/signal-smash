@@ -4,6 +4,7 @@ extends Node3D
 ## (no overdraw) for dust and debris, stretched HDR shards for sparks, one additive card per impact.
 
 const BURST := preload("res://scripts/visual/shaders/fx_burst.gdshader")
+const BEHIND := -0.7  ## Particles start behind the bodies
 const CHUNK := preload("res://scripts/visual/shaders/fx_chunk.gdshader")
 var _cards: Array = []
 var _hits: Array = []
@@ -36,7 +37,8 @@ func _init() -> void:
 		_hits.append(_sparks(26, 0.34, 9.0, 17.0))
 		_dust.append(_ring_dust())
 	for i in 2:
-		_debris.append(_chunks(34, 1.1, Color("#FFB347"), 5.0, 13.0, 0.05, 0.16, Vector3(0, -16, 0), 180.0))
+		_debris.append(_chunks(34, 1.1, Color("#FFB347"), 5.0, 13.0, 0.05, 0.16, Vector3(0, -16, 0), 62.0))
+		(_debris[i].process_material as ParticleProcessMaterial).direction = Vector3(0, 0.75, -0.65)
 
 func _p(n: int, life: float) -> GPUParticles3D:
 	var g := GPUParticles3D.new()
@@ -161,9 +163,12 @@ func _card(at: Vector3, c: Color, size: float, dur: float, spikes := 9.0, bright
 func hit(at: Vector3, dir: Vector3, c: Color, strength: float) -> void:
 	if claim_flash() == 0:
 		_card(at, c, lerpf(1.7, 3.6, strength), lerpf(0.24, 0.36, strength), lerpf(7.0, 11.0, strength))
+	_spark(at, dir, c, strength)
+
+func _spark(at: Vector3, dir: Vector3, c: Color, strength: float) -> void:
 	var g: GPUParticles3D = _hits[_hi]
 	_hi = (_hi + 1) % _hits.size()
-	g.position = at
+	g.position = at + Vector3(0, 0, BEHIND)
 	(g.process_material as ParticleProcessMaterial).direction = (dir + Vector3(0, 0.35, 0)).normalized()
 	(g.material_override as StandardMaterial3D).albedo_color = Color(c.r * 0.5 + 0.9, c.g * 0.5 + 0.8, c.b * 0.5 + 0.55) * 1.3
 	g.amount_ratio = lerpf(0.5, 1.0, strength)
@@ -182,14 +187,36 @@ func ko(at: Vector3, c: Color) -> void:
 	var wait := claim_flash(true)
 	_card(at, Color("#FF2D4A"), 7.0, 0.55, 13.0, 0.9, wait)
 	_card(at, c, 4.2, 0.38, 7.0, 0.7, wait)
-	debris(at)
+	debris(at, Color("#FF4A3A"))
 
-func debris(at: Vector3) -> void:
+## Each FULL SIGNAL ends in its own way. The cubes of MorXel and the tower of Aurelio are in SpecialFx
+func finish(kind: String, at: Vector3, dir: Vector3) -> void:
+	match kind:
+		"RICO":  # The cable discharges
+			_card(at, Color("#FFE066"), 5.4, 0.45, 11.0, 1.0, claim_flash(true))
+			for i in 3:
+				_spark(at, dir.rotated(Vector3.BACK, (i - 1) * 0.9), Color("#7FE3FF") if i == 1 else Color("#FFE066"), 1.0)
+		"ING. VERO":  # The waves close on the rival
+			rings(at, Color("#35F0FF"), Color("#8E5BFF"), 7.6)
+		"DON AURELIO":  # Everything shakes
+			rings(at, Color("#FFC04A"), Color("#D9692A"), 6.2)
+			debris(at, Color("#C98A3A"))
+		"MORXEL":
+			rings(at, Color("#3CFFA6"), Color("#0FA86A"), 5.2)
+
+## Only rings, without the star
+func rings(at: Vector3, inner: Color, outer: Color, size: float) -> void:
+	var wait := claim_flash(true)
+	_card(at, outer, size, 0.6, 0.0, 1.0, wait)
+	_card(at, inner, size * 0.62, 0.45, 0.0, 1.0, wait)
+
+## Flies up and back from behind the bodies, so it never covers them
+func debris(at: Vector3, color: Color) -> void:
 	for i in 2:
 		var g: GPUParticles3D = _debris[_bi]
 		_bi = (_bi + 1) % 2
-		g.position = at
-		(g.process_material as ParticleProcessMaterial).color = Color("#FFB347") if i else Color("#FF4A3A")
+		g.position = at + Vector3(0, 0, BEHIND)
+		(g.process_material as ParticleProcessMaterial).color = Color("#FFB347") if i else color
 		g.restart()
 
 ## feet of the fighters, so no card ever covers them

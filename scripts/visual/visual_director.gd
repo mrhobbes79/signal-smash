@@ -8,6 +8,8 @@ const UI := preload("res://scenes/ui/ui_kit.gd")
 const DUST: Array[String] = ["#F7D3B0", "#D8CDBB", "#F6E3B0", "#6FA8C4", "#CFE3C8", "#EBD9A0", "#FFE3C0", "#A9BEEA", "#D8B8F0", "#F0B8A0"]
 const BLUR_SPEED := 11.0  ## Runs and jumps stay sharp; only launches and dashes leave a trail
 const CHEST := Vector3(0, 0.9, 0)
+## More saturated than the colors of the HUD, that wash out in a thin line
+const EDGES: Array[Color] = [Color("#1CD3FF"), Color("#FF3FAF")]
 const SLOW_FRAME_MS := 15.0
 
 var fight: Node3D
@@ -47,8 +49,7 @@ func _setup() -> void:
 	var rim := Color(look.look.sc).lerp(Color.WHITE, 0.15)
 	for i in 2:
 		var fighter := _fighters[i]
-		var rig := FighterRig.attach(fighter, CrewModels.kits(characters[i]), characters[i]["accent"], rim, UI.player_color(i + 1),
-			characters[i]["name"])
+		var rig := FighterRig.attach(fighter, CrewModels.kits(characters[i]), characters[i]["accent"], rim, EDGES[i], characters[i]["name"])
 		rig.landed.connect(_on_landed.bind(fighter))
 		rig.state_changed.connect(_on_state_changed.bind(fighter, rig))
 		rigs.append(rig)
@@ -100,6 +101,9 @@ func _build_shadow() -> MeshInstance3D:
 	add_child(shadow)
 	return shadow
 
+func _name_of(fighter: Node3D) -> String:
+	return (GameMgr.get_p1() if fighter == fight._fighter1 else GameMgr.get_p2())["name"]
+
 func _rig_of(fighter: Node3D) -> FighterRig:
 	return rigs[0 if fighter == fight._fighter1 else 1]
 
@@ -115,12 +119,13 @@ func _on_state_changed(state: String, fighter: CharacterBody3D, rig: FighterRig)
 			if FxPool.claim_flash() == 0:
 				rig.flash()
 		"KO":
-			fx.ko(fighter.global_position + CHEST, rig.accent)
+			if fight._combo_attacker == null:  # A special brings its own ending
+				fx.ko(fighter.global_position + CHEST, rig.accent)
 
 func _on_tower_landed(at: Vector3) -> void:
 	fx.dust(at, _dust_color, 1.0)
 	fx.dust(at + Vector3(0, 0, 0.5), _dust_color, 1.0)
-	fx.debris(at)
+	fx.debris(at + Vector3(0, 0.4, 0), Color("#C98A3A"))
 	fight._trigger_shake(0.22)
 
 ## Strength follows the damage already taken, like the knockback does
@@ -135,6 +140,7 @@ func _process(delta: float) -> void:
 	for i in 2:
 		_update_shadow(i)
 		_update_steps(_fighters[i], delta)
+		_update_readability(_fighters[i])
 	_update_combo(delta)
 	if blur and VisualQuality.on("motion_blur"):
 		_feed_blur(delta)
@@ -155,6 +161,13 @@ func _update_steps(fighter: CharacterBody3D, delta: float) -> void:
 			_step = 2.6
 			fx.dust(fighter.global_position, _dust_color, 0.0)
 
+## The slash fades over the rival it hits, and the names leave the screen while the winner is announced
+func _update_readability(fighter: CharacterBody3D) -> void:
+	var slash: MeshInstance3D = fighter.get_node("Model/Body/Slash")
+	var is_over_rival: bool = fighter.global_position.distance_to(fighter.rival.global_position) < 2.2
+	slash.material_override.albedo_color.a = 0.3 if is_over_rival else 1.0
+	fighter.get_node("Model/Label").visible = not fight._round_over
+
 ## FULL SIGNAL: the set goes dark and the two fighters keep their own light
 func _update_combo(delta: float) -> void:
 	var attacker: CharacterBody3D = fight._combo_attacker
@@ -164,22 +177,27 @@ func _update_combo(delta: float) -> void:
 		for rig in rigs:
 			rig.hold = "" if phase != 1 else ("Cast" if attacker == rig.fighter else "Hit")
 		if phase == 1:
-			var character: Dictionary = GameMgr.get_p1() if attacker == fight._fighter1 else GameMgr.get_p2()
-			specials.play(character["name"], attacker, fight._combo_target, _rig_of(attacker).accent)
-		elif phase == 2 and fight._combo_target.signal_percent > 0.0:  # A KO brings its own effect
-			fx.ko(fight._combo_target.global_position + CHEST, _rig_of(attacker).accent)
+			specials.play(_name_of(attacker), attacker, fight._combo_target, _rig_of(attacker).accent)
+		elif phase == 2:
+			# The rival is launched now; its body is drawn in place for an instant, so the blow is seen
+			var spot: Vector3 = fight._combo_target.global_position
+			_rig_of(fight._combo_target).hold_at(spot)
+			specials.finish(spot + CHEST)
+			fx.finish(_name_of(attacker), spot + CHEST, (spot - attacker.global_position).normalized())
 	_dim = move_toward(_dim, 1.0 if phase == 0 or phase == 1 else 0.0, delta * 4.0)
 	if _dim > 0.0 or _phase != -1:
 		look.dim(_dim)
 
 func _feed_blur(delta: float) -> void:
 	var camera: Camera3D = fight._camera
-	var scale_3d := get_viewport().scaling_3d_scale
+	# From the units of the camera to the pixels of the 3D image, that depend on the window
+	var viewport := get_viewport()
+	var scale_3d: float = viewport.size.y / viewport.get_visible_rect().size.y * viewport.scaling_3d_scale
 	var rects: Array[Rect2i] = []
 	var velocities: Array[Vector2] = []
 	var bodies: Array[Vector3] = []
 	for fighter in _fighters:
-		if fighter.velocity.length() < BLUR_SPEED:
+		if fighter.velocity.length() < BLUR_SPEED or _rig_of(fighter).is_held():
 			continue
 		var at := fighter.global_position + CHEST
 		var now := camera.unproject_position(at) * scale_3d
