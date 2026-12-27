@@ -5,6 +5,7 @@ extends Node3D
 ## Teaches: Cable management, connector types, proper routing
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const GRID_W: int = 10
 const GRID_H: int = 8
@@ -192,11 +193,11 @@ func _try_move(pid: int, dir: Vector2i) -> void:
 			AudioManager.play_sfx("score")
 
 func _process_connector_select(pid: int) -> void:
-	if Input.is_action_just_pressed("move_left"):
+	if Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_forward"):
 		_player_connector_idx[pid] = (_player_connector_idx[pid] - 1 + _connectors.size()) % _connectors.size()
 		if AudioManager:
 			AudioManager.play_sfx("menu_move")
-	elif Input.is_action_just_pressed("move_right"):
+	elif Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("move_back"):
 		_player_connector_idx[pid] = (_player_connector_idx[pid] + 1) % _connectors.size()
 		if AudioManager:
 			AudioManager.play_sfx("menu_move")
@@ -212,11 +213,11 @@ func _p2_just_pressed(key: int) -> bool:
 	return currently and not was
 
 func _process_connector_select_p2(pid: int) -> void:
-	if _p2_just_pressed(KEY_LEFT):
+	if _p2_just_pressed(KEY_LEFT) or _p2_just_pressed(KEY_UP):
 		_player_connector_idx[pid] = (_player_connector_idx[pid] - 1 + _connectors.size()) % _connectors.size()
 		if AudioManager:
 			AudioManager.play_sfx("menu_move")
-	elif _p2_just_pressed(KEY_RIGHT):
+	elif _p2_just_pressed(KEY_RIGHT) or _p2_just_pressed(KEY_DOWN):
 		_player_connector_idx[pid] = (_player_connector_idx[pid] + 1) % _connectors.size()
 		if AudioManager:
 			AudioManager.play_sfx("menu_move")
@@ -246,101 +247,61 @@ var _draw_control: Control
 class _CableDraw extends Control:
 	var game: Node
 
-	func _process(_d: float) -> void:
+	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
-
-		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
-		var font := ThemeDB.fallback_font
-
-		# Background
-		draw_rect(Rect2(0, 0, s.x, s.y), Color("#0F172A"))
-
-		# Title + timer
-		draw_string(font, Vector2(s.x / 2.0 - 60, 35), "CABLE RUN", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#06B6D4"))
-		var time_left: int = ceili(game._base.time_remaining)
-		var tc: Color = Color("#22C55E") if time_left > 10 else Color("#EF4444")
-		draw_string(font, Vector2(s.x - 80, 35), "%d" % time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, tc)
-
-		# Grid
-		var cell_size: float = minf((s.x - 100) / game.GRID_W, (s.y - 200) / game.GRID_H)
-		var grid_x: float = (s.x - cell_size * game.GRID_W) / 2.0
-		var grid_y: float = 80.0
+		var area := UI.play_area(self, true)
+		var cell: float = 104.0
+		var origin := Vector2((area.size.x - cell * game.GRID_W) / 2.0, area.position.y + 40)
 
 		for y in range(game.GRID_H):
 			for x in range(game.GRID_W):
-				var cx: float = grid_x + x * cell_size
-				var cy: float = grid_y + y * cell_size
-				var cell: int = game._grid[y][x]
+				var rect := Rect2(origin + Vector2(x, y) * cell, Vector2(cell, cell)).grow(-3)
+				match game._grid[y][x]:
+					0:
+						draw_rect(rect, Color(UI.INK, 0.8))
+					1:
+						draw_rect(rect, Color("#7A1230"))
+						draw_line(rect.position + Vector2(28, 28), rect.end - Vector2(28, 28), UI.BAD, 8.0, true)
+						draw_line(Vector2(rect.end.x - 28, rect.position.y + 28), Vector2(rect.position.x + 28, rect.end.y - 28), UI.BAD, 8.0, true)
+					2:
+						draw_rect(rect, Color("#0B6B45"))
+						UI.text(self, rect.position + Vector2(4, 60), LocaleManager.t("MG_START"), 28, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 8)
+					3:
+						draw_rect(rect, Color("#1C4FC4"))
+						UI.text(self, rect.position + Vector2(4, 60), LocaleManager.t("MG_END"), 28, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 8)
 
-				# Cell background
-				var bg_color: Color
-				match cell:
-					0: bg_color = Color("#1E293B")
-					1: bg_color = Color("#7F1D1D")  # Obstacle — red/danger
-					2: bg_color = Color("#166534")    # Start — green
-					3: bg_color = Color("#1E40AF")    # End — blue
-				draw_rect(Rect2(cx + 1, cy + 1, cell_size - 2, cell_size - 2), bg_color)
-
-				# Labels
-				if cell == 2:
-					draw_string(font, Vector2(cx + 5, cy + cell_size / 2.0 + 5), "START", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#22C55E"))
-				elif cell == 3:
-					draw_string(font, Vector2(cx + 8, cy + cell_size / 2.0 + 5), "END", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#3B82F6"))
-				elif cell == 1:
-					draw_string(font, Vector2(cx + cell_size / 2.0 - 5, cy + cell_size / 2.0 + 5), "X", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#EF4444", 0.5))
-
-		# Player paths
 		for pid in game._base.player_ids:
-			var path: Array = game._player_path.get(pid, [])
-			var path_color: Color = Color("#2563EB", 0.4) if pid == 1 else Color("#7C3AED", 0.4)
-			for cell_pos in path:
-				var px: float = grid_x + cell_pos.x * cell_size
-				var py: float = grid_y + cell_pos.y * cell_size
-				draw_rect(Rect2(px + 3, py + 3, cell_size - 6, cell_size - 6), path_color)
+			# Each cable has its own side of the cell, so one does not hide the other
+			var color: Color = UI.player_color(pid)
+			var points: PackedVector2Array = []
+			for spot in game._player_path[pid]:
+				points.append(origin + (Vector2(spot) + Vector2(0.5, 0.36 if pid == 1 else 0.64)) * cell)
+			if points.size() > 1:
+				draw_polyline(points, UI.INK, 18.0)
+				draw_polyline(points, color, 10.0)
+			draw_circle(points[-1], 26, UI.INK)
+			draw_circle(points[-1], 22, color)
+			UI.ink_title(self, points[-1] + Vector2(-22, 10), "P%d" % pid, 26, HORIZONTAL_ALIGNMENT_CENTER, 40)
+			if game._player_selecting[pid]:
+				_draw_connectors(pid, color, Vector2(28 if pid == 1 else area.size.x - 408, area.position.y + 180))
 
-		# Player cursors
-		for pid in game._base.player_ids:
-			var pos: Vector2i = game._player_pos.get(pid, Vector2i.ZERO)
-			var px: float = grid_x + pos.x * cell_size
-			var py: float = grid_y + pos.y * cell_size
-			var cursor_color: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			draw_rect(Rect2(px + 2, py + 2, cell_size - 4, cell_size - 4), cursor_color, false, 3.0)
-			var name_str: String = "P%d" % pid
-			draw_string(font, Vector2(px + 5, py + cell_size / 2.0 + 5), name_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
-
-		# Connector selection (if player reached end)
-		var select_y: float = grid_y + game.GRID_H * cell_size + 20
-		for pid in game._base.player_ids:
-			if game._player_selecting.get(pid, false):
-				var sx_offset: float = 40.0 if pid == 1 else s.x / 2.0 + 20
-				var pc: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-				draw_string(font, Vector2(sx_offset, select_y), "P%d — Select connector:" % pid, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, pc)
-
-				if not game._player_finished.get(pid, false):
-					for ci in range(game._connectors.size()):
-						var cx2: float = sx_offset + ci * 90
-						var is_sel: bool = game._player_connector_idx.get(pid, 0) == ci
-						var box_color: Color = pc if is_sel else Color("#374151")
-						draw_rect(Rect2(cx2, select_y + 8, 80, 28), Color(box_color, 0.3))
-						if is_sel:
-							draw_rect(Rect2(cx2, select_y + 8, 80, 28), pc, false, 2.0)
-						draw_string(font, Vector2(cx2 + 8, select_y + 30), game._connectors[ci], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE if is_sel else Color("#9CA3AF"))
-				else:
-					var chose: String = game._connectors[game._player_connector_idx.get(pid, 0)]
-					var correct: String = game._connectors[game._correct_connector_idx]
-					var was_right: bool = game._player_connector_idx.get(pid, 0) == game._correct_connector_idx
-					var result_text: String = "%s — %s!" % [chose, "CORRECT" if was_right else "WRONG (was %s)" % correct]
-					var result_color: Color = Color("#22C55E") if was_right else Color("#EF4444")
-					draw_string(font, Vector2(sx_offset, select_y + 30), result_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, result_color)
-
-		# Scores
-		for pid in game._base.player_ids:
-			var score: float = game._base.scores.get(pid, 0.0)
-			var name_str: String = "RICO" if pid == 1 else "VERO"
-			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var sx2: float = 40 if pid == 1 else s.x - 200
-			draw_string(font, Vector2(sx2, s.y - 20), "%s: %.0f pts" % [name_str, score], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
+	## The question at the end of the cable
+	func _draw_connectors(pid: int, color: Color, pos: Vector2) -> void:
+		UI.card(self, Rect2(pos, Vector2(380, 500)), color)
+		UI.title(self, pos + Vector2(20, 54), LocaleManager.t("MG_WHICH_CONNECTOR"), 32, color, HORIZONTAL_ALIGNMENT_LEFT, 340)
+		var chosen: int = game._player_connector_idx[pid]
+		for i in range(game._connectors.size()):
+			var rect := Rect2(pos + Vector2(24, 84 + i * 76), Vector2(332, 64))
+			draw_rect(rect, color if i == chosen else Color("#2B1650"))
+			if i == chosen:
+				UI.ink_title(self, rect.position + Vector2(10, 45), game._connectors[i], 36, HORIZONTAL_ALIGNMENT_CENTER, 312)
+			else:
+				UI.text(self, rect.position + Vector2(10, 44), game._connectors[i], 32, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 312)
+		if game._player_finished[pid]:
+			var is_right: bool = chosen == game._correct_connector_idx
+			UI.title(self, pos + Vector2(20, 456), LocaleManager.t("MG_CORRECT") if is_right else LocaleManager.t("MG_IT_WAS") % game._connectors[game._correct_connector_idx],
+				34, UI.GOOD if is_right else UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, 340)

@@ -6,6 +6,7 @@ extends Node3D
 ## Teaches: CBRS, GAA vs PAL, SAS, incumbent protection, small cell deployment
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const SPECTRUM_BLOCKS := 8  # Available 10MHz blocks in 3.5GHz band
 const BID_MIN := 5
@@ -88,7 +89,7 @@ func _start_game() -> void:
 
 func _build_environment() -> void:
 	# Ground — city grid
-	var ground := ProceduralMesh.create_platform(20.0, 20.0, 0.2, Color("#1F2937"))
+	var ground := ProceduralMesh.create_platform(20.0, 20.0, 0.2, Color("#4B1C8C"))
 	ground.position.y = -0.1
 	add_child(ground)
 
@@ -101,7 +102,7 @@ func _build_environment() -> void:
 	add_child(sas_box)
 	var sas_label := Label3D.new()
 	sas_label.text = "SAS"
-	sas_label.font_size = 28
+	sas_label.font_size = 56
 	sas_label.position = Vector3(0, 5.8, -6.0)
 	sas_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sas_label.modulate = Color("#3B82F6")
@@ -127,9 +128,9 @@ func _build_environment() -> void:
 	radar_dish.rotation_degrees.x = -90.0
 	add_child(radar_dish)
 	var radar_label := Label3D.new()
-	radar_label.text = "INCUMBENT RADAR"
-	radar_label.font_size = 20
-	radar_label.position = Vector3(-8.0, 4.0, -4.0)
+	radar_label.text = "RADAR"
+	radar_label.font_size = 64
+	radar_label.position = Vector3(-8.0, 4.7, -4.0)
 	radar_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	radar_label.modulate = RADAR_COLOR
 	radar_label.outline_size = 2
@@ -145,7 +146,7 @@ func _build_environment() -> void:
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#0F172A")
+	env.background_color = Color("#2A0A5E")
 	env.ambient_light_color = Color("#06B6D4")
 	env.ambient_light_energy = 0.2
 	env_node.environment = env
@@ -311,97 +312,44 @@ class _CBRSOverlay extends Control:
 	var game: Node
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
-
-		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
-		var font := ThemeDB.fallback_font
-
-		# Spectrum visualization (top center)
-		var spec_x: float = s.x / 2.0 - (SPECTRUM_BLOCKS * 50.0) / 2.0
-		var spec_y: float = 230.0  # Below the title, concept and timer
-		var block_w: float = 45.0
-		var block_h: float = 40.0
-
-		draw_string(font, Vector2(spec_x, spec_y - 2), "3.5 GHz CBRS BAND", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#E2E8F0"))
-
+		var area := UI.play_area(self)
+		# The band: who has each block
+		var band := Rect2(330, area.position.y + 20, 1260, 260)
+		UI.card(self, band, UI.CYAN)
+		UI.title(self, band.position + Vector2(30, 44), LocaleManager.t("MG_BAND"), 32, UI.CYAN)
+		UI.text(self, band.position + Vector2(30, 44), LocaleManager.t("MG_BAND_LEGEND"), 26, UI.SOFT, HORIZONTAL_ALIGNMENT_RIGHT, 1200)
+		var is_radar: bool = game._radar_flash > 0.0
 		for i in range(SPECTRUM_BLOCKS):
-			var bx: float = spec_x + i * 50.0
-			var by: float = spec_y + 10
-
-			# Block background
-			draw_rect(Rect2(bx, by, block_w, block_h), Color(0.1, 0.1, 0.15))
-
-			# Radar flash on affected blocks
-			if game._radar_flash > 0.0 and i in game._radar_affected_blocks:
-				draw_rect(Rect2(bx, by, block_w, block_h), Color(RADAR_COLOR, game._radar_flash * 0.5))
-
-			# Per-player ownership (split block in half vertically)
-			for p_idx in range(game._base.player_ids.size()):
-				var pid: int = game._base.player_ids[p_idx]
+			var block := Rect2(band.position + Vector2(30 + i * 151, 62), Vector2(140, 140))
+			draw_rect(block, Color("#7A1230") if is_radar and i in game._radar_affected_blocks else Color("#2B1650"))
+			for pid in game._base.player_ids:
+				var half := Rect2(block.position + Vector2(4, 4 + (pid - 1) * 67), Vector2(132, 63))
 				if game._player_spectrum[pid][i]:
-					var half_h: float = block_h / 2.0
-					var hy: float = by + p_idx * half_h
-					var col: Color = GAA_COLOR if game._player_spectrum_type[pid][i] == 1 else PAL_COLOR
-					draw_rect(Rect2(bx + 2, hy + 2, block_w - 4, half_h - 4), col)
-					var type_str: String = "G" if game._player_spectrum_type[pid][i] == 1 else "P"
-					draw_string(font, Vector2(bx + 16, hy + half_h - 4), type_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
+					var is_protected: bool = game._player_spectrum_type[pid][i] == 2
+					draw_rect(half, UI.player_color(pid))
+					UI.ink_title(self, half.position + Vector2(6, 43), LocaleManager.t("MG_SAFE" if is_protected else "MG_SHARED"), 26, HORIZONTAL_ALIGNMENT_CENTER, 116)
+				if game._player_selected_block[pid] == i:
+					draw_rect(half.grow(3), UI.player_color(pid), false, 6.0)
+			UI.text(self, block.position + Vector2(0, 178), str(i + 1), 30, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 140)
 
-			# Block number
-			draw_string(font, Vector2(bx + 16, by + block_h + 14), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#9CA3AF"))
+		for pid in game._base.player_ids:
+			var color: Color = UI.player_color(pid)
+			var card := Rect2(30 if pid == 1 else area.size.x - 550, area.end.y - 380, 520, 350)
+			var x: float = card.position.x + 30
+			UI.card(self, card, color)
+			var is_bidding: bool = game._player_mode[pid] == 0
+			UI.title(self, Vector2(x, card.position.y + 56), LocaleManager.t("MG_MODE_BID" if is_bidding else "MG_MODE_DEPLOY"), 40, UI.SUN if is_bidding else UI.GOOD, HORIZONTAL_ALIGNMENT_LEFT, 460)
+			UI.text(self, Vector2(x, card.position.y + 116), LocaleManager.t("MG_BLOCK_N") % (game._player_selected_block[pid] + 1), 34, UI.TEXT)
+			var bid: int = game._player_bid_amount[pid]
+			UI.text(self, Vector2(x, card.position.y + 168), "%s: $%d (%s)" % [LocaleManager.t("MG_BID"), bid, LocaleManager.t("MG_SAFE" if bid >= 30 else "MG_SHARED")], 34, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, 460)
+			UI.text(self, Vector2(x, card.position.y + 220), "%s: %d" % [LocaleManager.t("MG_CELLS"), game._player_cells_deployed[pid]], 34, UI.TEXT)
+			var wait: float = game._player_deploy_cooldown[pid]
+			UI.text(self, Vector2(x, card.position.y + 272), LocaleManager.t("MG_DEPLOY_WAIT") if wait > 0.0 else LocaleManager.t("MG_DEPLOY_READY"), 30, UI.SUN if wait > 0.0 else UI.GOOD, HORIZONTAL_ALIGNMENT_LEFT, 460)
+			UI.bar(self, Rect2(x - 6, card.position.y + 296, 450, 24), 1.0 - wait / DEPLOY_COOLDOWN, UI.GOOD)
 
-		# Per-player info panels
-		for p_idx in range(game._base.player_ids.size()):
-			var pid: int = game._base.player_ids[p_idx]
-			var panel_x: float = 30.0 if p_idx == 0 else s.x - 280.0
-			var panel_y: float = s.y * 0.35
-
-			var name_str: String = "P%d %s" % [pid, "RICO" if pid == 1 else "VERO"]
-			var name_col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			draw_string(font, Vector2(panel_x, panel_y), name_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, name_col)
-
-			# Mode
-			var mode_str: String = "BID MODE" if game._player_mode[pid] == 0 else "DEPLOY MODE"
-			var mode_col: Color = Color("#F59E0B") if game._player_mode[pid] == 0 else Color("#22C55E")
-			draw_string(font, Vector2(panel_x, panel_y + 25), mode_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, mode_col)
-
-			# Selected block
-			draw_string(font, Vector2(panel_x, panel_y + 50), "Block: %d" % (game._player_selected_block[pid] + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#E2E8F0"))
-
-			# Bid amount (only in bid mode)
-			if game._player_mode[pid] == 0:
-				var bid: int = game._player_bid_amount[pid]
-				var bid_type: String = "PAL" if bid >= 30 else "GAA"
-				var bid_col: Color = PAL_COLOR if bid >= 30 else GAA_COLOR
-				draw_string(font, Vector2(panel_x, panel_y + 70), "Bid: $%d (%s)" % [bid, bid_type], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, bid_col)
-
-			# Cells deployed
-			draw_string(font, Vector2(panel_x, panel_y + 95), "Cells: %d" % game._player_cells_deployed[pid], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, CELL_COLOR)
-
-			# Cooldown
-			if game._player_deploy_cooldown[pid] > 0.0:
-				draw_string(font, Vector2(panel_x, panel_y + 115), "Deploy CD: %.1fs" % game._player_deploy_cooldown[pid], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#EF4444"))
-
-			# Spectrum count
-			var owned: int = 0
-			var gaa_count: int = 0
-			var pal_count: int = 0
-			for i in range(SPECTRUM_BLOCKS):
-				if game._player_spectrum[pid][i]:
-					owned += 1
-					if game._player_spectrum_type[pid][i] == 1:
-						gaa_count += 1
-					else:
-						pal_count += 1
-			draw_string(font, Vector2(panel_x, panel_y + 135), "Spectrum: %d GAA / %d PAL" % [gaa_count, pal_count], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#9CA3AF"))
-
-		# Radar warning
-		if game._radar_flash > 0.0:
-			var flash_alpha: float = clampf(game._radar_flash, 0.0, 1.0)
-			draw_string(font, Vector2(s.x / 2.0 - 100, s.y * 0.6), "RADAR DETECTED!", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(RADAR_COLOR, flash_alpha))
-			draw_string(font, Vector2(s.x / 2.0 - 130, s.y * 0.6 + 30), "GAA users must vacate!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(RADAR_COLOR, flash_alpha * 0.7))
-
-		# Legend
-		var legend_y: float = s.y - 50
-		draw_string(font, Vector2(s.x / 2.0 - 250, legend_y), "GAA=Shared(bid<30)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GAA_COLOR)
-		draw_string(font, Vector2(s.x / 2.0 - 100, legend_y), "PAL=Protected(bid>=30)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, PAL_COLOR)
+		if is_radar:
+			UI.panel(self, Rect2(560, area.get_center().y - 40, 780, 130), UI.BAD)
+			UI.title(self, Vector2(600, area.get_center().y + 20), LocaleManager.t("MG_RADAR"), 56, UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, 700)
+			UI.text(self, Vector2(600, area.get_center().y + 68), LocaleManager.t("MG_RADAR_NOTE"), 32, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 700)

@@ -7,6 +7,7 @@ extends Node3D
 ## Teaches: Link budgets, weather fade margins, power control
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const LINK_MAX: float = 100.0
 const POWER_ADJUST_SPEED: float = 60.0  # Units per second
@@ -177,103 +178,49 @@ func _enter_tree() -> void:
 class _WeatherDraw extends Control:
 	var game: Node
 
-	func _process(_d: float) -> void:
+	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
-
-		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
-		var font := ThemeDB.fallback_font
-
-		# Background
-		draw_rect(Rect2(0, 0, s.x, s.y), Color("#1E293B"))
-
-		# Title
-		draw_string(font, Vector2(s.x / 2.0 - 100, 35), "WEATHER DODGE", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#06B6D4"))
-		draw_string(font, Vector2(s.x / 2.0 - 160, 60), "Adjust power to maintain link through weather!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#E2E8F0", 0.5))
-
-		# Timer
-		var time_left: int = ceili(game._base.time_remaining)
-		var timer_col: Color = Color("#22C55E") if time_left > 15 else (Color("#F59E0B") if time_left > 5 else Color("#EF4444"))
-		draw_string(font, Vector2(s.x - 80, 35), "%d" % time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, timer_col)
-
-		# Weather zone (middle band)
-		var weather_y: float = s.y * 0.15
-		var weather_h: float = s.y * 0.25
-		draw_rect(Rect2(0, weather_y, s.x, weather_h), Color("#0F172A", 0.5))
-		draw_string(font, Vector2(10, weather_y + 18), "WEATHER", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-
-		# Draw weather events
+		var area := UI.play_area(self, true)
+		var sky := Rect2(0, area.position.y + 24, area.size.x, 300)
+		draw_rect(sky, Color(UI.INK, 0.7))
 		for event in game._weather_events:
-			var ex: float = event["x_pos"] * s.x / game.FIELD_WIDTH
-			var ew: float = event["width"] * s.x / game.FIELD_WIDTH
-			var ec: Color = event["color"]
-			var intensity: float = event["intensity"]
-			draw_rect(Rect2(ex, weather_y, ew, weather_h), Color(ec, 0.3 + intensity * 0.4))
-			draw_string(font, Vector2(ex + 5, weather_y + weather_h / 2.0), event["type"], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(ec, 0.9))
-			draw_string(font, Vector2(ex + 5, weather_y + weather_h / 2.0 + 18), "%.0f%%" % (intensity * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, ec)
+			var x: float = event["x_pos"] * area.size.x / game.FIELD_WIDTH
+			var width: float = event["width"] * area.size.x / game.FIELD_WIDTH
+			var color: Color = event["color"]
+			draw_rect(Rect2(x, sky.position.y, width, sky.size.y), Color(color, 0.35 + event["intensity"] * 0.4))
+			UI.title(self, Vector2(x + 10, sky.get_center().y), LocaleManager.t("MG_" + event["type"].replace(" ", "_")), 40, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, width - 20)
+			UI.text(self, Vector2(x + 10, sky.get_center().y + 50), "%d%%" % (event["intensity"] * 100), 36, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, width - 20)
 
-		# Player link zones — P1 left quarter, P2 right quarter
 		for pid in game._base.player_ids:
-			var link_x: float = s.x * 0.05 if pid == 1 else s.x * 0.55
-			var panel_w: float = s.x * 0.4
-			var panel_y: float = s.y * 0.5
-			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var name_str: String = "P%d — %s LINK" % [pid, "LEFT" if pid == 1 else "RIGHT"]
+			var color: Color = UI.player_color(pid)
+			var antenna_x: float = area.size.x * (0.25 if pid == 1 else 0.75)
+			draw_rect(Rect2(antenna_x - 5, sky.position.y, 10, sky.size.y + 40), color)
+			UI.title(self, Vector2(antenna_x + 16, sky.position.y + 44), LocaleManager.t("MG_LINK_OF") % pid, 32, color)
 
-			# Link indicator line in weather zone
-			var indicator_x: float = s.x * 0.25 if pid == 1 else s.x * 0.75
-			draw_line(Vector2(indicator_x, weather_y), Vector2(indicator_x, weather_y + weather_h), Color(col, 0.6), 3.0)
+			var card := Rect2(antenna_x - 445, sky.end.y + 40, 890, 480)
+			var x: float = card.position.x + 36
+			var width: float = card.size.x - 72
+			UI.card(self, card, color)
+			var link: float = game._player_link[pid]
+			var is_up: bool = link > 50.0
+			UI.title(self, Vector2(x, card.position.y + 60), "%s %d%%" % [LocaleManager.t("FIGHT_SIGNAL").to_upper(), link], 44, UI.GOOD if is_up else UI.BAD)
+			UI.title(self, Vector2(x, card.position.y + 60), LocaleManager.t("MG_SCORING" if is_up else "MG_NO_LINK"), 36, UI.GOOD if is_up else UI.BAD, HORIZONTAL_ALIGNMENT_RIGHT, width)
+			UI.bar(self, Rect2(x - 12, card.position.y + 80, width, 56), link / 100.0, UI.GOOD if link > 70.0 else (UI.SUN if is_up else Color("#FF5C6C")))
 
-			# Panel background
-			draw_rect(Rect2(link_x, panel_y, panel_w, s.y * 0.4), Color("#0F172A", 0.6))
-
-			# Player name
-			draw_string(font, Vector2(link_x + 10, panel_y + 25), name_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, col)
-
-			# Link quality bar
-			var link_val: float = game._player_link.get(pid, 0.0)
-			var bar_x: float = link_x + 10
-			var bar_y: float = panel_y + 40
-			var bar_w: float = panel_w - 20
-			var bar_h: float = 30.0
-			draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color("#374151"))
-			var link_col: Color
-			if link_val > 70.0:
-				link_col = Color("#22C55E")
-			elif link_val > 50.0:
-				link_col = Color("#F59E0B")
-			else:
-				link_col = Color("#EF4444")
-			draw_rect(Rect2(bar_x, bar_y, bar_w * (link_val / 100.0), bar_h), link_col)
-			draw_string(font, Vector2(bar_x + bar_w / 2.0 - 30, bar_y + 22), "LINK: %.0f%%" % link_val, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
-
-			# Active/Inactive indicator
-			if link_val > 50.0:
-				var pulse: float = (sin(Time.get_ticks_msec() * 0.008) + 1.0) / 2.0
-				draw_string(font, Vector2(bar_x, bar_y + 50), "SCORING +", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#22C55E", 0.5 + pulse * 0.5))
-			else:
-				draw_string(font, Vector2(bar_x, bar_y + 50), "LINK DOWN!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#EF4444"))
-
-			# Power slider
-			var power_val: float = game._player_power.get(pid, 50.0)
-			var slider_y: float = panel_y + 110
-			draw_string(font, Vector2(bar_x, slider_y), "TX POWER:", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#E2E8F0", 0.7))
-			draw_rect(Rect2(bar_x + 100, slider_y - 12, bar_w - 110, 16), Color("#374151"))
-			draw_rect(Rect2(bar_x + 100, slider_y - 12, (bar_w - 110) * (power_val / 100.0), 16), Color("#06B6D4"))
-			# Slider knob
-			var knob_x: float = bar_x + 100 + (bar_w - 110) * (power_val / 100.0)
-			draw_rect(Rect2(knob_x - 3, slider_y - 16, 6, 24), Color.WHITE)
-			draw_string(font, Vector2(knob_x + 10, slider_y + 2), "%.0f" % power_val, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#06B6D4"))
-
-			# Sweet spot hint
-			var weather_at_link: float = game._get_weather_intensity_at(game.FIELD_WIDTH * (0.25 if pid == 1 else 0.75))
-			var ideal: float = 40.0 + weather_at_link * 50.0
-			var hint_x: float = bar_x + 100 + (bar_w - 110) * (ideal / 100.0)
-			draw_line(Vector2(hint_x, slider_y - 18), Vector2(hint_x, slider_y + 10), Color("#22C55E", 0.4), 2.0)
-
-			# Score
-			var score: float = game._base.scores.get(pid, 0.0)
-			draw_string(font, Vector2(bar_x, panel_y + s.y * 0.4 - 20), "SCORE: %.0f" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
+			# Power, with the zone to stay in
+			var power: float = game._player_power[pid]
+			var ideal: float = 40.0 + game._get_weather_intensity_at(game.FIELD_WIDTH * (0.25 if pid == 1 else 0.75)) * 50.0
+			var slider := Rect2(x, card.position.y + 270, width, 60)
+			UI.title(self, Vector2(x, card.position.y + 240), "%s %d" % [LocaleManager.t("MG_POWER"), power], 40, UI.CYAN)
+			draw_rect(slider, Color("#2B1650"))
+			draw_rect(Rect2(x + width * (ideal - 10.0) / 100.0, slider.position.y, width * 0.2, slider.size.y), Color(UI.GOOD, 0.75))
+			draw_rect(Rect2(x + width * power / 100.0 - 9, slider.position.y - 16, 18, slider.size.y + 32), UI.INK)
+			draw_rect(Rect2(x + width * power / 100.0 - 5, slider.position.y - 12, 10, slider.size.y + 24), UI.TEXT)
+			var advice: String = "MG_POWER_OK"
+			if absf(power - ideal) > 10.0:
+				advice = "MG_POWER_UP" if power < ideal else "MG_POWER_DOWN"
+			UI.title(self, Vector2(x, card.position.y + 416), LocaleManager.t(advice), 40, UI.GOOD if advice == "MG_POWER_OK" else UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, width)

@@ -6,6 +6,7 @@ extends Node3D
 ## Teaches: Packet routing, latency, timing
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const PADDLE_SPEED: float = 400.0
 const PADDLE_HEIGHT: float = 80.0
@@ -170,90 +171,34 @@ func _enter_tree() -> void:
 class _PongDraw extends Control:
 	var game: Node
 
-	func _process(_d: float) -> void:
+	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
+		var area := UI.play_area(self, true)
+		var field := Rect2(60, area.position.y + 24, area.size.x - 120, area.size.y - 100)
+		var center: Vector2 = field.get_center()
+		var scale_factor := Vector2(field.size.x / 700.0, field.size.y / 500.0)  # The game runs on a 700 x 500 field
 
-		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
-		var font := ThemeDB.fallback_font
-		var cx: float = s.x / 2.0
-		var cy: float = s.y / 2.0
+		draw_rect(field, Color(UI.INK, 0.85))
+		draw_rect(field, UI.CYAN, false, 6.0)
+		draw_dashed_line(Vector2(center.x, field.position.y), Vector2(center.x, field.end.y), Color(UI.TEXT, 0.4), 6.0, 24.0)
 
-		# Background
-		draw_rect(Rect2(0, 0, s.x, s.y), Color("#0F172A"))
-
-		# Title
-		draw_string(font, Vector2(cx - 70, 30), "PACKET PONG", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color("#06B6D4"))
-
-		# Timer
-		var time_left: int = ceili(game._base.time_remaining)
-		var tc: Color = Color("#22C55E") if time_left > 10 else Color("#EF4444")
-		draw_string(font, Vector2(s.x - 80, 30), "%d" % time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, tc)
-
-		# Field boundary
-		var field_x: float = game.FIELD_MARGIN
-		var field_y: float = 60.0
-		var field_w: float = s.x - game.FIELD_MARGIN * 2
-		var field_h: float = s.y - 140.0
-		draw_rect(Rect2(field_x, field_y, field_w, field_h), Color("#1E293B"))
-		draw_rect(Rect2(field_x, field_y, field_w, field_h), Color("#374151"), false, 2.0)
-
-		# Center line (dashed)
-		var dash_len: float = 15.0
-		var dash_y: float = field_y
-		while dash_y < field_y + field_h:
-			draw_line(Vector2(cx, dash_y), Vector2(cx, minf(dash_y + dash_len, field_y + field_h)), Color("#374151"), 2.0)
-			dash_y += dash_len * 2
-
-		# Map game coordinates to screen
-		var half_field_w: float = 350.0
-		var half_field_h: float = 250.0
-		var scale_x: float = field_w / (half_field_w * 2.0)
-		var scale_y: float = field_h / (half_field_h * 2.0)
-
-		# Paddles
 		for pid in game._base.player_ids:
-			var paddle_screen_x: float
-			var player_color: Color
-			if pid == 1:
-				paddle_screen_x = field_x + 20
-				player_color = Color("#2563EB")
-			else:
-				paddle_screen_x = field_x + field_w - 20 - game.PADDLE_WIDTH
-				player_color = Color("#7C3AED")
+			var size := Vector2(28, game.PADDLE_HEIGHT * scale_factor.y)
+			var x: float = field.position.x + 24 if pid == 1 else field.end.x - 24 - size.x
+			draw_rect(Rect2(x, center.y + game._paddle_y[pid] * scale_factor.y - size.y / 2.0, size.x, size.y), UI.player_color(pid))
 
-			var paddle_screen_y: float = cy + game._paddle_y.get(pid, 0.0) * scale_y - game.PADDLE_HEIGHT * scale_y / 2.0
-			draw_rect(Rect2(paddle_screen_x, paddle_screen_y, game.PADDLE_WIDTH, game.PADDLE_HEIGHT * scale_y), player_color)
+		# The packet and its trail
+		var ball: Vector2 = center + game._ball_pos * scale_factor
+		for i in range(5, 0, -1):
+			draw_circle(ball - game._ball_vel.normalized() * i * 20.0, 24.0 - i * 3.5, Color(UI.SUN, 0.5 - i * 0.08))
+		draw_circle(ball, 26, UI.INK)
+		draw_circle(ball, 21, UI.SUN)
 
-		# Ball (packet)
-		var ball_screen_x: float = cx + game._ball_pos.x * scale_x
-		var ball_screen_y: float = cy + game._ball_pos.y * scale_y
-		var ball_color: Color = Color("#22C55E")
-		draw_circle(Vector2(ball_screen_x, ball_screen_y), game.BALL_SIZE, ball_color)
-		# Packet trail effect
-		var trail_pos: Vector2 = Vector2(ball_screen_x, ball_screen_y) - game._ball_vel.normalized() * 15.0 * scale_x
-		draw_circle(trail_pos, game.BALL_SIZE * 0.6, Color(ball_color, 0.4))
-
-		# Rally counter
-		draw_string(font, Vector2(cx - 20, field_y + field_h + 20), "Rally: %d" % game._rally_count, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#E2E8F0", 0.5))
-
-		# Score flash
+		UI.text(self, Vector2(60, field.end.y + 48), "%s: %d   |   %s: %d%%" % [LocaleManager.t("MG_RALLY"), game._rally_count,
+			LocaleManager.t("STAT_SPD"), game._ball_speed / game.BALL_MAX_SPEED * 100.0], 32, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, field.size.x)
 		if game._score_flash > 0.0:
-			var flash_alpha: float = game._score_flash / 0.5
-			var scorer_name: String = "RICO" if game._last_scorer == 1 else "VERO"
-			draw_string(font, Vector2(cx - 40, cy), "POINT %s!" % scorer_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color("#F59E0B", flash_alpha))
-
-		# Scores
-		for pid in game._base.player_ids:
-			var score: float = game._base.scores.get(pid, 0.0)
-			var name_str: String = "RICO" if pid == 1 else "VERO"
-			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var sx: float = 40 if pid == 1 else s.x - 200
-			draw_string(font, Vector2(sx, s.y - 20), "%s: %.0f pts" % [name_str, score], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
-
-		# Speed indicator
-		var speed_pct: float = game._ball_speed / game.BALL_MAX_SPEED * 100.0
-		draw_string(font, Vector2(cx - 30, field_y + field_h + 40), "Speed: %.0f%%" % speed_pct, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#F59E0B", 0.5))
+			UI.title(self, Vector2(300, center.y + 40), LocaleManager.t("MG_POINT") % game._last_scorer, 110, UI.player_color(game._last_scorer), HORIZONTAL_ALIGNMENT_CENTER, area.size.x - 600)

@@ -6,6 +6,7 @@ extends Node3D
 ## Teaches: Pacing, risk management, checkpoint discipline
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const MAX_HEIGHT: float = 100.0
 const CLIMB_AMOUNT: float = 5.0
@@ -157,78 +158,46 @@ func _enter_tree() -> void:
 class _TowerDraw extends Control:
 	var game: Node
 
-	func _process(_d: float) -> void:
+	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
-
-		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
-		var font := ThemeDB.fallback_font
-
-		# Background
-		draw_rect(Rect2(0, 0, s.x, s.y), Color("#0F172A"))
-
-		# Title
-		draw_string(font, Vector2(s.x / 2.0 - 80, 35), "TOWER CLIMB", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#06B6D4"))
-
-		# Timer
-		var time_left: int = ceili(game._base.time_remaining)
-		var tc: Color = Color("#22C55E") if time_left > 10 else Color("#EF4444")
-		draw_string(font, Vector2(s.x - 80, 35), "%d" % time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, tc)
-
-		# Draw towers for each player
-		var tower_width: float = 80.0
-		var tower_height: float = s.y - 180.0
-		var tower_bottom: float = s.y - 80.0
+		var area := UI.play_area(self, true)
+		var tower := Vector2(190, area.size.y - 130)
+		var bottom: float = area.end.y - 36
 
 		for pid in game._base.player_ids:
-			var tower_x: float = s.x * 0.25 if pid == 1 else s.x * 0.75
-			tower_x -= tower_width / 2.0
-			var player_color: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var name_str: String = "RICO" if pid == 1 else "VERO"
+			var color: Color = UI.player_color(pid)
+			var x: float = area.size.x * (0.25 if pid == 1 else 0.75) - tower.x / 2.0
 
-			# Tower background
-			draw_rect(Rect2(tower_x, tower_bottom - tower_height, tower_width, tower_height), Color("#1E293B"))
-			draw_rect(Rect2(tower_x, tower_bottom - tower_height, tower_width, tower_height), Color("#374151"), false, 2.0)
+			# Lattice tower
+			draw_rect(Rect2(x, bottom - tower.y, tower.x, tower.y), Color(UI.INK, 0.75))
+			for side in [x, x + tower.x - 12]:
+				draw_rect(Rect2(side, bottom - tower.y, 12, tower.y), Color("#E8E3F5"))
+			for i in range(8):
+				var y: float = bottom - i * tower.y / 8.0
+				draw_line(Vector2(x, y), Vector2(x + tower.x, y - tower.y / 8.0), Color("#8E7FB5"), 5.0, true)
+				draw_line(Vector2(x + tower.x, y), Vector2(x, y - tower.y / 8.0), Color("#8E7FB5"), 5.0, true)
 
-			# Checkpoints
+			# Checkpoints and top
 			for i in range(game.CHECKPOINTS.size()):
-				var cp: float = game.CHECKPOINTS[i]
-				var cp_y: float = tower_bottom - (cp / game.MAX_HEIGHT) * tower_height
-				var secured: bool = game._player_secured[pid][i] if pid in game._player_secured else false
-				var cp_color: Color = Color("#22C55E") if secured else Color("#F59E0B")
-				draw_line(Vector2(tower_x, cp_y), Vector2(tower_x + tower_width, cp_y), cp_color, 2.0)
-				var cp_label: String = "%d" % int(cp)
-				if secured:
-					cp_label += " OK"
-				draw_string(font, Vector2(tower_x + tower_width + 5, cp_y + 5), cp_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, cp_color)
+				var y: float = bottom - game.CHECKPOINTS[i] / game.MAX_HEIGHT * tower.y
+				var is_secured: bool = game._player_secured[pid][i]
+				var mark: Color = UI.GOOD if is_secured else UI.SUN
+				draw_rect(Rect2(x - 16, y - 5, tower.x + 32, 10), mark)
+				UI.title(self, Vector2(x + tower.x + 28, y + 12), LocaleManager.t("MG_SECURED" if is_secured else "MG_SECURE_HERE"), 30, mark, HORIZONTAL_ALIGNMENT_LEFT, 250)
+			draw_rect(Rect2(x - 16, bottom - tower.y - 6, tower.x + 32, 12), UI.CYAN)
+			UI.title(self, Vector2(x + tower.x + 28, bottom - tower.y + 12), LocaleManager.t("MG_TOP"), 34, UI.CYAN)
 
-			# Finish line
-			var finish_y: float = tower_bottom - tower_height
-			draw_line(Vector2(tower_x, finish_y), Vector2(tower_x + tower_width, finish_y), Color("#22C55E"), 3.0)
-			draw_string(font, Vector2(tower_x + tower_width + 5, finish_y + 5), "100 TOP", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#22C55E"))
+			var height: float = game._player_height[pid]
+			var is_slipping: bool = game._player_slip_flash[pid] > 0.0
+			UI.head(self, "RICO" if pid == 1 else "ING. VERO", Vector2(x + tower.x / 2.0, bottom - height / game.MAX_HEIGHT * tower.y), 48, UI.BAD if is_slipping else color)
+			UI.title(self, Vector2(x - 300, area.position.y + 130), "%d m" % height, 72, color, HORIZONTAL_ALIGNMENT_RIGHT, 270)
+			if is_slipping:
+				UI.title(self, Vector2(x - 330, area.position.y + 200), LocaleManager.t("MG_SLIP"), 44, UI.BAD, HORIZONTAL_ALIGNMENT_RIGHT, 300)
+			elif game._player_finished[pid]:
+				UI.title(self, Vector2(x - 330, area.position.y + 200), LocaleManager.t("MG_ARRIVED"), 44, UI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, 300)
 
-			# Player dot
-			var height: float = game._player_height.get(pid, 0.0)
-			var dot_y: float = tower_bottom - (height / game.MAX_HEIGHT) * tower_height
-			var dot_color: Color = player_color
-			if game._player_slip_flash.get(pid, 0.0) > 0.0:
-				dot_color = Color("#EF4444")
-			draw_circle(Vector2(tower_x + tower_width / 2.0, dot_y), 12.0, dot_color)
-
-			# Player name and height
-			draw_string(font, Vector2(tower_x, tower_bottom + 25), "%s: %.0f" % [name_str, height], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, player_color)
-
-			# Finished indicator
-			if game._player_finished.get(pid, false):
-				draw_string(font, Vector2(tower_x, tower_bottom - tower_height - 25), "SUMMIT!", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color("#22C55E"))
-
-			# Score
-			var score: float = game._base.scores.get(pid, 0.0)
-			draw_string(font, Vector2(tower_x, tower_bottom + 50), "%.0f pts" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, player_color)
-
-
-		# Rhythm hint
-		draw_string(font, Vector2(s.x / 2.0 - 120, 65), "Tap rhythmically! Too fast = SLIP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#F59E0B", 0.6))
+		UI.title(self, Vector2(620, area.end.y - 50), LocaleManager.t("MG_RHYTHM"), 40, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 690)

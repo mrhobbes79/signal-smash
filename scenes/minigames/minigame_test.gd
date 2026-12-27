@@ -1,7 +1,8 @@
 extends Node3D
 ## SIGNAL SMASH — Mini-Game Select & Test
 ## Visual grid selection for all mini-games.
-## Arrow keys navigate, ENTER starts, ESC returns to menu.
+## Choosing one shows its goal and controls first; ENTER starts it.
+## While playing it draws the score bar and the controls of both players.
 
 const AntennaAlignScene = preload("res://scenes/minigames/antenna_align.tscn")
 const SpectrumSniperScene = preload("res://scenes/minigames/spectrum_sniper.tscn")
@@ -19,45 +20,11 @@ const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
 
 const UI = preload("res://scenes/ui/ui_kit.gd")
 
-const BG := Color("#0F172A")
-const ACCENT := Color("#06B6D4")
-const WARN := Color("#F59E0B")
-const TEXT := Color("#E2E8F0")
-const DIM := Color("#64748B")
-const PANEL := Color("#1E293B")
-
-const MINI_NAMES: Array[String] = [
-	"ANTENNA ALIGN", "SPECTRUM SNIPER", "CABLE RUN",
-	"TOWER CLIMB", "PING PONG", "FIREWALL FRENZY",
-	"IP PUZZLE", "WEATHER DODGE", "BANDWIDTH AUCTION",
-	"TROUBLESHOOTER", "WIFI 7 CHANNELS", "CBRS DEPLOY",
-]
-
-const MINI_DESCS: Array[String] = [
-	"Align your dish to\nthe target signal.",
-	"Find the cleanest\nchannel in spectrum.",
-	"Route cable through\nthe maze correctly.",
-	"Race to climb the\ntower! Tap rhythm.",
-	"Packet pong! Keep\ndata flowing past.",
-	"Block bad packets,\nallow good ones.",
-	"Assemble the correct\nIP and subnet mask.",
-	"Keep signal alive\nthrough weather.",
-	"Bid on spectrum\nblocks for coverage.",
-	"Diagnose network\nproblems from clues.",
-	"Manage 3 WiFi 7\nlinks across bands.",
-	"Deploy CBRS cells.\nAvoid radar!",
-]
-
 const MINI_COLORS: Array[Color] = [
-	Color("#3B82F6"), Color("#8B5CF6"), Color("#22C55E"),
-	Color("#F59E0B"), Color("#06B6D4"), Color("#EF4444"),
-	Color("#A855F7"), Color("#64748B"), Color("#F97316"),
-	Color("#DC2626"), Color("#0EA5E9"), Color("#84CC16"),
-]
-
-const MINI_ICONS: Array[String] = [
-	"📡", "📻", "🔌", "🗼", "🏓", "🛡",
-	"🔢", "🌧", "💰", "🔧", "📶", "📱",
+	Color("#2F6BE0"), Color("#7C3AED"), Color("#0E9F6E"),
+	Color("#C2620A"), Color("#0891B2"), Color("#D92B4B"),
+	Color("#A21CAF"), Color("#4B5FA8"), Color("#C2410C"),
+	Color("#B91C5C"), Color("#0369A1"), Color("#4D7C0F"),
 ]
 
 const GRID_COLS: int = 4
@@ -70,6 +37,7 @@ var _current_scene_idx: int = 0
 var _minigame: Node3D
 var _camera: Camera3D
 var _selecting: bool = true
+var _showing_goal: bool = false  # Goal and controls of the chosen one, before starting
 var _unlock_text: String = ""  # New unlocks from the last mini-game
 var _time: float = 0.0
 var _draw_node: Control
@@ -87,7 +55,7 @@ func _ready() -> void:
 	for i in range(_scenes.size()):
 		if _scenes[i].resource_path == autostart_scene:
 			_current_scene_idx = i
-			_start_minigame()
+			_showing_goal = true
 	autostart_scene = ""
 
 func _build_camera() -> void:
@@ -104,12 +72,6 @@ func _build_hud() -> void:
 	add_child(canvas)
 	_select_layer = canvas
 
-	# Background for selection screen
-	var bg_rect := ColorRect.new()
-	bg_rect.color = BG
-	bg_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
-	canvas.add_child(bg_rect)
-
 	_draw_node = _MiniGameSelectDraw.new()
 	_draw_node.host = self
 	_draw_node.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -123,6 +85,7 @@ func _process(delta: float) -> void:
 
 func _start_minigame() -> void:
 	_selecting = false
+	_showing_goal = false
 	_unlock_text = ""
 	_select_layer.visible = false
 
@@ -135,7 +98,7 @@ func _start_minigame() -> void:
 	var minigame: Node3D = _scenes[_current_scene_idx].instantiate()
 	_minigame = minigame
 	add_child(_minigame)
-	_build_controls(minigame)
+	_build_frame(minigame)
 
 	# Get the MiniGameBase child and connect completion.
 	# Buscar por tipo en vez de get_child(0): los minijuegos que usan _enter_tree
@@ -164,25 +127,25 @@ func _start_minigame() -> void:
 	var pids: Array[int] = [1, 2]
 	_minigame.start(pids)
 
-## Strip with the controls of both players at the bottom of the mini-game
-func _build_controls(minigame: Node3D) -> void:
+## Score bar, controls of both players and final result, over the mini-game
+func _build_frame(minigame: Node3D) -> void:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 20
 	minigame.add_child(canvas)
-	var strip := Control.new()
-	strip.set_anchors_preset(Control.PRESET_FULL_RECT)
-	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(strip)
-	var key: String = "MINI_KEYS_" + minigame.scene_file_path.get_file().get_basename().to_upper()
-	strip.draw.connect(func() -> void:
-		var s := strip.get_viewport_rect().size
-		strip.draw_rect(Rect2(0, s.y - MiniGameBase.CONTROLS_HEIGHT, s.x, MiniGameBase.CONTROLS_HEIGHT), UI.INK)
-		UI.text(strip, Vector2(24, s.y - 14), "P1:  " + LocaleManager.t(key + "_P1"), 24, UI.P1, HORIZONTAL_ALIGNMENT_LEFT, s.x / 2.0 - 40)
-		UI.text(strip, Vector2(s.x / 2.0 + 16, s.y - 14), "P2:  " + LocaleManager.t(key + "_P2"), 24, UI.P2, HORIZONTAL_ALIGNMENT_RIGHT, s.x / 2.0 - 40))
+	var frame := _FrameDraw.new()
+	frame.base = minigame.get_children().filter(func(child: Node) -> bool: return child is MiniGameBase)[0]
+	frame.key = get_key(_current_scene_idx)
+	frame.set_anchors_preset(Control.PRESET_FULL_RECT)
+	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(frame)
+
+## Name of the scene file: the key of the scores, and part of the translation keys
+func get_key(index: int) -> String:
+	return _scenes[index].resource_path.get_file().get_basename()
 
 func _on_minigame_completed(results: Dictionary) -> void:
 	# The saved profile is P1's, as in the fights. The file name is the academy's key.
-	Progression.record_minigame_result(_scenes[_current_scene_idx].resource_path.get_file().get_basename(),
+	Progression.record_minigame_result(get_key(_current_scene_idx),
 		results[1]["score"], results[1]["is_winner"])
 	_unlock_text = Unlocks.check_unlocks_text()
 	_return_to_grid()
@@ -200,7 +163,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed):
 		return
 
-	if _selecting:
+	if _showing_goal:
+		match event.keycode:
+			KEY_ENTER, KEY_SPACE:
+				AudioManager.play_sfx("menu_select")
+				_start_minigame()
+			KEY_ESCAPE:
+				_showing_goal = false
+	elif _selecting:
 		match event.keycode:
 			KEY_LEFT, KEY_A:
 				_current_scene_idx = (_current_scene_idx - 1 + _scenes.size()) % _scenes.size()
@@ -221,7 +191,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ENTER, KEY_SPACE:
 				if AudioManager:
 					AudioManager.play_sfx("menu_select")
-				_start_minigame()
+				_showing_goal = true
 			KEY_ESCAPE:
 				get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
 	else:
@@ -234,93 +204,91 @@ class _MiniGameSelectDraw extends Control:
 	var host: Node
 
 	func _draw() -> void:
-		if host == null:
+		UI.background(self, host._time)
+		if host._showing_goal:
+			_draw_goal()
 			return
-
-		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-		var t: float = host._time
-
-		# ═══════════ HEADER ═══════════
-		var header_h: float = 80.0
-		draw_rect(Rect2(0, 0, s.x, header_h), PANEL)
-		draw_rect(Rect2(0, header_h - 2, s.x, 2), Color(ACCENT, 0.5))
-
-		draw_string(font, Vector2(30, 35), "SIGNAL SMASH", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(ACCENT, 0.6))
-		draw_string(font, Vector2(30, 62), "MINI-GAME SELECT", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, ACCENT)
-
-		draw_string(font, Vector2(420, 60), host._unlock_text, HORIZONTAL_ALIGNMENT_LEFT, int(s.x - 720), 24, WARN)
-
-		# Game count
-		var count_text: String = "%d GAMES AVAILABLE" % host._scenes.size()
-		draw_string(font, Vector2(s.x - 260, 50), count_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(DIM, 0.7))
-
-		# ═══════════ CARD GRID ═══════════
-		var grid_top: float = header_h + 20
-		var margin_x: float = 40.0
-		var grid_w: float = s.x - margin_x * 2.0
-		var cols: int = GRID_COLS
-		var rows: int = ceili(float(host._scenes.size()) / cols)
-		var card_gap: float = 14.0
-		var card_w: float = (grid_w - (cols - 1) * card_gap) / cols
-		var card_h: float = mini((s.y - grid_top - 100) / rows - card_gap, 160.0)
-
+		UI.header(self, LocaleManager.t("MENU_MINIGAME"))
+		var card := Vector2(442, 258)
 		for i in range(host._scenes.size()):
-			var col: int = i % cols
-			var row: int = i / cols
-			var cx: float = margin_x + col * (card_w + card_gap)
-			var cy: float = grid_top + row * (card_h + card_gap)
-			var is_sel: bool = i == host._current_scene_idx
-			var card_color: Color = MINI_COLORS[i] if i < MINI_COLORS.size() else ACCENT
+			var rect := Rect2(Vector2(34 + (i % host.GRID_COLS) * 466, 124 + (i / host.GRID_COLS) * 276), card)
+			var is_selected: bool = i == host._current_scene_idx
+			var key: String = "MINI_%s_" % host.get_key(i).to_upper()
+			draw_rect(Rect2(rect.position + Vector2(8, 8), rect.size), Color(0, 0, 0, 0.4))
+			draw_rect(rect, UI.INK)
+			draw_rect(Rect2(rect.position, Vector2(card.x, 84)), host.MINI_COLORS[i])
+			UI.title(self, rect.position + Vector2(18, 56), LocaleManager.t(key + "NAME"), 36, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, card.x - 40)
+			draw_multiline_string(ThemeDB.fallback_font, rect.position + Vector2(18, 122), LocaleManager.t(key + "GOAL"), HORIZONTAL_ALIGNMENT_LEFT, card.x - 36, 24, 4, UI.TEXT)
+			if is_selected:
+				var grow: float = 6.0 + sin(host._time * 5.0) * 2.0
+				draw_rect(rect.grow(grow), UI.INK, false, 14.0)
+				draw_rect(rect.grow(grow), UI.SUN, false, 8.0)
 
-			# Card background
-			if is_sel:
-				var pulse: float = (sin(t * 4.0) + 1.0) / 2.0
-				draw_rect(Rect2(cx, cy, card_w, card_h), Color(card_color, 0.15 + pulse * 0.1))
-				draw_rect(Rect2(cx, cy, card_w, card_h), Color(card_color, 0.7 + pulse * 0.3), false, 3.0)
-			else:
-				draw_rect(Rect2(cx, cy, card_w, card_h), Color(PANEL, 0.8))
-				draw_rect(Rect2(cx, cy, card_w, card_h), Color(card_color, 0.25), false, 1.5)
-
-			# Color accent bar at top
-			draw_rect(Rect2(cx, cy, card_w, 4), card_color)
-
-			# Icon
-			var icon_str: String = MINI_ICONS[i] if i < MINI_ICONS.size() else "?"
-			draw_string(font, Vector2(cx + 12, cy + 36), icon_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color.WHITE)
-
-			# Game name
-			var name_str: String = MINI_NAMES[i] if i < MINI_NAMES.size() else "GAME %d" % (i + 1)
-			var name_col: Color = card_color if is_sel else Color(TEXT, 0.8)
-			draw_string(font, Vector2(cx + 48, cy + 34), name_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, name_col)
-
-			# Description (multiline)
-			var desc_str: String = MINI_DESCS[i] if i < MINI_DESCS.size() else ""
-			var desc_lines: PackedStringArray = desc_str.split("\n")
-			var desc_y: float = cy + 58
-			for line in desc_lines:
-				draw_string(font, Vector2(cx + 12, desc_y), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(TEXT, 0.5))
-				desc_y += 17.0
-
-			# Index badge
-			var idx_text: String = "%d" % (i + 1)
-			draw_string(font, Vector2(cx + card_w - 24, cy + 20), idx_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(DIM, 0.5))
-
-		# ═══════════ BOTTOM NAV ═══════════
+		if host._unlock_text:
+			UI.panel(self, Rect2(500, 22, 1370, 58), UI.INK, UI.SUN)
+			UI.ink_title(self, Vector2(540, 63), host._unlock_text, 34, HORIZONTAL_ALIGNMENT_CENTER, 1290)
 		UI.footer(self, [[LocaleManager.t("MINI_GRID_KEYS"), UI.TEXT], [LocaleManager.t("MINI_GRID_PAD"), UI.SOFT]])
 
-		# ═══════════ DECORATIVE ═══════════
-		var scan_y: float = fmod(t * 80.0, s.y)
-		draw_rect(Rect2(0, scan_y, s.x, 1), Color(ACCENT, 0.03))
+	func _draw_goal() -> void:
+		var s := get_viewport_rect().size
+		var index: int = host._current_scene_idx
+		var key: String = host.get_key(index).to_upper()
+		UI.panel(self, Rect2(150, 90, s.x - 330, 160), UI.SUN, host.MINI_COLORS[index], 6.0)
+		UI.title(self, Vector2(230, 200), LocaleManager.t("MINI_%s_NAME" % key), 100, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, s.x - 460)
 
-		# Corner brackets
-		var bs: float = 25.0
-		var m: float = 10.0
-		draw_line(Vector2(m, m), Vector2(m + bs, m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, m), Vector2(m, m + bs), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, m), Vector2(s.x - m - bs, m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, m), Vector2(s.x - m, m + bs), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, s.y - m), Vector2(m + bs, s.y - m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, s.y - m), Vector2(m, s.y - m - bs), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m - bs, s.y - m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m, s.y - m - bs), Color(ACCENT, 0.3), 2.0)
+		UI.panel(self, Rect2(130, 280, s.x - 280, 300), UI.CYAN)
+		draw_multiline_string(UI.display_font(), Vector2(200, 372), LocaleManager.t("MINI_%s_GOAL" % key), HORIZONTAL_ALIGNMENT_CENTER, s.x - 400, 60, 3, UI.TEXT)
+
+		for pid in [1, 2]:
+			var card := Rect2(130 if pid == 1 else s.x / 2.0 + 15, 610, s.x / 2.0 - 145, 130)
+			UI.card(self, card, UI.player_color(pid))
+			UI.title(self, card.position + Vector2(26, 52), "P%d" % pid, 40, UI.player_color(pid))
+			UI.text(self, card.position + Vector2(26, 102), LocaleManager.t("MINI_KEYS_%s_P%d" % [key, pid]), 32, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, card.size.x - 52)
+		UI.text(self, Vector2(200, 556), "%s: %s" % [LocaleManager.t("MINI_LEARN"), LocaleManager.t("MINI_%s_LEARN" % key)], 32, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, s.x - 400)
+		UI.button(self, Rect2(s.x / 2.0 - 420, 810, 820, 110), LocaleManager.t("MINI_START"), true, host._time, 56)
+		UI.footer(self, [[LocaleManager.t("MINI_BACK"), UI.TEXT]])
+
+
+class _FrameDraw extends Control:
+	const NAMES: Array[String] = ["RICO", "ING. VERO"]
+	var base: MiniGameBase
+	var key: String
+
+	func _process(_delta: float) -> void:
+		queue_redraw()
+
+	func _draw() -> void:
+		if base.scores.is_empty():
+			return
+		var s := get_viewport_rect().size
+		if base.is_finished:
+			UI.background(self, Time.get_ticks_msec() / 1000.0)
+			_draw_result(s)
+
+		draw_rect(Rect2(0, 0, s.x, UI.MINI_TOP - 10), UI.INK)
+		draw_rect(Rect2(0, UI.MINI_TOP - 10, s.x, 5), UI.PINK)
+		for pid in [1, 2]:
+			var color: Color = UI.player_color(pid)
+			var is_left: bool = pid == 1
+			UI.head(self, NAMES[pid - 1], Vector2(62 if is_left else s.x - 62, 54), 44, color, not is_left)
+			var align := HORIZONTAL_ALIGNMENT_LEFT if is_left else HORIZONTAL_ALIGNMENT_RIGHT
+			UI.title(self, Vector2(124 if is_left else s.x - 624, 44), "P%d %s" % [pid, NAMES[pid - 1]], 30, color, align, 500)
+			UI.title(self, Vector2(124 if is_left else s.x - 624, 94), str(roundi(base.scores[pid])), 48, UI.TEXT, align, 500)
+		UI.title(self, Vector2(640, 40), LocaleManager.t("MINI_%s_NAME" % key.to_upper()), 28, UI.SOFT, HORIZONTAL_ALIGNMENT_CENTER, 640)
+		var seconds: int = ceili(base.time_remaining)
+		UI.title(self, Vector2(640, 98), str(seconds), 62, UI.BAD if seconds <= 5 else UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 640)
+
+		draw_rect(Rect2(0, s.y - UI.MINI_BOTTOM, s.x, UI.MINI_BOTTOM), UI.INK)
+		var keys: String = "MINI_KEYS_%s_P" % key.to_upper()
+		UI.text(self, Vector2(24, s.y - 15), "P1:  " + LocaleManager.t(keys + "1"), 26, UI.P1, HORIZONTAL_ALIGNMENT_LEFT, s.x / 2.0 - 40)
+		UI.text(self, Vector2(s.x / 2.0 + 16, s.y - 15), "P2:  " + LocaleManager.t(keys + "2"), 26, UI.P2, HORIZONTAL_ALIGNMENT_RIGHT, s.x / 2.0 - 40)
+
+	func _draw_result(s: Vector2) -> void:
+		var is_tie: bool = base.scores[1] == base.scores[2]
+		var winner: int = 1 if base.scores[1] > base.scores[2] else 2
+		if is_tie:
+			UI.title(self, Vector2(160, 560), LocaleManager.t("RESULT_DRAW"), 170, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
+			return
+		UI.portrait(self, NAMES[winner - 1], Vector2(480, 960), 760)
+		UI.title(self, Vector2(800, 520), LocaleManager.t("RESULT_WINS") % NAMES[winner - 1], 130, UI.player_color(winner), HORIZONTAL_ALIGNMENT_CENTER, 1060)
+		UI.title(self, Vector2(800, 660), "%d - %d" % [roundi(base.scores[1]), roundi(base.scores[2])], 110, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 1060)

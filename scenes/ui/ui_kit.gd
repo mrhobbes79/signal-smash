@@ -74,6 +74,25 @@ static func panel(ci: CanvasItem, rect: Rect2, edge: Color, fill: Color = Color(
 	points.append(points[0])
 	ci.draw_polyline(points, edge, border, true)
 
+## Straight panel, for screens with a lot of data
+static func card(ci: CanvasItem, rect: Rect2, edge: Color) -> void:
+	ci.draw_rect(Rect2(rect.position + Vector2(8, 8), rect.size), Color(0, 0, 0, 0.4))
+	ci.draw_rect(rect, Color(INK, 0.93))
+	ci.draw_rect(rect, edge, false, 5.0)
+
+static func player_color(pid: int) -> Color:
+	return P1 if pid == 1 else P2
+
+## Mini-games: the space between the score bar and the controls strip, that minigame_test draws
+const MINI_TOP: float = 116.0
+const MINI_BOTTOM: float = 50.0
+
+static func play_area(ci: CanvasItem, with_background: bool = false) -> Rect2:
+	var s := ci.get_viewport_rect().size
+	if with_background:
+		background(ci, Time.get_ticks_msec() / 1000.0, Color("#2A0A6E"), Color("#8A1470"))
+	return Rect2(0, MINI_TOP, s.x, s.y - MINI_TOP - MINI_BOTTOM)
+
 static func bar(ci: CanvasItem, rect: Rect2, ratio: float, color: Color) -> void:
 	ci.draw_colored_polygon(slanted(rect), Color("#3A2A5C"))
 	if ratio > 0.0:

@@ -29,14 +29,7 @@ CONF_BRACKET,DEMO BRACKET,LLAVES DE LA DEMO,CHAVES DA DEMO
 CONF_SEMIFINAL,SEMIFINAL,SEMIFINAL,SEMIFINAL
 CONF_GRAND_FINAL,GRAND FINAL,GRAN FINAL,GRANDE FINAL
 CONF_CHAMPION,DEMO CHAMPION,CAMPEÓN DE LA DEMO,CAMPEÃO DA DEMO
-MINI_ANTENNA,ANTENNA ALIGN-OFF,ALINEACIÓN DE ANTENA,ALINHAMENTO DE ANTENA
-MINI_ANTENNA_DESC,Align your dish antenna to the target signal,Alinea tu antena al objetivo,Alinhe sua antena ao alvo
-MINI_SPECTRUM,SPECTRUM SNIPER,FRANCOTIRADOR DE ESPECTRO,SNIPER DE ESPECTRO
-MINI_SPECTRUM_DESC,Find the cleanest channel in the spectrum,Encuentra el canal más limpio,Encontre o canal mais limpo
-MINI_CABLE,CABLE RUN,CARRERA DE CABLE,CORRIDA DE CABO
-MINI_CABLE_DESC,Route a cable through the maze,Rutea un cable por el laberinto,Roteie um cabo pelo labirinto
-MINI_LEARN,Learn,Aprende,Aprenda
-MINI_LOCKED,LOCKED!,FIJADO!,TRAVADO!
+MINI_LEARN,You learn,Aprendes,Você aprende
 CHAR_RICO,RICO,RICO,RICO
 CHAR_RICO_ROLE,Cable Specialist,Especialista en Cable,Especialista em Cabo
 CHAR_RICO_PHRASE,Signal confirmed!,Señal confirmada!,Sinal confirmado!
@@ -247,3 +240,150 @@ RESULT_PROFILE,SAVED PROFILE (P1),PERFIL GUARDADO (P1),PERFIL SALVO (P1)
 RESULT_REMATCH,REMATCH,REVANCHA,REVANCHE
 RESULT_CHANGE,CHANGE FIGHTERS,CAMBIAR PELEADORES,TROCAR LUTADORES
 RESULT_MENU,MAIN MENU,MENÚ PRINCIPAL,MENU PRINCIPAL
+MINI_ANTENNA_ALIGN_NAME,ANTENNA ALIGN,ALINEA LA ANTENA,ALINHE A ANTENA
+MINI_ANTENNA_ALIGN_GOAL,"Move your antenna until the signal bar is full, and hold it there to score.",Mueve tu antena hasta llenar la barra de señal y mantenla ahí para sumar puntos.,Mova sua antena até encher a barra de sinal e segure ali para marcar pontos.
+MINI_ANTENNA_ALIGN_LEARN,"dBm, azimuth and elevation","dBm, azimut y elevación","dBm, azimute e elevação"
+MINI_SPECTRUM_SNIPER_NAME,SPECTRUM SNIPER,CAZA CANALES,CAÇA CANAIS
+MINI_SPECTRUM_SNIPER_GOAL,"Find the lowest bar, the clean channel, and hold to lock it before it changes.","Busca la barra más baja, el canal limpio, y mantén para fijarlo antes de que cambie.","Ache a barra mais baixa, o canal limpo, e segure para travar antes que mude."
+MINI_SPECTRUM_SNIPER_LEARN,noise and channel choice,ruido y elección de canal,ruído e escolha de canal
+MINI_CABLE_RUN_NAME,CABLE RUN,TIRA EL CABLE,PUXE O CABO
+MINI_CABLE_RUN_GOAL,"Take your cable from START to END without touching the red cells, then choose its connector.",Lleva tu cable del INICIO al FIN sin tocar las celdas rojas y elige su conector.,Leve seu cabo do INÍCIO ao FIM sem tocar as células vermelhas e escolha o conector.
+MINI_CABLE_RUN_LEARN,routes and connector types,rutas y tipos de conector,rotas e tipos de conector
+MINI_TOWER_CLIMB_NAME,TOWER CLIMB,SUBE LA TORRE,SUBA A TORRE
+MINI_TOWER_CLIMB_GOAL,Climb with rhythm to the top. Secure your harness at each mark or you will fall.,Trepa con ritmo hasta la cima. Asegura tu arnés en cada marca o te caes.,Suba com ritmo até o topo. Prenda o cinto em cada marca ou você cai.
+MINI_TOWER_CLIMB_LEARN,safety when working at heights,seguridad en trabajos de altura,segurança no trabalho em altura
+MINI_PING_PONG_NAME,PACKET PONG,PING PONG DE PAQUETES,PINGUE-PONGUE
+MINI_PING_PONG_GOAL,"Return the packet with your paddle. If your rival misses it, you score.","Regresa el paquete con tu paleta. Si a tu rival se le va, es punto tuyo.","Devolva o pacote com sua raquete. Se o rival perder, o ponto é seu."
+MINI_PING_PONG_LEARN,"routes, latency and timing","rutas, latencia y tiempos","rotas, latência e tempo"
+MINI_FIREWALL_FRENZY_NAME,FIREWALL FRENZY,LOCURA DE FIREWALL,FIREWALL MALUCO
+MINI_FIREWALL_FRENZY_GOAL,"Block the red packets with an X and let the green ones pass, lane by lane.","Bloquea los paquetes rojos con X y deja pasar los verdes, carril por carril.","Bloqueie os pacotes vermelhos com X e deixe passar os verdes, faixa por faixa."
+MINI_FIREWALL_FRENZY_LEARN,firewall rules,reglas de firewall,regras de firewall
+MINI_IP_PUZZLE_NAME,IP PUZZLE,ARMA LA IP,MONTE O IP
+MINI_IP_PUZZLE_GOAL,Copy the yellow address number by number and send it. Five and you are done.,Copia la dirección amarilla número por número y envíala. Son cinco.,Copie o endereço amarelo número por número e envie. São cinco.
+MINI_IP_PUZZLE_LEARN,IP addresses and masks,direcciones IP y máscaras,endereços IP e máscaras
+MINI_WEATHER_DODGE_NAME,BEAT THE WEATHER,VENCE AL CLIMA,VENÇA O CLIMA
+MINI_WEATHER_DODGE_GOAL,"When the storm reaches your antenna, move the power to the green zone to keep the link.","Cuando el clima llegue a tu antena, mueve la potencia a la zona verde para no perder el enlace.","Quando o clima chegar à sua antena, leve a potência à zona verde para não perder o link."
+MINI_WEATHER_DODGE_LEARN,rain fade and power,desvanecimiento y potencia,desvanecimento e potência
+MINI_BANDWIDTH_AUCTION_NAME,SPECTRUM AUCTION,SUBASTA DE ESPECTRO,LEILÃO DE ESPECTRO
+MINI_BANDWIDTH_AUCTION_GOAL,"Bid for each block. The highest bid takes it, but your money has to last eight rounds.","Ofrece por cada bloque. Gana la oferta más alta, pero tu dinero debe durar ocho rondas.","Dê lances por cada bloco. Vence o maior, mas seu dinheiro deve durar oito rodadas."
+MINI_BANDWIDTH_AUCTION_LEARN,licenses and costs,licencias y costos,licenças e custos
+MINI_TROUBLESHOOTER_NAME,TECH SUPPORT,SOPORTE TÉCNICO,SUPORTE TÉCNICO
+MINI_TROUBLESHOOTER_GOAL,"Read the complaint and the clues, and choose what is failing. Fast answers score more.","Lee la queja y las pistas, y elige qué está fallando. Responder rápido da más puntos.","Leia a queixa e as pistas, e escolha o que está falhando. Resposta rápida vale mais."
+MINI_TROUBLESHOOTER_LEARN,diagnosis of faults,diagnóstico de fallas,diagnóstico de falhas
+MINI_WIFI7_CHANNELS_NAME,THREE BANDS,TRES BANDAS,TRÊS BANDAS
+MINI_WIFI7_CHANNELS_GOAL,Traffic piles up: send it to a band with free space. A band that turns red loses packets.,El tráfico se acumula: mándalo a una banda con espacio. La que se pone roja pierde paquetes.,O tráfego se acumula: mande para uma banda com espaço. A que fica vermelha perde pacotes.
+MINI_WIFI7_CHANNELS_LEARN,WiFi 7 links in parallel,enlaces WiFi 7 en paralelo,links WiFi 7 em paralelo
+MINI_CBRS_DEPLOY_NAME,SHARED BAND,BANDA COMPARTIDA,BANDA COMPARTILHADA
+MINI_CBRS_DEPLOY_GOAL,"Bid for blocks, then change mode and place cells. The radar takes blocks that are not safe.","Compra bloques, cambia de modo y coloca celdas. El radar quita los que no están protegidos.","Compre blocos, troque de modo e instale células. O radar tira os que não estão protegidos."
+MINI_CBRS_DEPLOY_LEARN,shared and protected spectrum,espectro compartido y protegido,espectro compartilhado e protegido
+MINI_START,ENTER / A:  START,ENTER / A:  EMPEZAR,ENTER / A:  COMEÇAR
+MINI_BACK,ESC / B  Back to the mini-games   |   Gamepad: stick or D-pad to move,ESC / B  Volver a los minijuegos   |   Mando: stick o cruceta para mover,ESC / B  Voltar aos minijogos   |   Controle: analógico ou direcional para mover
+MG_SHIFTING,THE CHANNELS ARE ABOUT TO CHANGE!,¡LOS CANALES VAN A CAMBIAR!,OS CANAIS VÃO MUDAR!
+MG_START,START,INICIO,INÍCIO
+MG_END,END,FIN,FIM
+MG_WHICH_CONNECTOR,WHICH CONNECTOR?,¿QUÉ CONECTOR?,QUAL CONECTOR?
+MG_CORRECT,CORRECT!,¡CORRECTO!,CERTO!
+MG_WRONG,WRONG,INCORRECTO,ERRADO
+MG_IT_WAS,It was %s,Era %s,Era %s
+MG_SECURED,SECURED,ASEGURADO,PRESO
+MG_SECURE_HERE,SECURE HERE,ASEGURA AQUÍ,PRENDA AQUI
+MG_TOP,TOP,CIMA,TOPO
+MG_SLIP,YOU SLIPPED!,¡RESBALÓN!,ESCORREGOU!
+MG_ARRIVED,AT THE TOP!,¡EN LA CIMA!,NO TOPO!
+MG_RHYTHM,One press at a time: too fast and you slip,"Toque a toque: muy rápido, te resbalas","Um toque por vez: rápido demais, escorrega"
+MG_RALLY,RALLY,PELOTEO,TROCA
+MG_POINT,POINT P%d!,¡PUNTO P%d!,PONTO P%d!
+MG_BLOCKS,BLOCKS,BLOQUEA,BLOQUEIA
+MG_ALLOWS,ALLOWS,DEJA PASAR,DEIXA PASSAR
+MG_ALL_DONE,ALL DONE!,¡TODAS LISTAS!,TUDO PRONTO!
+MG_ADDRESS_N,Address %d of %d,Dirección %d de %d,Endereço %d de %d
+MG_HINT_HOME,Typical home network,Red típica de casa,Rede típica de casa
+MG_HINT_CLASS_A,"Private network, class A","Red privada, clase A","Rede privada, classe A"
+MG_HINT_CLASS_B,Gateway of a private class B network,Puerta de enlace de una red privada clase B,Gateway de uma rede privada classe B
+MG_HINT_MASK,Subnet with mask /25,Subred con máscara /25,Sub-rede com máscara /25
+MG_HINT_LAST,Last usable address of 10.0.0.0/8,Última dirección útil de 10.0.0.0/8,Último endereço útil de 10.0.0.0/8
+MG_RAIN,RAIN,LLUVIA,CHUVA
+MG_SNOW,SNOW,NIEVE,NEVE
+MG_SOLAR_FLARE,SOLAR FLARE,TORMENTA SOLAR,TEMPESTADE SOLAR
+MG_LINK_OF,P%d's ANTENNA,ANTENA P%d,ANTENA P%d
+MG_SCORING,SCORING,SUMA PUNTOS,MARCA PONTOS
+MG_NO_LINK,NO LINK,SIN ENLACE,SEM LINK
+MG_POWER,POWER,POTENCIA,POTÊNCIA
+MG_POWER_OK,"GOOD, HOLD IT THERE","BIEN, MANTENLA AHÍ","BOM, SEGURE AÍ"
+MG_POWER_UP,MORE POWER ▲,SUBE LA POTENCIA ▲,AUMENTE A POTÊNCIA ▲
+MG_POWER_DOWN,LESS POWER ▼,BAJA LA POTENCIA ▼,DIMINUA A POTÊNCIA ▼
+MG_AUCTION_OVER,AUCTION OVER!,¡FIN DE LA SUBASTA!,FIM DO LEILÃO!
+MG_LOT_N,Block %d of %d,Bloque %d de %d,Bloco %d de %d
+MG_WORTH,"WORTH, IN POINTS","VALE, EN PUNTOS","VALE, EM PONTOS"
+MG_SOLD,P%d takes it for $%d,P%d se lo lleva por $%d,P%d leva por $%d
+MG_UNSOLD,Nobody wins: tie or no bids,Nadie gana: empate o sin ofertas,Ninguém vence: empate ou sem lances
+MG_BUDGET,Money: $%d,Dinero: $%d,Dinheiro: $%d
+MG_BID_LOCKED,BID LOCKED,OFERTA FIJADA,LANCE FIXADO
+MG_BID_NOW,RAISE AND LOCK YOUR BID,SUBE Y FIJA TU OFERTA,AUMENTE E FIXE SEU LANCE
+MG_YOUR_LOTS,Your blocks:,Tus bloques:,Seus blocos:
+MG_CASES_CLOSED,ALL CASES CLOSED!,¡CASOS CERRADOS!,CASOS ENCERRADOS!
+MG_CASE_N,Case %d of %d,Caso %d de %d,Caso %d de %d
+MG_SPEED_BONUS,ANSWER NOW: +50,RESPONDE YA: +50,RESPONDA JÁ: +50
+MG_ANSWERED,ANSWER LOCKED,RESPUESTA FIJADA,RESPOSTA FIXADA
+MG_CHOOSE,CHOOSE AND CONFIRM,ELIGE Y CONFIRMA,ESCOLHA E CONFIRME
+MG_BAND,3.5 GHz BAND,BANDA DE 3.5 GHz,BANDA DE 3.5 GHz
+MG_BAND_LEGEND,Bid under $30: shared. From $30: safe from the radar,Menos de $30: compartido. Desde $30: a salvo del radar,Menos de $30: compartilhado. Desde $30: a salvo do radar
+MG_SAFE,safe,a salvo,a salvo
+MG_SHARED,shared,comp.,comp.
+MG_MODE_BID,MODE: BUY BLOCKS,MODO: COMPRAR,MODO: COMPRAR
+MG_MODE_DEPLOY,MODE: PLACE CELLS,MODO: COLOCAR CELDAS,MODO: INSTALAR CÉLULAS
+MG_BLOCK_N,Block %d,Bloque %d,Bloco %d
+MG_BID,Bid,Oferta,Lance
+MG_CELLS,Cells,Celdas,Células
+MG_DEPLOY_WAIT,Preparing the next cell,Preparando la siguiente celda,Preparando a próxima célula
+MG_DEPLOY_READY,Cell ready,Celda lista,Célula pronta
+MG_RADAR,RADAR DETECTED!,¡RADAR DETECTADO!,RADAR DETECTADO!
+MG_RADAR_NOTE,The shared blocks in red are lost,Se pierden los bloques compartidos en rojo,Os blocos compartilhados em vermelho se perdem
+MG_QUEUE,WAITING,EN ESPERA,NA FILA
+MG_ROUTED,Sent: %d   |   Lost: %d,Enviados: %d   |   Perdidos: %d,Enviados: %d   |   Perdidos: %d
+MG_LOCKED,LOCKED!,¡FIJADA!,TRAVADA!
+CASE_1_COMPLAINT,"The internet is very slow, pages take forever.","El internet va lentísimo, las páginas tardan años.","A internet está lentíssima, as páginas demoram muito."
+CASE_1_CLUE_1,Ping: 250 ms (normally 15 ms),Ping: 250 ms (lo normal es 15 ms),Ping: 250 ms (o normal é 15 ms)
+CASE_1_CLUE_2,Signal: -52 dBm (good),Señal: -52 dBm (buena),Sinal: -52 dBm (bom)
+CASE_1_CLUE_3,Errors: 0.1% (normal),Errores: 0.1% (normal),Erros: 0.1% (normal)
+CASE_1_OPTION_1,Congestion,Saturación,Congestionamento
+CASE_1_OPTION_2,Damaged cable,Cable dañado,Cabo danificado
+CASE_1_OPTION_3,Interference,Interferencia,Interferência
+CASE_1_OPTION_4,Alignment,Alineación,Alinhamento
+CASE_1_ANSWER,High ping with good signal: the network is overloaded,Ping alto con buena señal: la red está saturada,Ping alto com bom sinal: a rede está congestionada
+CASE_2_COMPLAINT,I have no connection. Nothing works at all.,No tengo nada de conexión. No jala nada.,Estou sem conexão. Nada funciona.
+CASE_2_CLUE_1,Ping: no answer,Ping: sin respuesta,Ping: sem resposta
+CASE_2_CLUE_2,Signal: none,Señal: ninguna,Sinal: nenhum
+CASE_2_CLUE_3,Errors: cannot be measured,Errores: no se puede medir,Erros: não dá para medir
+CASE_2_OPTION_1,Wrong channel,Canal equivocado,Canal errado
+CASE_2_OPTION_2,Unplugged cable,Cable desconectado,Cabo desconectado
+CASE_2_OPTION_3,Interference,Interferencia,Interferência
+CASE_2_OPTION_4,Congestion,Saturación,Congestionamento
+CASE_2_ANSWER,No signal at all: check the physical connection,Cero señal: revisa la conexión física,Zero sinal: verifique a conexão física
+CASE_3_COMPLAINT,It drops at random during the day and then comes back.,Se cae a ratos durante el día y luego regresa.,Cai de vez em quando durante o dia e depois volta.
+CASE_3_CLUE_1,"Ping: 12 ms, or no answer","Ping: 12 ms, o sin respuesta","Ping: 12 ms, ou sem resposta"
+CASE_3_CLUE_2,Signal: jumps between -55 and -78 dBm,Señal: brinca entre -55 y -78 dBm,Sinal: oscila entre -55 e -78 dBm
+CASE_3_CLUE_3,Errors: 8.5% (very high),Errores: 8.5% (muy alto),Erros: 8.5% (muito alto)
+CASE_3_OPTION_1,Congestion,Saturación,Congestionamento
+CASE_3_OPTION_2,Wrong firmware,Firmware equivocado,Firmware errado
+CASE_3_OPTION_3,Interference,Interferencia,Interferência
+CASE_3_OPTION_4,Wrong password,Contraseña incorrecta,Senha incorreta
+CASE_3_ANSWER,Random drops and a jumping signal: interference,Cortes a ratos y señal que brinca: interferencia,Quedas aleatórias e sinal oscilando: interferência
+CASE_4_COMPLAINT,I pay for 100 Mbps and I only get 20.,Pago 100 Mbps y solo me llegan 20.,Pago 100 Mbps e só recebo 20.
+CASE_4_CLUE_1,Ping: 8 ms (excellent),Ping: 8 ms (excelente),Ping: 8 ms (excelente)
+CASE_4_CLUE_2,Signal: -48 dBm (excellent),Señal: -48 dBm (excelente),Sinal: -48 dBm (excelente)
+CASE_4_CLUE_3,Channel width: 20 MHz (should be 80),Ancho de canal: 20 MHz (debería ser 80),Largura do canal: 20 MHz (deveria ser 80)
+CASE_4_OPTION_1,Damaged cable,Cable dañado,Cabo danificado
+CASE_4_OPTION_2,Alignment,Alineación,Alinhamento
+CASE_4_OPTION_3,Congestion,Saturación,Congestionamento
+CASE_4_OPTION_4,Narrow channel,Canal muy angosto,Canal estreito demais
+CASE_4_ANSWER,"Good signal, low speed: the channel is too narrow","Buena señal, poca velocidad: falta ancho de canal","Bom sinal, pouca velocidade: falta largura de canal"
+CASE_5_COMPLAINT,Calls break up and video freezes.,Las llamadas se cortan y el video se congela.,As chamadas falham e o vídeo trava.
+CASE_5_CLUE_1,Ping: 18 ms (good),Ping: 18 ms (bueno),Ping: 18 ms (bom)
+CASE_5_CLUE_2,Signal: -61 dBm (just enough),Señal: -61 dBm (apenas alcanza),Sinal: -61 dBm (no limite)
+CASE_5_CLUE_3,Packet loss: 4.2% (should be under 0.5%),Paquetes perdidos: 4.2% (debe ser menos de 0.5%),Pacotes perdidos: 4.2% (deve ser menos de 0.5%)
+CASE_5_OPTION_1,Alignment,Alineación,Alinhamento
+CASE_5_OPTION_2,Congestion,Saturación,Congestionamento
+CASE_5_OPTION_3,Wrong channel,Canal equivocado,Canal errado
+CASE_5_OPTION_4,Damaged cable,Cable dañado,Cabo danificado
+CASE_5_ANSWER,Weak signal and lost packets: align the antenna again,Señal justa y paquetes perdidos: hay que realinear la antena,Sinal fraco e pacotes perdidos: realinhe a antena
