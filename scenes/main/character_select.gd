@@ -136,8 +136,6 @@ class _SelectDraw extends Control:
 		var chosen: Array[bool] = [i == sel._p1_index, i == sel._p2_index]
 		var ready: Array[bool] = [sel._p1_ready, sel._p2_ready]
 		var colors: Array[Color] = [UI.P1, UI.P2]
-		var left: float = card.position.x + 36
-		var inner: float = card.size.x - 66
 
 		# The edge has the color of the player that is on it, or both
 		var edge: Color = Color(character["color"]).lightened(0.25)
@@ -147,12 +145,10 @@ class _SelectDraw extends Control:
 			if chosen[0] and chosen[1]:
 				draw_colored_polygon(UI.slanted(Rect2(glow.get_center().x, glow.position.y, glow.size.x / 2.0, glow.size.y)), colors[1])
 			edge = UI.INK
-		UI.panel(self, card, edge, UI.INK)
-		draw_colored_polygon(UI.slanted(Rect2(card.position + Vector2(10, 10), Vector2(card.size.x - 20, 372))), Color(character["color"]).darkened(0.35))
-		UI.portrait(self, character["name"], card.position + Vector2(card.size.x / 2.0 + 8, 386 + (sin(sel._time * 4.0) * 5.0 if chosen[0] or chosen[1] else 0.0)),
-			376, false, Color(0.05, 0.02, 0.1) if is_locked else Color.WHITE)
+		UI.character_card(self, character, card, edge, sin(sel._time * 4.0) * 5.0 if chosen[0] or chosen[1] else 0.0,
+			Color(0.05, 0.02, 0.1) if is_locked else Color.WHITE)
 		if is_locked:
-			UI.title(self, Vector2(left, card.position.y + 220), LocaleManager.t("SELECT_COMING_SOON"), 40, UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, inner)
+			UI.title(self, card.position + Vector2(30, 220), LocaleManager.t("SELECT_COMING_SOON"), 40, UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, card.size.x - 60)
 
 		for p in range(2):
 			if chosen[p]:
@@ -162,14 +158,3 @@ class _SelectDraw extends Control:
 				var tag_y: float = card.position.y + (18 if p == 0 or not chosen[0] else 72)
 				UI.panel(self, Rect2(tag_x, tag_y, tag_w, 46), UI.INK, UI.GOOD if ready[p] else colors[p], 3.0)
 				draw_string(UI.display_font(), Vector2(tag_x + 18, tag_y + 35), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, UI.INK)
-
-		# Name, role, stats and quote
-		var y: float = card.position.y + 434
-		UI.title(self, Vector2(left, y), character["name"], 44, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, inner)
-		UI.text(self, Vector2(left, y + 34), LocaleManager.t(character["role"]), 24, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, inner)
-		var row: float = y + 74
-		for stat in character["stats"]:
-			UI.text(self, Vector2(left - 8, row), LocaleManager.t("STAT_" + stat), 20, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, 128)
-			UI.bar(self, Rect2(left + 128, row - 17, inner - 146, 20), character["stats"][stat] / 10.0, UI.CYAN)
-			row += 36
-		UI.text(self, Vector2(left - 12, card.end.y - 20), "\"%s\"" % LocaleManager.t(character["catchphrase"]), 22, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, inner)

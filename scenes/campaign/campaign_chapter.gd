@@ -3,13 +3,6 @@ extends Control
 ## Self-contained mini-game per chapter with story intro/outro dialog.
 ## Uses CanvasLayer + custom _draw() for 2D gameplay rendering.
 
-const BG := Color("#0F172A")
-const ACCENT := Color("#06B6D4")
-const WARN := Color("#F59E0B")
-const TEXT := Color("#E2E8F0")
-const SUCCESS := Color("#22C55E")
-const FAIL := Color("#EF4444")
-
 const UI = preload("res://scenes/ui/ui_kit.gd")
 
 enum State { INTRO, GAMEPLAY, OUTRO, RESULTS }
@@ -34,9 +27,8 @@ var _game_active: bool = false
 
 ## Chapter-specific state
 # Ch1: Morse code
-var _morse_sequences: Array[float] = []
+var _morse_beats: Array[float] = []  ## Second at which each beat reaches the mark
 var _morse_index: int = 0
-var _morse_target_time: float = 0.0
 var _morse_window: float = 0.3
 var _morse_flash_timer: float = 0.0
 var _morse_result: String = ""
@@ -61,13 +53,7 @@ var _quiz_index: int = 0
 var _quiz_selected: int = 0
 var _quiz_answered: bool = false
 var _quiz_correct_count: int = 0
-var _quiz_questions: Array[Dictionary] = [
-	{"q": "What is the default channel for 2.4GHz WiFi?", "opts": ["Channel 1", "Channel 6", "Channel 11", "Channel 36"], "ans": 1},
-	{"q": "What does SSID stand for?", "opts": ["Signal Service ID", "Service Set Identifier", "System Signal ID", "Secure Set ID"], "ans": 1},
-	{"q": "Which security protocol is strongest?", "opts": ["WEP", "WPA", "WPA2", "WPA3"], "ans": 3},
-	{"q": "What is the max speed of 802.11ac?", "opts": ["54 Mbps", "300 Mbps", "1.3 Gbps", "6.9 Gbps"], "ans": 2},
-	{"q": "Best channel width for long-range PtP?", "opts": ["5 MHz", "20 MHz", "40 MHz", "80 MHz"], "ans": 1},
-]
+const QUIZ_ANSWERS: Array[int] = [1, 1, 3, 2, 1]  ## Texts: QUIZ_1, QUIZ_1_A...
 
 # Ch5: Resource allocation
 var _resource_tokens: Array[int] = [3, 3, 4]  ## DSL, Cable, Wireless (10 total)
@@ -97,47 +83,9 @@ var _boss_lost: bool = false
 const BOSS_INSTALL_TIME: float = 20.0  ## Seconds holding SPACE to finish the antenna
 const BOSS_HIT_COST: float = 0.15      ## Progress lost per hit; more than what is installed between two aimed papers
 
-## Story dialog per chapter
-const INTRO_DIALOG: Dictionary = {
-	1: ["In the early 1900s, I was just a young telegraph operator...",
-		"The world communicated through dots and dashes — Morse code.",
-		"Let me show you how it all began. Listen for the rhythm..."],
-	2: ["By the 1920s, radio changed everything.",
-		"Families gathered around receivers, tuning through static to find a signal.",
-		"Find the stations hidden in the noise."],
-	3: ["The 1960s brought microwave links — towers connecting cities across vast distances.",
-		"I helped build some of those first relay chains.",
-		"Place your towers wisely. Budget is tight, but cities must connect."],
-	4: ["The 1990s... WiFi! The wireless revolution arrived in our homes.",
-		"But configuring those early access points? That was the real challenge.",
-		"Show me you know your WiFi fundamentals."],
-	5: ["The 2000s were the Broadband Wars. DSL, cable, wireless — everyone fighting for speed.",
-		"As a WISP operator, I had to be smarter than the big companies.",
-		"Allocate your resources wisely across the technologies."],
-	6: ["The 2010s. This is when I became a true WISP pioneer.",
-		"Installing antennas on towers, aligning dishes in wind and rain...",
-		"Align the dishes precisely. Every dB matters out here."],
-	7: ["And now, the 2020s. 5G, fiber, and... El Regulador.",
-		"He wants to shut down independent WISPs. Says we are 'obsolete'.",
-		"Dodge his regulations while we install the final antenna. The community depends on us!"],
-}
-
-const OUTRO_DIALOG: Dictionary = {
-	1: ["The telegraph taught me patience. Every signal matters.",
-		"This was just the beginning..."],
-	2: ["Radio showed me that the airwaves belong to everyone.",
-		"And with that power comes responsibility."],
-	3: ["Those towers still stand today. Infrastructure built right lasts generations.",
-		"Now the signals would travel even further..."],
-	4: ["WiFi democratized connectivity. No wires, no limits.",
-		"But the real revolution was yet to come."],
-	5: ["The big companies had money, but we had ingenuity.",
-		"Wireless proved that community networks could compete."],
-	6: ["Every dish I aligned connected another family.",
-		"That is the true meaning of being a WISP pioneer."],
-	7: ["El Regulador could not stop us. The community is too strong.",
-		"From Morse code to 5G — the signal never dies. Viva los WISPs!"],
-}
+## Story lines per chapter: STORY_1_INTRO_1..., STORY_1_OUTRO_1...
+const INTRO_LINES: int = 3
+const OUTRO_LINES: int = 2
 
 ## SP/KT rewards per chapter
 const CHAPTER_SP: int = 150
@@ -146,11 +94,6 @@ const CHAPTER_KT: int = 20
 func _ready() -> void:
 	_chapter = CampaignData.current_chapter if CampaignData else 1
 	_chapter = clampi(_chapter, 1, 7)
-
-	var bg_rect := ColorRect.new()
-	bg_rect.color = BG
-	bg_rect.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(bg_rect)
 
 	_draw_node = _ChapterDraw.new()
 	_draw_node.chapter = self
@@ -161,12 +104,15 @@ func _ready() -> void:
 	# Start with intro dialog
 	_start_intro()
 
+func _get_story(part: String, count: int) -> Array[String]:
+	var lines: Array[String] = []
+	for i in range(count):
+		lines.append(LocaleManager.t("STORY_%d_%s_%d" % [_chapter, part, i + 1]))
+	return lines
+
 func _start_intro() -> void:
 	_state = State.INTRO
-	_dialog_lines = []
-	var lines: Array = INTRO_DIALOG.get(_chapter, ["..."])
-	for line in lines:
-		_dialog_lines.append(line)
+	_dialog_lines = _get_story("INTRO", INTRO_LINES)
 	_dialog_index = 0
 	_typewriter_pos = 0
 	_typewriter_timer = 0.0
@@ -181,9 +127,12 @@ func _start_gameplay() -> void:
 func _init_chapter_gameplay() -> void:
 	match _chapter:
 		1:
-			_morse_sequences = [0.5, 1.0, 0.5, 1.5, 0.5, 1.0, 0.5, 1.5, 0.5, 1.0]
+			_morse_beats = []
+			var beat: float = 2.5
+			for gap in [0.0, 1.0, 0.6, 1.4, 0.6, 1.0, 0.6, 1.4, 0.6, 1.0]:
+				beat += gap
+				_morse_beats.append(beat)
 			_morse_index = 0
-			_morse_target_time = 1.5
 			_max_score = 10.0
 			_morse_result = ""
 		2:
@@ -231,10 +180,7 @@ func _init_chapter_gameplay() -> void:
 func _start_outro() -> void:
 	_state = State.OUTRO
 	_game_active = false
-	_dialog_lines = []
-	var lines: Array = OUTRO_DIALOG.get(_chapter, ["..."])
-	for line in lines:
-		_dialog_lines.append(line)
+	_dialog_lines = _get_story("OUTRO", OUTRO_LINES)
 	_dialog_index = 0
 	_typewriter_pos = 0
 	_typewriter_timer = 0.0
@@ -288,9 +234,11 @@ func _update_gameplay(delta: float) -> void:
 ## ═══════════ CHAPTER UPDATES ═══════════
 
 func _update_ch1_morse(delta: float) -> void:
-	_morse_target_time -= delta
 	_morse_flash_timer = maxf(_morse_flash_timer - delta, 0.0)
-	if _morse_index >= _morse_sequences.size():
+	if _morse_index < _morse_beats.size() and _game_timer > _morse_beats[_morse_index] + _morse_window:
+		_morse_result += "X"  # It went by without a tap
+		_morse_index += 1
+	if _morse_index >= _morse_beats.size():
 		_game_active = false
 		_score = 0.0
 		for c in _morse_result:
@@ -298,8 +246,13 @@ func _update_ch1_morse(delta: float) -> void:
 				_score += 1.0
 		_start_outro()
 
+## Held left or right, with the keys of either player (a gamepad presses them too)
+func _get_turn() -> int:
+	return int(Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT)) - int(Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT))
+
 func _update_ch2_radio(delta: float) -> void:
 	_radio_time_left -= delta
+	_radio_freq = clampf(_radio_freq + _get_turn() * 25.0 * delta, 0.0, 100.0)
 	_radio_lock_timer = maxf(_radio_lock_timer - delta, 0.0)
 	# Calculate signal strength to nearest target
 	_radio_signal_strength = 0.0
@@ -314,6 +267,8 @@ func _update_ch2_radio(delta: float) -> void:
 
 func _update_ch6_dish(delta: float) -> void:
 	_dish_time_left -= delta
+	if not _dish_aligned[_dish_current]:
+		_dish_angles[_dish_current] = fposmod(_dish_angles[_dish_current] + _get_turn() * 80.0 * delta, 360.0)
 	# Check alignment
 	if not _dish_aligned[_dish_current]:
 		var diff: float = absf(_dish_angles[_dish_current] - _dish_targets[_dish_current])
@@ -366,7 +321,7 @@ func _update_ch7_boss(delta: float) -> void:
 			_boss_papers.remove_at(i)
 
 	# Installing antenna (hold SPACE)
-	_boss_installing = Input.is_key_pressed(KEY_SPACE)
+	_boss_installing = Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_ENTER)
 	if _boss_installing:
 		_boss_antenna_progress += delta / BOSS_INSTALL_TIME
 
@@ -444,25 +399,18 @@ func _handle_gameplay_input(event: InputEventKey) -> void:
 		7: _input_ch7_boss(event)
 
 func _input_ch1_morse(event: InputEventKey) -> void:
-	if event.keycode == KEY_SPACE:
-		if _morse_index < _morse_sequences.size():
-			var target: float = _morse_sequences[_morse_index]
-			var accuracy: float = absf(_game_timer - target - 0.5 * float(_morse_index))
-			if accuracy < _morse_window:
-				_morse_result += "O"
-				_morse_flash_timer = 0.2
-			else:
-				_morse_result += "X"
-			_morse_index += 1
-			if AudioManager:
-				AudioManager.play_sfx("menu_select")
+	if event.keycode not in [KEY_SPACE, KEY_ENTER] or _morse_index >= _morse_beats.size():
+		return
+	var early: float = _morse_beats[_morse_index] - _game_timer
+	if early > _morse_window * 2.0:
+		return
+	_morse_result += "O" if early < _morse_window else "X"
+	_morse_flash_timer = 0.2
+	_morse_index += 1
+	AudioManager.play_sfx("align_beep" if early < _morse_window else "hit_light")
 
 func _input_ch2_radio(event: InputEventKey) -> void:
 	match event.keycode:
-		KEY_A, KEY_LEFT:
-			_radio_freq = maxf(0.0, _radio_freq - 2.0)
-		KEY_D, KEY_RIGHT:
-			_radio_freq = minf(100.0, _radio_freq + 2.0)
 		KEY_ENTER, KEY_SPACE:
 			if _radio_lock_timer <= 0.0:
 				# Check if near a target
@@ -492,13 +440,13 @@ func _input_ch3_tower(event: InputEventKey) -> void:
 				_check_tower_connections()
 				if AudioManager:
 					AudioManager.play_sfx("menu_select")
-		KEY_BACKSPACE:
+		KEY_BACKSPACE, KEY_Q, KEY_K:
 			# Remove last tower
 			if _tower_grid.size() > 0:
 				_tower_grid.pop_back()
 				_tower_budget += 1
 				_check_tower_connections()
-		KEY_TAB:
+		KEY_TAB, KEY_J, KEY_L:
 			# Finish / submit
 			_game_active = false
 			_score = 0.0
@@ -524,7 +472,7 @@ func _input_ch4_quiz(event: InputEventKey) -> void:
 			_quiz_index += 1
 			_quiz_selected = 0
 			_quiz_answered = false
-			if _quiz_index >= _quiz_questions.size():
+			if _quiz_index >= QUIZ_ANSWERS.size():
 				_game_active = false
 				_score = float(_quiz_correct_count)
 				_start_outro()
@@ -537,7 +485,7 @@ func _input_ch4_quiz(event: InputEventKey) -> void:
 			_quiz_selected = (_quiz_selected + 1) % 4
 		KEY_ENTER, KEY_SPACE:
 			_quiz_answered = true
-			var correct_idx: int = _quiz_questions[_quiz_index]["ans"]
+			var correct_idx: int = QUIZ_ANSWERS[_quiz_index]
 			if _quiz_selected == correct_idx:
 				_quiz_correct_count += 1
 				_score += 100.0
@@ -580,11 +528,7 @@ func _input_ch6_dish(event: InputEventKey) -> void:
 				break
 		return
 	match event.keycode:
-		KEY_LEFT, KEY_A:
-			_dish_angles[_dish_current] = fmod(_dish_angles[_dish_current] - 3.0 + 360.0, 360.0)
-		KEY_RIGHT, KEY_D:
-			_dish_angles[_dish_current] = fmod(_dish_angles[_dish_current] + 3.0, 360.0)
-		KEY_TAB:
+		KEY_TAB, KEY_J, KEY_L:
 			# Cycle through dishes
 			_dish_current = (_dish_current + 1) % 3
 
@@ -604,379 +548,200 @@ class _ChapterDraw extends Control:
 	var chapter: Node
 
 	func _draw() -> void:
-		if chapter == null:
-			return
-
 		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-		var t: float = chapter._time
-		var ch: int = chapter._chapter
-
+		UI.background(self, chapter._time)
 		match chapter._state:
 			State.INTRO, State.OUTRO:
-				_draw_dialog(s, font, t)
+				_draw_dialog(s)
 			State.GAMEPLAY:
-				_draw_gameplay(s, font, t, ch)
+				UI.header(self, LocaleManager.t("CHAPTER_%d_NAME" % chapter._chapter))
+				UI.panel(self, Rect2(60, 124, s.x - 150, 84), UI.CYAN)
+				UI.title(self, Vector2(110, 180), LocaleManager.t("CHAPTER_%d_GOAL" % chapter._chapter), 40, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, s.x - 250)
+				call("_draw_ch%d" % chapter._chapter, s)
+				UI.footer(self, [[LocaleManager.t("CHAPTER_%d_KEYS" % chapter._chapter), UI.TEXT]])
 			State.RESULTS:
-				_draw_results(s, font, t)
+				if chapter._boss_lost:
+					_draw_boss_lost(s)
+				else:
+					_draw_results(s)
 
-	func _draw_dialog(s: Vector2, font: Font, t: float) -> void:
-		var is_intro: bool = chapter._state == State.INTRO
-		var title: String = "CHAPTER %d" % chapter._chapter
-		var ch_data: Dictionary = {}
-		for c in chapter.CHAPTERS_INFO:
-			if c["num"] == chapter._chapter:
-				ch_data = c
-				break
-
-		# Header
-		var header_color: Color = ACCENT if is_intro else WARN
-		draw_string(font, Vector2(s.x / 2.0 - 100, 60), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 36, header_color)
-
-		if ch_data.size() > 0:
-			draw_string(font, Vector2(s.x / 2.0 - 150, 90), ch_data.get("title", ""), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(TEXT, 0.6))
-
-		# Dialog box
-		var box_y: float = s.y * 0.35
-		var box_h: float = s.y * 0.35
-		var box_x: float = s.x * 0.1
-		var box_w: float = s.x * 0.8
-		draw_rect(Rect2(box_x, box_y, box_w, box_h), Color(0.05, 0.07, 0.12, 0.95))
-		draw_rect(Rect2(box_x, box_y, box_w, box_h), Color(ACCENT, 0.3), false, 2.0)
-
-		# Speaker name
-		draw_string(font, Vector2(box_x + 20, box_y + 30), "DON AURELIO:", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, WARN)
-
-		# Typewriter text
+	func _draw_dialog(s: Vector2) -> void:
+		UI.header(self, "%s %d: %s" % [LocaleManager.t("CHAPTER"), chapter._chapter, LocaleManager.t("CHAPTER_%d_NAME" % chapter._chapter)])
+		UI.portrait(self, "DON AURELIO", Vector2(330, 1000), 820)
+		var box := Rect2(600, 330, 1230, 420)
+		UI.panel(self, box, UI.SUN)
+		UI.title(self, box.position + Vector2(70, 76), "DON AURELIO", 44, UI.SUN)
 		if chapter._dialog_index < chapter._dialog_lines.size():
-			var full_line: String = chapter._dialog_lines[chapter._dialog_index]
-			var visible: String = full_line.substr(0, chapter._typewriter_pos)
-			draw_string(font, Vector2(box_x + 20, box_y + 70), visible, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXT)
-
-			# Cursor blink
-			if chapter._typewriter_pos < full_line.length():
-				var blink: float = fmod(t * 3.0, 1.0)
-				if blink < 0.5:
-					var cursor_x: float = box_x + 20 + chapter._typewriter_pos * 9.5
-					draw_rect(Rect2(cursor_x, box_y + 55, 10, 20), ACCENT)
-
-		# Progress dots
-		var dot_y: float = box_y + box_h - 30
+			var line: String = chapter._dialog_lines[chapter._dialog_index].substr(0, chapter._typewriter_pos)
+			draw_multiline_string(ThemeDB.fallback_font, box.position + Vector2(64, 160), line, HORIZONTAL_ALIGNMENT_LEFT, 1110, 44, 4, UI.TEXT)
 		for i in range(chapter._dialog_lines.size()):
-			var dot_color: Color
-			if i < chapter._dialog_index:
-				dot_color = SUCCESS
-			elif i == chapter._dialog_index:
-				dot_color = ACCENT
-			else:
-				dot_color = Color(TEXT, 0.2)
-			draw_circle(Vector2(box_x + 20 + i * 20, dot_y), 5.0, dot_color)
+			draw_circle(box.position + Vector2(76 + i * 44, 376), 12, UI.GOOD if i < chapter._dialog_index else (UI.SUN if i == chapter._dialog_index else Color("#5C4A80")))
+		UI.footer(self, [[LocaleManager.t("STORY_KEYS"), UI.TEXT]])
 
-		# Continue prompt
-		var prompt: String = "ENTER to continue" if is_intro else "ENTER to continue"
-		var prompt_pulse: float = (sin(t * 3.0) + 1.0) / 2.0
-		draw_string(font, Vector2(s.x / 2.0 - 80, s.y - 60), prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(ACCENT, 0.4 + prompt_pulse * 0.4))
+	## Big figure with its label, in the lower part of the screen
+	func _draw_figure(x: float, label: String, value: String, color: Color) -> void:
+		UI.card(self, Rect2(x, 850, 420, 140), color)
+		UI.text(self, Vector2(x + 26, 892), LocaleManager.t(label), 30, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, 370)
+		UI.title(self, Vector2(x + 26, 966), value, 64, color, HORIZONTAL_ALIGNMENT_LEFT, 370)
 
-	func _draw_gameplay(s: Vector2, font: Font, t: float, ch: int) -> void:
-		# Chapter header bar
-		draw_rect(Rect2(0, 0, s.x, 40), Color(0.05, 0.07, 0.12, 0.9))
-		draw_string(font, Vector2(15, 28), "CH.%d" % ch, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ACCENT)
-
-		match ch:
-			1: _draw_ch1(s, font, t)
-			2: _draw_ch2(s, font, t)
-			3: _draw_ch3(s, font, t)
-			4: _draw_ch4(s, font, t)
-			5: _draw_ch5(s, font, t)
-			6: _draw_ch6(s, font, t)
-			7: _draw_ch7(s, font, t)
-
-	func _draw_ch1(s: Vector2, font: Font, t: float) -> void:
-		# Morse code timing game
-		draw_string(font, Vector2(100, 28), "MORSE CODE — Press SPACE on the beat!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
-
-		var center_y: float = s.y * 0.5
-		# Telegraph line
-		draw_rect(Rect2(50, center_y, s.x - 100, 3), Color(WARN, 0.3))
-
-		# Progress
-		var idx: int = chapter._morse_index
-		draw_string(font, Vector2(s.x / 2.0 - 60, center_y - 60), "Sequence: %d / 10" % idx, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, TEXT)
-
-		# Results so far
-		for i in range(chapter._morse_result.length()):
-			var c: String = chapter._morse_result[i]
-			var col: Color = SUCCESS if c == "O" else FAIL
-			draw_circle(Vector2(100 + i * 40, center_y + 50), 12.0, col)
-
-		# Flash on tap
+	func _draw_ch1(s: Vector2) -> void:
+		# The beats travel to the mark
+		var mark := Vector2(480, 520)
+		draw_rect(Rect2(0, mark.y - 90, s.x, 180), Color(UI.INK, 0.85))
+		draw_rect(Rect2(0, mark.y - 4, s.x, 8), UI.SOFT)
+		for i in range(chapter._morse_index, chapter._morse_beats.size()):
+			var x: float = mark.x + (chapter._morse_beats[i] - chapter._game_timer) * 420.0
+			if x < s.x + 60:
+				draw_circle(Vector2(x, mark.y), 44, UI.INK)
+				draw_circle(Vector2(x, mark.y), 36, UI.SUN)
+		draw_arc(mark, 62, 0, TAU, 48, UI.CYAN, 12.0, true)
 		if chapter._morse_flash_timer > 0.0:
-			draw_circle(Vector2(s.x / 2.0, center_y), 30.0, Color(WARN, chapter._morse_flash_timer * 3.0))
+			var is_hit: bool = chapter._morse_result.ends_with("O")
+			draw_circle(mark, 58, Color(UI.GOOD if is_hit else UI.BAD, 0.8))
+		for i in range(chapter._morse_beats.size()):
+			var spot := Vector2(s.x / 2.0 - 450 + i * 100, 760)
+			draw_circle(spot, 34, UI.INK)
+			if i < chapter._morse_result.length():
+				draw_circle(spot, 27, UI.GOOD if chapter._morse_result[i] == "O" else UI.BAD)
+				UI.ink_title(self, spot + Vector2(-26, 14), "✓" if chapter._morse_result[i] == "O" else "✕", 38, HORIZONTAL_ALIGNMENT_CENTER, 50)
 
-		# Timing indicator
-		var pulse: float = fmod(t * 2.0, 1.0)
-		draw_circle(Vector2(s.x / 2.0, center_y), 15.0 + pulse * 10.0, Color(ACCENT, 0.3 - pulse * 0.3))
+	func _draw_ch2(s: Vector2) -> void:
+		var dial := Rect2(120, 420, s.x - 240, 110)
+		draw_rect(dial, UI.INK)
+		draw_rect(dial, UI.CYAN, false, 5.0)
+		for i in range(51):
+			draw_rect(Rect2(dial.position.x + dial.size.x * i / 50.0 - 2, dial.position.y, 4, 60 if i % 5 == 0 else 34), UI.SOFT)
+		var x: float = dial.position.x + chapter._radio_freq / 100.0 * dial.size.x
+		draw_rect(Rect2(x - 8, dial.position.y - 40, 16, dial.size.y + 80), UI.INK)
+		draw_rect(Rect2(x - 5, dial.position.y - 36, 10, dial.size.y + 72), UI.SUN)
+		UI.title(self, Vector2(x - 200, 350), "%d MHz" % chapter._radio_freq, 56, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 400)
+		var strength: float = chapter._radio_signal_strength
+		UI.title(self, Vector2(460, 660), LocaleManager.t("FIGHT_SIGNAL").to_upper(), 40, UI.TEXT)
+		UI.bar(self, Rect2(460, 690, 1000, 70), strength, UI.GOOD if strength > 0.4 else UI.SUN)
+		_draw_figure(480, "CHAPTER_STATIONS", "%d / 5" % chapter._radio_found, UI.GOOD)
+		_draw_figure(1020, "CHAPTER_TIME", str(ceili(maxf(chapter._radio_time_left, 0.0))), UI.SUN if chapter._radio_time_left > 10.0 else UI.BAD)
 
-	func _draw_ch2(s: Vector2, font: Font, t: float) -> void:
-		# Radio tuning
-		draw_string(font, Vector2(100, 28), "RADIO TUNING — A/D to tune, ENTER to lock", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
-
-		var dial_y: float = s.y * 0.4
-		# Frequency dial
-		draw_rect(Rect2(80, dial_y, s.x - 160, 30), Color(0.1, 0.1, 0.15))
-		var freq_x: float = 80 + (chapter._radio_freq / 100.0) * (s.x - 160)
-		draw_rect(Rect2(freq_x - 2, dial_y - 10, 4, 50), ACCENT)
-
-		# Frequency labels
-		draw_string(font, Vector2(80, dial_y - 15), "0 MHz", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(TEXT, 0.3))
-		draw_string(font, Vector2(s.x - 140, dial_y - 15), "100 MHz", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(TEXT, 0.3))
-		draw_string(font, Vector2(freq_x - 20, dial_y + 60), "%.1f MHz" % chapter._radio_freq, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ACCENT)
-
-		# Signal strength meter
-		var str_y: float = s.y * 0.6
-		draw_string(font, Vector2(s.x / 2.0 - 60, str_y), "SIGNAL:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
-		var bar_w: float = 200.0
-		draw_rect(Rect2(s.x / 2.0 - 100, str_y + 10, bar_w, 15), Color(0.1, 0.1, 0.15))
-		var str_color: Color = SUCCESS if chapter._radio_signal_strength > 0.8 else WARN if chapter._radio_signal_strength > 0.4 else FAIL
-		draw_rect(Rect2(s.x / 2.0 - 100, str_y + 10, bar_w * chapter._radio_signal_strength, 15), str_color)
-
-		# Static noise visualization
-		for _i in range(20):
-			var nx: float = randf() * s.x
-			var ny: float = randf() * s.y * 0.3 + s.y * 0.15
-			draw_rect(Rect2(nx, ny, 2, 2), Color(TEXT, randf() * 0.1 * (1.0 - chapter._radio_signal_strength)))
-
-		# Stats
-		draw_string(font, Vector2(s.x / 2.0 - 80, s.y - 80), "Stations found: %d / 5" % chapter._radio_found, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXT)
-		draw_string(font, Vector2(s.x / 2.0 - 60, s.y - 55), "Time: %.1fs" % chapter._radio_time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN if chapter._radio_time_left > 10.0 else FAIL)
-
-	func _draw_ch3(s: Vector2, font: Font, _t: float) -> void:
-		# Tower placement grid
-		draw_string(font, Vector2(100, 28), "TOWER BUILDER — Arrows move, SPACE place, TAB submit", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
-
-		var grid_x: float = s.x * 0.15
-		var grid_y: float = s.y * 0.2
-		var cell_w: float = (s.x * 0.7) / 9.0
-		var cell_h: float = (s.y * 0.55) / 6.0
-
-		# Draw grid
-		for gx in range(9):
-			for gy in range(6):
-				var rx: float = grid_x + gx * cell_w
-				var ry: float = grid_y + gy * cell_h
-				draw_rect(Rect2(rx, ry, cell_w, cell_h), Color(TEXT, 0.05), false, 1.0)
-
-		# Draw cities
+	func _draw_ch3(s: Vector2) -> void:
+		var cell := Vector2(150, 96)
+		var origin := Vector2((s.x - cell.x * 9.0) / 2.0, 244)
+		for x in range(9):
+			for y in range(6):
+				draw_rect(Rect2(origin + Vector2(x, y) * cell, cell).grow(-3), Color(UI.INK, 0.8))
+		for tower in chapter._tower_grid:
+			# Reach of the tower, and its links to the cities it covers
+			var center: Vector2 = origin + (Vector2(tower) + Vector2(0.5, 0.5)) * cell
+			for city in chapter._tower_cities:
+				if Vector2(tower).distance_to(Vector2(city)) <= 2.5:
+					draw_dashed_line(center, origin + (Vector2(city) + Vector2(0.5, 0.5)) * cell, UI.CYAN, 6.0, 14.0)
 		for i in range(chapter._tower_cities.size()):
-			var city: Vector2i = chapter._tower_cities[i]
-			var cx: float = grid_x + city.x * cell_w + cell_w / 2.0
-			var cy: float = grid_y + city.y * cell_h + cell_h / 2.0
-			var city_color: Color = SUCCESS if chapter._tower_connected[i] else WARN
-			draw_circle(Vector2(cx, cy), cell_w * 0.35, city_color)
-			draw_string(font, Vector2(cx - 5, cy + 5), "%c" % (65 + i), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, BG)
+			var center: Vector2 = origin + (Vector2(chapter._tower_cities[i]) + Vector2(0.5, 0.5)) * cell
+			draw_circle(center, 42, UI.INK)
+			draw_circle(center, 36, UI.GOOD if chapter._tower_connected[i] else UI.SUN)
+			UI.ink_title(self, center + Vector2(-34, 16), "ABCD"[i], 44, HORIZONTAL_ALIGNMENT_CENTER, 64)
+		for tower in chapter._tower_grid:
+			var base: Vector2 = origin + (Vector2(tower) + Vector2(0.5, 0.85)) * cell
+			draw_colored_polygon(PackedVector2Array([base + Vector2(-20, 0), base + Vector2(20, 0), base + Vector2(0, -66)]), UI.CYAN)
+			draw_circle(base + Vector2(0, -68), 10, UI.BAD)
+		draw_rect(Rect2(origin + Vector2(chapter._tower_cursor) * cell, cell), UI.SUN, false, 8.0)
+		_draw_figure(480, "CHAPTER_TOWERS", str(chapter._tower_budget), UI.CYAN)
+		_draw_figure(1020, "CHAPTER_CITIES", "%d / 4" % chapter._tower_connected.count(true), UI.GOOD)
 
-		# Draw placed towers
-		for tw in chapter._tower_grid:
-			var tx: float = grid_x + tw.x * cell_w + cell_w / 2.0
-			var ty: float = grid_y + tw.y * cell_h + cell_h / 2.0
-			draw_rect(Rect2(tx - 4, ty - cell_h * 0.4, 8, cell_h * 0.4), ACCENT)
-			draw_circle(Vector2(tx, ty - cell_h * 0.4), 6.0, ACCENT)
-
-		# Draw cursor
-		var cur_x: float = grid_x + chapter._tower_cursor.x * cell_w
-		var cur_y: float = grid_y + chapter._tower_cursor.y * cell_h
-		draw_rect(Rect2(cur_x, cur_y, cell_w, cell_h), Color(ACCENT, 0.2))
-		draw_rect(Rect2(cur_x, cur_y, cell_w, cell_h), ACCENT, false, 2.0)
-
-		# Budget
-		draw_string(font, Vector2(grid_x, s.y - 60), "Towers remaining: %d" % chapter._tower_budget, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXT)
-
-	func _draw_ch4(s: Vector2, font: Font, _t: float) -> void:
-		# WiFi quiz
-		draw_string(font, Vector2(100, 28), "WIFI CONFIG QUIZ — W/S select, ENTER confirm", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
-
-		if chapter._quiz_index >= chapter._quiz_questions.size():
+	func _draw_ch4(s: Vector2) -> void:
+		if chapter._quiz_index >= chapter.QUIZ_ANSWERS.size():
 			return
-
-		var q: Dictionary = chapter._quiz_questions[chapter._quiz_index]
-		var qy: float = s.y * 0.25
-
-		# Question
-		draw_string(font, Vector2(s.x * 0.1, qy), "Q%d: %s" % [chapter._quiz_index + 1, q["q"]], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, TEXT)
-
-		# Options
-		var opts: Array = q["opts"]
-		for i in range(opts.size()):
-			var oy: float = qy + 60 + i * 50
-			var is_sel: bool = i == chapter._quiz_selected
-			var opt_color: Color
-
-			if chapter._quiz_answered:
-				if i == q["ans"]:
-					opt_color = SUCCESS
-				elif i == chapter._quiz_selected:
-					opt_color = FAIL
-				else:
-					opt_color = Color(TEXT, 0.3)
+		var key: String = "QUIZ_%d" % (chapter._quiz_index + 1)
+		UI.card(self, Rect2(160, 240, s.x - 320, 130), UI.SUN)
+		UI.title(self, Vector2(200, 322), "%d/5  %s" % [chapter._quiz_index + 1, LocaleManager.t(key)], 48, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, s.x - 400)
+		for i in range(4):
+			var option := Rect2(160, 400 + i * 108, s.x - 320, 92)
+			var is_selected: bool = i == chapter._quiz_selected
+			var fill: Color = UI.SUN if is_selected else UI.INK
+			if chapter._quiz_answered and i == chapter.QUIZ_ANSWERS[chapter._quiz_index]:
+				fill = UI.GOOD
+			elif chapter._quiz_answered and is_selected:
+				fill = UI.BAD
+			draw_rect(option, fill)
+			var string: String = "%s)  %s" % ["ABCD"[i], LocaleManager.t(key + "_" + "ABCD"[i])]
+			if fill == UI.INK:
+				UI.text(self, option.position + Vector2(40, 60), string, 40, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, option.size.x - 80)
 			else:
-				opt_color = ACCENT if is_sel else Color(TEXT, 0.5)
+				UI.ink_title(self, option.position + Vector2(40, 62), string, 44, HORIZONTAL_ALIGNMENT_LEFT, option.size.x - 80)
+		UI.title(self, Vector2(160, 900), LocaleManager.t("CHAPTER_RIGHT") % chapter._quiz_correct_count, 44, UI.GOOD, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
+		if chapter._quiz_answered:
+			UI.title(self, Vector2(160, 970), LocaleManager.t("STORY_NEXT"), 40, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
 
-			if is_sel and not chapter._quiz_answered:
-				draw_rect(Rect2(s.x * 0.12, oy - 22, s.x * 0.6, 35), Color(ACCENT, 0.1))
-				draw_string(font, Vector2(s.x * 0.13, oy), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ACCENT)
-
-			draw_string(font, Vector2(s.x * 0.17, oy), "%s" % opts[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, opt_color)
-
-		# Score
-		draw_string(font, Vector2(s.x * 0.1, s.y - 60), "Correct: %d / %d" % [chapter._quiz_correct_count, chapter._quiz_index + (1 if chapter._quiz_answered else 0)], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXT)
-
-	func _draw_ch5(s: Vector2, font: Font, _t: float) -> void:
-		# Resource allocation
-		draw_string(font, Vector2(100, 28), "BROADBAND WARS — A/D adjust, W/S select, ENTER submit", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
-
-		var labels: Array[String] = ["DSL", "CABLE", "WIRELESS"]
-		var colors: Array[Color] = [Color("#3B82F6"), Color("#EF4444"), Color("#22C55E")]
-		var center_y: float = s.y * 0.35
-
-		var total: int = chapter._resource_tokens[0] + chapter._resource_tokens[1] + chapter._resource_tokens[2]
-
+	func _draw_ch5(s: Vector2) -> void:
+		var colors: Array[Color] = [Color("#6FA3FF"), UI.BAD, UI.GOOD]
+		var total: int = 0
 		for i in range(3):
-			var iy: float = center_y + i * 80
-			var is_sel: bool = i == chapter._resource_cursor
-
-			if is_sel:
-				draw_rect(Rect2(s.x * 0.1, iy - 25, s.x * 0.8, 60), Color(ACCENT, 0.08))
-				draw_string(font, Vector2(s.x * 0.1, iy), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ACCENT)
-
-			draw_string(font, Vector2(s.x * 0.15, iy), labels[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, colors[i])
-
-			# Token bar
-			var bar_x: float = s.x * 0.35
+			total += chapter._resource_tokens[i]
+			var row := Rect2(160, 250 + i * 190, s.x - 320, 164)
+			UI.card(self, row, UI.SUN if i == chapter._resource_cursor else Color(colors[i], 0.6))
+			UI.title(self, row.position + Vector2(40, 98), LocaleManager.t(["CHAPTER_DSL", "CHAPTER_CABLE", "CHAPTER_WIRELESS"][i]), 52, colors[i], HORIZONTAL_ALIGNMENT_LEFT, 420)
 			for j in range(chapter.RESOURCE_TOTAL):
-				var bx: float = bar_x + j * 30
-				var filled: bool = j < chapter._resource_tokens[i]
-				if filled:
-					draw_rect(Rect2(bx, iy - 10, 24, 24), colors[i])
-				else:
-					draw_rect(Rect2(bx, iy - 10, 24, 24), Color(TEXT, 0.1))
-				draw_rect(Rect2(bx, iy - 10, 24, 24), Color(TEXT, 0.2), false, 1.0)
+				draw_rect(Rect2(row.position + Vector2(490 + j * 88, 44), Vector2(76, 76)), colors[i] if j < chapter._resource_tokens[i] else Color("#2B1650"))
+			UI.title(self, row.position + Vector2(1390, 108), str(chapter._resource_tokens[i]), 72, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 160)
+		_draw_figure(480, "CHAPTER_TOKENS", str(chapter.RESOURCE_TOTAL - total), UI.SUN)
+		UI.card(self, Rect2(940, 850, 500, 140), UI.CYAN)
+		draw_multiline_string(ThemeDB.fallback_font, Vector2(966, 900), LocaleManager.t("CHAPTER_5_HINT"), HORIZONTAL_ALIGNMENT_LEFT, 450, 32, 2, UI.TEXT)
 
-			draw_string(font, Vector2(bar_x + chapter.RESOURCE_TOTAL * 30 + 10, iy + 5), "%d" % chapter._resource_tokens[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXT)
-
-		# Total
-		draw_string(font, Vector2(s.x * 0.15, s.y - 80), "Total tokens: %d / %d" % [total, chapter.RESOURCE_TOTAL], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, TEXT if total <= chapter.RESOURCE_TOTAL else FAIL)
-		draw_string(font, Vector2(s.x * 0.15, s.y - 55), "Hint: Wireless is the future...", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(WARN, 0.4))
-
-	func _draw_ch6(s: Vector2, font: Font, _t: float) -> void:
-		# Dish alignment
-		draw_string(font, Vector2(100, 28), "DISH ALIGNMENT — A/D rotate, TAB switch dish", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
-		draw_string(font, Vector2(s.x - 200, 28), "Time: %.1fs" % chapter._dish_time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN if chapter._dish_time_left > 15.0 else FAIL)
-
+	func _draw_ch6(s: Vector2) -> void:
 		for i in range(3):
-			var dx: float = s.x * (0.2 + i * 0.25)
-			var dy: float = s.y * 0.45
-			var is_current: bool = i == chapter._dish_current
+			var center := Vector2(s.x / 2.0 + (i - 1) * 540.0, 490)
 			var is_aligned: bool = chapter._dish_aligned[i]
-
-			# Dish base
-			var base_color: Color = SUCCESS if is_aligned else (ACCENT if is_current else Color(TEXT, 0.3))
-			draw_circle(Vector2(dx, dy), 50.0, Color(base_color, 0.2))
-			draw_circle(Vector2(dx, dy), 50.0, base_color, false, 2.0)
-
-			# Dish arm (current angle)
-			var angle_rad: float = deg_to_rad(chapter._dish_angles[i])
-			var arm_end := Vector2(dx + cos(angle_rad) * 45.0, dy + sin(angle_rad) * 45.0)
-			draw_line(Vector2(dx, dy), arm_end, base_color, 3.0)
-			draw_circle(arm_end, 6.0, base_color)
-
-			# Target indicator (subtle hint)
-			var target_rad: float = deg_to_rad(chapter._dish_targets[i])
-			var target_end := Vector2(dx + cos(target_rad) * 55.0, dy + sin(target_rad) * 55.0)
-			draw_circle(target_end, 4.0, Color(WARN, 0.3))
-
-			# Label
-			draw_string(font, Vector2(dx - 25, dy + 70), "Dish %d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, base_color)
-			draw_string(font, Vector2(dx - 15, dy + 88), "%.0f°" % chapter._dish_angles[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(TEXT, 0.5))
-
+			var color: Color = UI.GOOD if is_aligned else (UI.SUN if i == chapter._dish_current else UI.SOFT)
+			draw_circle(center, 190, UI.INK)
+			draw_arc(center, 190, 0, TAU, 96, color, 9.0, true)
+			var target: float = deg_to_rad(chapter._dish_targets[i])
+			draw_arc(center, 164, target - 0.14, target + 0.14, 12, UI.CYAN, 40.0)
+			var direction := Vector2.from_angle(deg_to_rad(chapter._dish_angles[i]))
+			draw_line(center, center + direction * 150.0, color, 14.0, true)
+			draw_circle(center + direction * 150.0, 20, color)
+			UI.title(self, center + Vector2(-220, 252), "%s %d: %d°" % [LocaleManager.t("SLOT_ANTENNA"), i + 1, chapter._dish_angles[i]], 38, color, HORIZONTAL_ALIGNMENT_CENTER, 440)
 			if is_aligned:
-				draw_string(font, Vector2(dx - 30, dy + 106), "ALIGNED!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, SUCCESS)
+				UI.title(self, center + Vector2(-220, 310), LocaleManager.t("MG_LOCKED"), 44, UI.GOOD, HORIZONTAL_ALIGNMENT_CENTER, 440)
+		_draw_figure(750, "CHAPTER_TIME", str(ceili(maxf(chapter._dish_time_left, 0.0))), UI.SUN if chapter._dish_time_left > 15.0 else UI.BAD)
 
-	func _draw_ch7(s: Vector2, font: Font, t: float) -> void:
-		# Boss fight
-		draw_string(font, Vector2(100, 28), "EL REGULADOR — A/D dodge, hold SPACE to install, hits undo it", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN)
-		draw_string(font, Vector2(s.x - 200, 28), "Time: %.1fs" % chapter._boss_time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, WARN if chapter._boss_time_left > 20.0 else FAIL)
+	func _draw_ch7(s: Vector2) -> void:
+		var floor_y: float = s.y * 0.9
+		UI.panel(self, Rect2(s.x / 2.0 - 330, 226, 630, 90), UI.BAD, Color("#5A0A28"))
+		UI.title(self, Vector2(s.x / 2.0 - 300, 288), LocaleManager.t("BOSS_NAME"), 54, UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, 580)
+		draw_rect(Rect2(0, floor_y + 10, s.x, s.y - floor_y), Color(UI.INK, 0.8))
 
-		# Boss at top
-		var boss_y: float = s.y * 0.1
-		var boss_pulse: float = (sin(t * 3.0) + 1.0) / 2.0
-		draw_rect(Rect2(s.x * 0.35, boss_y, s.x * 0.3, 40), Color(FAIL, 0.2 + boss_pulse * 0.1))
-		draw_string(font, Vector2(s.x * 0.38, boss_y + 28), "EL REGULADOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, FAIL)
-
-		# Falling papers
+		# His paperwork falls from under the sign to the floor
 		for paper in chapter._boss_papers:
-			var px: float = paper["x"] * s.x
-			var py: float = paper["y"] * s.y
-			draw_rect(Rect2(px - 10, py - 8, 20, 16), Color(FAIL, 0.7))
-			draw_string(font, Vector2(px - 6, py + 4), "§", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, TEXT)
+			var center := Vector2(paper["x"] * s.x, lerpf(320.0, floor_y, clampf(paper["y"] / 0.9, 0.0, 1.0)))
+			draw_rect(Rect2(center - Vector2(34, 42), Vector2(68, 84)), UI.INK)
+			draw_rect(Rect2(center - Vector2(29, 37), Vector2(58, 74)), UI.TEXT)
+			for i in range(3):
+				draw_rect(Rect2(center + Vector2(-20, -24 + i * 14), Vector2(40, 5)), Color("#8E7FB5"))
+			UI.ink_title(self, center + Vector2(-26, 32), "§", 30, HORIZONTAL_ALIGNMENT_CENTER, 50)
 
-		# Player
-		var player_x: float = chapter._boss_player_x * s.x
-		var player_y: float = s.y * 0.9
-		draw_rect(Rect2(player_x - 15, player_y - 20, 30, 20), WARN)
-		draw_string(font, Vector2(player_x - 8, player_y - 5), "DA", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, BG)
-
-		# Antenna progress bar
-		var ant_x: float = s.x * 0.7
-		var ant_y: float = s.y * 0.85
-		draw_string(font, Vector2(ant_x, ant_y), "ANTENNA:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, TEXT)
-		draw_rect(Rect2(ant_x, ant_y + 8, 150, 12), Color(0.1, 0.1, 0.15))
-		draw_rect(Rect2(ant_x, ant_y + 8, 150 * chapter._boss_antenna_progress, 12), SUCCESS)
-		draw_string(font, Vector2(ant_x + 155, ant_y + 18), "%.0f%%" % (chapter._boss_antenna_progress * 100.0), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, TEXT)
-
-		# Installing indicator
+		var player := Vector2(chapter._boss_player_x * s.x, floor_y + 14)
+		UI.portrait(self, "DON AURELIO", player, 210)
 		if chapter._boss_installing:
-			var inst_pulse: float = (sin(t * 6.0) + 1.0) / 2.0
-			draw_string(font, Vector2(player_x - 40, player_y - 35), "INSTALLING...", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(SUCCESS, 0.5 + inst_pulse * 0.5))
+			UI.title(self, player + Vector2(-250, -220), LocaleManager.t("BOSS_INSTALLING"), 36, UI.GOOD, HORIZONTAL_ALIGNMENT_CENTER, 500)
 
-		# Hits
-		draw_string(font, Vector2(20, s.y - 30), "Hits taken: %d" % chapter._boss_hits, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, FAIL if chapter._boss_hits > 3 else TEXT)
+		UI.card(self, Rect2(40, 226, 520, 170), UI.GOOD)
+		UI.title(self, Vector2(66, 278), "%s %d%%" % [LocaleManager.t("SLOT_ANTENNA"), chapter._boss_antenna_progress * 100.0], 40, UI.GOOD)
+		UI.bar(self, Rect2(62, 300, 460, 40), chapter._boss_antenna_progress, UI.GOOD)
+		UI.text(self, Vector2(66, 380), LocaleManager.t("BOSS_HITS") % chapter._boss_hits, 28, UI.TEXT)
+		UI.card(self, Rect2(s.x - 360, 226, 320, 170), UI.SUN)
+		UI.text(self, Vector2(s.x - 334, 272), LocaleManager.t("CHAPTER_TIME"), 30, UI.SOFT)
+		UI.title(self, Vector2(s.x - 334, 366), str(ceili(maxf(chapter._boss_time_left, 0.0))), 84, UI.SUN if chapter._boss_time_left > 20.0 else UI.BAD)
 
-	func _draw_results(s: Vector2, font: Font, t: float) -> void:
-		var center_x: float = s.x / 2.0
-		var pulse: float = (sin(t * 2.0) + 1.0) / 2.0
+	func _draw_results(s: Vector2) -> void:
+		UI.portrait(self, "DON AURELIO", Vector2(420, 1000), 820)
+		UI.title(self, Vector2(740, 330), LocaleManager.t("CHAPTER_DONE"), 100, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 1100)
+		UI.panel(self, Rect2(850, 400, 880, 330), UI.CYAN)
+		UI.title(self, Vector2(900, 500), "%s: %d / %d" % [LocaleManager.t("CHAPTER_SCORE"), chapter._score, chapter._max_score], 60, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 790)
+		UI.title(self, Vector2(900, 610), "+%d SP     +%d KT" % [chapter.CHAPTER_SP, chapter.CHAPTER_KT], 64, UI.GOOD, HORIZONTAL_ALIGNMENT_CENTER, 790)
+		UI.text(self, Vector2(900, 690), LocaleManager.t("CHAPTER_ONCE"), 28, UI.SOFT, HORIZONTAL_ALIGNMENT_CENTER, 790)
+		UI.button(self, Rect2(890, 780, 780, 100), LocaleManager.t("CHAPTER_CONTINUE"), true, chapter._time, 48)
 
-		# Title
-		if chapter._boss_lost:
-			_draw_boss_lost(s, t)
-			return
-		draw_string(font, Vector2(center_x - 120, s.y * 0.25), "CHAPTER COMPLETE!", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, SUCCESS)
-
-		# Score
-		draw_string(font, Vector2(center_x - 80, s.y * 0.4), "Score: %.0f / %.0f" % [chapter._score, chapter._max_score], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, TEXT)
-
-		# Rewards
-		draw_string(font, Vector2(center_x - 80, s.y * 0.5), "+%d SP" % chapter.CHAPTER_SP, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ACCENT)
-		draw_string(font, Vector2(center_x - 80, s.y * 0.55), "+%d KT" % chapter.CHAPTER_KT, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, WARN)
-
-		# Continue
-		draw_string(font, Vector2(center_x - 100, s.y * 0.75), "ENTER to return to hub", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(ACCENT, 0.5 + pulse * 0.5))
-
-	func _draw_boss_lost(s: Vector2, t: float) -> void:
-		UI.background(self, t, Color("#2A0A5E"), Color("#7A0F3C"))
+	func _draw_boss_lost(s: Vector2) -> void:
+		UI.background(self, chapter._time, Color("#2A0A5E"), Color("#7A0F3C"))
 		UI.title(self, Vector2(160, 420), LocaleManager.t("BOSS_LOST"), 150, UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
 		UI.title(self, Vector2(160, 540), LocaleManager.t("BOSS_LOST_NOTE") % roundi(chapter._boss_antenna_progress * 100.0), 48, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
-		UI.panel(self, Rect2(s.x / 2.0 - 480, 640, 930, 90), UI.INK, UI.SUN)
-		draw_string(UI.display_font(), Vector2(s.x / 2.0 - 440, 700), LocaleManager.t("BOSS_RETRY"), HORIZONTAL_ALIGNMENT_CENTER, 870,
-			UI.fit(LocaleManager.t("BOSS_RETRY"), 44, 870, UI.display_font()), UI.INK)
+		UI.button(self, Rect2(s.x / 2.0 - 480, 640, 930, 100), LocaleManager.t("BOSS_RETRY"), true, chapter._time, 48)
 		UI.footer(self, [[LocaleManager.t("BOSS_EXIT"), UI.TEXT]])
-
-## Chapter info for dialog header display
-const CHAPTERS_INFO: Array[Dictionary] = [
-	{"num": 1, "title": "The First Signal"},
-	{"num": 2, "title": "Radio Waves"},
-	{"num": 3, "title": "Tower Builder"},
-	{"num": 4, "title": "The Wireless Revolution"},
-	{"num": 5, "title": "Broadband Wars"},
-	{"num": 6, "title": "The WISP Pioneer"},
-	{"num": 7, "title": "5G and Beyond"},
-]

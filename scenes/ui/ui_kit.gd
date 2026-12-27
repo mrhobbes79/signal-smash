@@ -168,6 +168,22 @@ static func portrait(ci: CanvasItem, character: String, feet: Vector2, height: f
 	ci.draw_texture_rect(texture, Rect2(-width / 2.0, -height, width, height), false, tint)
 	ci.draw_set_transform(Vector2.ZERO)
 
+## Art, name, role, stats and quote of a character
+static func character_card(ci: CanvasItem, character: Dictionary, card: Rect2, edge: Color, bob: float = 0.0, tint: Color = Color.WHITE) -> void:
+	panel(ci, card, edge, INK)
+	ci.draw_colored_polygon(slanted(Rect2(card.position + Vector2(10, 10), Vector2(card.size.x - 20, card.size.y - 358))), Color(character["color"]).darkened(0.35))
+	portrait(ci, character["name"], card.position + Vector2(card.size.x / 2.0 + 8, card.size.y - 344 + bob), card.size.y - 354, false, tint)
+	var left: float = card.position.x + 32
+	var inner: float = card.size.x - 62
+	var y: float = card.end.y - 298
+	title(ci, Vector2(left, y), character["name"], 44, TEXT, HORIZONTAL_ALIGNMENT_LEFT, inner)
+	text(ci, Vector2(left, y + 36), LocaleManager.t(character["role"]), 26, SUN, HORIZONTAL_ALIGNMENT_LEFT, inner)
+	for stat in character["stats"]:
+		text(ci, Vector2(left - 6, y + 80), LocaleManager.t("STAT_" + stat), 24, SOFT, HORIZONTAL_ALIGNMENT_LEFT, 146)
+		bar(ci, Rect2(left + 144, y + 60, inner - 160, 22), character["stats"][stat] / 10.0, CYAN)
+		y += 40
+	text(ci, Vector2(left - 10, card.end.y - 18), "\"%s\"" % LocaleManager.t(character["catchphrase"]), 24, TEXT, HORIZONTAL_ALIGNMENT_LEFT, inner)
+
 ## Round badge with the head of a character
 static func head(ci: CanvasItem, character: String, center: Vector2, radius: float, color: Color, mirror: bool = false) -> void:
 	var texture: Texture2D = PORTRAITS[character]

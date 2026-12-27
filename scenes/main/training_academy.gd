@@ -1,20 +1,14 @@
 extends Control
 ## SIGNAL SMASH — Training Academy
 ## Hub scene with 4 tabs: Training Rooms, Crew Quarters, Leaderboard Hall, Equipment Workshop.
-## NOC Dashboard aesthetic with custom _draw() rendering.
 
-const BG := Color("#0F172A")
-const ACCENT := Color("#06B6D4")
-const WARN := Color("#F59E0B")
-const TEXT := Color("#E2E8F0")
-const DIM := Color("#64748B")
-const PANEL := Color("#1E293B")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 ## ═══════════ TABS ═══════════
 
 enum Tab { TRAINING, CREW, LEADERBOARD, WORKSHOP }
 
-const TAB_NAMES := ["TRAINING ROOMS", "CREW QUARTERS", "LEADERBOARD HALL", "EQUIPMENT WORKSHOP"]
+const TAB_NAMES := ["ACADEMY_TRAINING", "ACADEMY_CREW", "ACADEMY_RECORDS", "ACADEMY_WORKSHOP"]  # Translation keys
 
 var _current_tab: int = Tab.TRAINING
 var _time: float = 0.0
@@ -25,18 +19,18 @@ var _draw_node: Control
 const MinigameTestScript = preload("res://scenes/minigames/minigame_test.gd")
 
 const MINIGAMES := [
-	{"name": "Antenna Align", "key": "antenna_align", "scene": "res://scenes/minigames/antenna_align.tscn"},
-	{"name": "Bandwidth Auction", "key": "bandwidth_auction", "scene": "res://scenes/minigames/bandwidth_auction.tscn"},
-	{"name": "Cable Run", "key": "cable_run", "scene": "res://scenes/minigames/cable_run.tscn"},
-	{"name": "Firewall Frenzy", "key": "firewall_frenzy", "scene": "res://scenes/minigames/firewall_frenzy.tscn"},
-	{"name": "IP Puzzle", "key": "ip_puzzle", "scene": "res://scenes/minigames/ip_puzzle.tscn"},
-	{"name": "Ping Pong", "key": "ping_pong", "scene": "res://scenes/minigames/ping_pong.tscn"},
-	{"name": "Spectrum Sniper", "key": "spectrum_sniper", "scene": "res://scenes/minigames/spectrum_sniper.tscn"},
-	{"name": "Tower Climb", "key": "tower_climb", "scene": "res://scenes/minigames/tower_climb.tscn"},
-	{"name": "Troubleshooter", "key": "troubleshooter", "scene": "res://scenes/minigames/troubleshooter.tscn"},
-	{"name": "Weather Dodge", "key": "weather_dodge", "scene": "res://scenes/minigames/weather_dodge.tscn"},
-	{"name": "WiFi 7 Channels", "key": "wifi7_channels", "scene": "res://scenes/minigames/wifi7_channels.tscn"},
-	{"name": "CBRS Deploy", "key": "cbrs_deploy", "scene": "res://scenes/minigames/cbrs_deploy.tscn"},
+	{"key": "antenna_align", "scene": "res://scenes/minigames/antenna_align.tscn"},
+	{"key": "bandwidth_auction", "scene": "res://scenes/minigames/bandwidth_auction.tscn"},
+	{"key": "cable_run", "scene": "res://scenes/minigames/cable_run.tscn"},
+	{"key": "firewall_frenzy", "scene": "res://scenes/minigames/firewall_frenzy.tscn"},
+	{"key": "ip_puzzle", "scene": "res://scenes/minigames/ip_puzzle.tscn"},
+	{"key": "ping_pong", "scene": "res://scenes/minigames/ping_pong.tscn"},
+	{"key": "spectrum_sniper", "scene": "res://scenes/minigames/spectrum_sniper.tscn"},
+	{"key": "tower_climb", "scene": "res://scenes/minigames/tower_climb.tscn"},
+	{"key": "troubleshooter", "scene": "res://scenes/minigames/troubleshooter.tscn"},
+	{"key": "weather_dodge", "scene": "res://scenes/minigames/weather_dodge.tscn"},
+	{"key": "wifi7_channels", "scene": "res://scenes/minigames/wifi7_channels.tscn"},
+	{"key": "cbrs_deploy", "scene": "res://scenes/minigames/cbrs_deploy.tscn"},
 ]
 
 var _minigame_index: int = 0
@@ -50,11 +44,6 @@ var _crew_index: int = 0
 ## ═══════════ LIFECYCLE ═══════════
 
 func _ready() -> void:
-	var bg_rect := ColorRect.new()
-	bg_rect.color = BG
-	bg_rect.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(bg_rect)
-
 	_draw_node = _AcademyDraw.new()
 	_draw_node.academy = self
 	_draw_node.set_anchors_preset(PRESET_FULL_RECT)
@@ -127,273 +116,81 @@ class _AcademyDraw extends Control:
 	var academy: Node
 
 	func _draw() -> void:
-		if academy == null:
-			return
-
 		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-		var t: float = academy._time
-
-		# ═══════════ HEADER ═══════════
-		var header_h: float = 90.0
-		draw_rect(Rect2(0, 0, s.x, header_h), PANEL)
-		draw_rect(Rect2(0, header_h - 2, s.x, 2), Color(ACCENT, 0.5))
-
-		# Title
-		draw_string(font, Vector2(30, 40), "SIGNAL SMASH", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(ACCENT, 0.6))
-		draw_string(font, Vector2(30, 68), "TRAINING ACADEMY", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, ACCENT)
-
-		# Phase badge (top-right)
-		if Progression:
-			var phase_color: Color = Progression.get_phase_color()
-			var phase_name: String = Progression.get_phase_name().to_upper()
-			draw_string(font, Vector2(s.x - 300, 35), "RANK: %s" % phase_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, phase_color)
-			draw_string(font, Vector2(s.x - 300, 58), "%d SP  |  %d KT" % [Progression.signal_points, Progression.knowledge_tokens], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
-
-		# ═══════════ TAB BAR ═══════════
-		var tab_y: float = header_h + 10
-		var tab_w: float = s.x / TAB_NAMES.size()
+		UI.background(self, academy._time)
+		UI.header(self, LocaleManager.t("MENU_ACADEMY"))
+		UI.title(self, Vector2(s.x - 900, 66), "%s: %s   |   %d SP   |   %d KT" % [LocaleManager.t("RANK"), LocaleManager.t("RANK_%d" % Progression.current_phase),
+			Progression.signal_points, Progression.knowledge_tokens], 32, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 850)
 		for i in range(TAB_NAMES.size()):
-			var tx: float = i * tab_w
+			var rect := Rect2(40 + i * 463, 122, 430, 66)
 			var is_active: bool = i == academy._current_tab
+			UI.panel(self, rect, UI.INK if is_active else UI.PINK, UI.SUN if is_active else Color(UI.INK, 0.9), 3.0)
 			if is_active:
-				draw_rect(Rect2(tx, tab_y, tab_w, 44), Color(ACCENT, 0.15))
-				draw_rect(Rect2(tx, tab_y + 42, tab_w, 2), ACCENT)
-				draw_string(font, Vector2(tx + tab_w / 2.0 - 80, tab_y + 30), TAB_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ACCENT)
+				UI.ink_title(self, rect.position + Vector2(20, 47), LocaleManager.t(TAB_NAMES[i]), 34, HORIZONTAL_ALIGNMENT_CENTER, 390)
 			else:
-				draw_string(font, Vector2(tx + tab_w / 2.0 - 80, tab_y + 30), TAB_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.6))
-
-		# ═══════════ CONTENT AREA ═══════════
-		var content_y: float = tab_y + 60
+				UI.title(self, rect.position + Vector2(20, 46), LocaleManager.t(TAB_NAMES[i]), 30, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 390)
 		match academy._current_tab:
 			Tab.TRAINING:
-				_draw_training(s, font, t, content_y)
+				_draw_training()
 			Tab.CREW:
-				_draw_crew(s, font, t, content_y)
+				_draw_crew()
 			Tab.LEADERBOARD:
-				_draw_leaderboard(s, font, t, content_y)
+				_draw_records()
 			Tab.WORKSHOP:
-				_draw_workshop(s, font, t, content_y)
+				_draw_workshop(s)
+		UI.footer(self, [[LocaleManager.t("ACADEMY_KEYS"), UI.TEXT], [LocaleManager.t("ACADEMY_PAD"), UI.SOFT]])
 
-		# ═══════════ BOTTOM NAV ═══════════
-		var bottom_y := s.y - 50
-		draw_rect(Rect2(0, bottom_y, s.x, 50), Color(PANEL, 0.9))
-		draw_rect(Rect2(0, bottom_y, s.x, 1), Color(ACCENT, 0.3))
-		var nav_text: String = "←→ / A D  Switch Tab  |  ↑↓ / W S  Navigate  |  ENTER  Select  |  ESC  Back to Menu"
-		draw_string(font, Vector2(30, bottom_y + 32), nav_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.4))
-
-		# ═══════════ DECORATIVE ═══════════
-		var scan_y: float = fmod(t * 80.0, s.y)
-		draw_rect(Rect2(0, scan_y, s.x, 1), Color(ACCENT, 0.03))
-
-		# Corner brackets
-		var bs: float = 25.0
-		var m: float = 10.0
-		draw_line(Vector2(m, m), Vector2(m + bs, m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, m), Vector2(m, m + bs), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, m), Vector2(s.x - m - bs, m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, m), Vector2(s.x - m, m + bs), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, s.y - m), Vector2(m + bs, s.y - m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, s.y - m), Vector2(m, s.y - m - bs), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m - bs, s.y - m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m, s.y - m - bs), Color(ACCENT, 0.3), 2.0)
-
-	## ═══════════ TRAINING ROOMS ═══════════
-
-	func _draw_training(s: Vector2, font: Font, t: float, cy: float) -> void:
-		draw_string(font, Vector2(60, cy + 10), "SELECT A MINI-GAME TO PRACTICE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.7))
-
-		var list_y: float = cy + 40
-		var item_h: float = 50.0
-		var list_x: float = 60.0
-		var list_w: float = s.x - 120.0
-
+	func _draw_training() -> void:
 		for i in range(MINIGAMES.size()):
-			var iy: float = list_y + i * item_h
-			var is_sel: bool = i == academy._minigame_index
-			var mg: Dictionary = MINIGAMES[i]
-
-			if is_sel:
-				var pulse: float = (sin(t * 4.0) + 1.0) / 2.0
-				draw_rect(Rect2(list_x, iy, list_w, item_h - 6), Color(ACCENT, 0.08 + pulse * 0.07))
-				draw_rect(Rect2(list_x, iy, list_w, item_h - 6), ACCENT, false, 1.5)
-				draw_string(font, Vector2(list_x + 15, iy + 30), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ACCENT)
-				draw_string(font, Vector2(list_x + 50, iy + 30), mg["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ACCENT)
+			var rect := Rect2(50 + (i / 6) * 920, 216 + (i % 6) * 126, 870, 106)
+			var is_selected: bool = i == academy._minigame_index
+			var game_name: String = LocaleManager.t("MINI_%s_NAME" % MINIGAMES[i]["key"].to_upper())
+			var best: float = Progression.best_minigame_scores.get(MINIGAMES[i]["key"], 0.0)
+			var record: String = LocaleManager.t("ACADEMY_BEST") % best if best > 0.0 else LocaleManager.t("ACADEMY_NEW")
+			if is_selected:
+				UI.panel(self, rect.grow(4), UI.INK, UI.SUN, 5.0)
+				UI.ink_title(self, rect.position + Vector2(50, 68), game_name, 44, HORIZONTAL_ALIGNMENT_LEFT, 540)
+				UI.ink_title(self, rect.position + Vector2(590, 66), record, 34, HORIZONTAL_ALIGNMENT_RIGHT, 240)
 			else:
-				draw_rect(Rect2(list_x, iy, list_w, item_h - 6), Color(PANEL, 0.5))
-				draw_string(font, Vector2(list_x + 50, iy + 30), mg["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(TEXT, 0.5))
+				UI.panel(self, rect, UI.PINK, Color(UI.INK, 0.9), 2.0)
+				UI.title(self, rect.position + Vector2(50, 66), game_name, 38, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, 540)
+				UI.text(self, rect.position + Vector2(590, 64), record, 30, UI.CYAN if best > 0.0 else UI.SOFT, HORIZONTAL_ALIGNMENT_RIGHT, 240)
 
-			# Best score
-			var best_score: float = 0.0
-			if Progression and mg["key"] in Progression.best_minigame_scores:
-				best_score = Progression.best_minigame_scores[mg["key"]]
-			var score_text: String = "BEST: %.0f" % best_score if best_score > 0 else "—"
-			var score_color: Color = ACCENT if best_score > 0 else DIM
-			draw_string(font, Vector2(list_x + list_w - 180, iy + 30), score_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, score_color)
-
-	## ═══════════ CREW QUARTERS ═══════════
-
-	func _draw_crew(s: Vector2, font: Font, t: float, cy: float) -> void:
-		draw_string(font, Vector2(60, cy + 10), "CHARACTER ROSTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.7))
-
-		var card_w: float = (s.x - 160) / 4.0
-		var card_h: float = s.y - cy - 120
-		var card_y: float = cy + 35
-
+	func _draw_crew() -> void:
 		for i in range(CHARACTERS.size()):
-			var ch: Dictionary = CHARACTERS[i]
-			var cx: float = 60 + i * (card_w + 12)
-			var is_sel: bool = i == academy._crew_index
-			var unlocked: bool = true
-			if Progression:
-				unlocked = Progression.is_character_unlocked(ch["name"])
+			var is_selected: bool = i == academy._crew_index
+			var card := Rect2(58 + i * 454, 214, 408, 744)
+			if is_selected:
+				draw_colored_polygon(UI.slanted(card.grow(10.0)), UI.SUN)
+			UI.character_card(self, CHARACTERS[i], card, UI.INK if is_selected else Color(CHARACTERS[i]["color"]).lightened(0.25),
+				sin(academy._time * 4.0) * 5.0 if is_selected else 0.0)
 
-			# Card background
-			if is_sel:
-				var pulse: float = (sin(t * 3.0) + 1.0) / 2.0
-				draw_rect(Rect2(cx, card_y, card_w, card_h), Color(ch["color"], 0.15 + pulse * 0.1))
-				draw_rect(Rect2(cx, card_y, card_w, card_h), ch["color"], false, 2.0)
-			else:
-				draw_rect(Rect2(cx, card_y, card_w, card_h), Color(PANEL, 0.7))
-				draw_rect(Rect2(cx, card_y, card_w, card_h), Color(DIM, 0.2), false, 1.0)
-
-			# Lock overlay
-			if not unlocked:
-				draw_rect(Rect2(cx, card_y, card_w, card_h), Color(0, 0, 0, 0.5))
-				draw_string(font, Vector2(cx + card_w / 2.0 - 40, card_y + card_h / 2.0), "LOCKED", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(1, 0.3, 0.3, 0.8))
-				continue
-
-			# Character color swatch
-			draw_rect(Rect2(cx, card_y, card_w, 6), ch["color"])
-
-			# Name
-			var name_y: float = card_y + 40
-			draw_string(font, Vector2(cx + 15, name_y), ch["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, ch["color"])
-
-			# Role
-			draw_string(font, Vector2(cx + 15, name_y + 25), LocaleManager.t(ch["role"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
-
-			# Stats
-			var stats: Dictionary = ch["stats"]
-			var stat_y: float = name_y + 60
-			var stat_keys: Array = ["SPD", "PWR", "RNG", "DEF"]
-			for si in range(stat_keys.size()):
-				var key: String = stat_keys[si]
-				var val: int = stats[key]
-				var sy: float = stat_y + si * 36
-
-				draw_string(font, Vector2(cx + 15, sy), key, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(DIM, 0.8))
-
-				# Stat bar background
-				var bar_x: float = cx + 60
-				var bar_w: float = card_w - 100
-				var bar_h: float = 12.0
-				draw_rect(Rect2(bar_x, sy - 12, bar_w, bar_h), Color(0.1, 0.1, 0.15))
-
-				# Stat bar fill
-				var fill_ratio: float = val / 10.0
-				var bar_color: Color = ch["accent"] if is_sel else Color(ch["color"], 0.6)
-				draw_rect(Rect2(bar_x, sy - 12, bar_w * fill_ratio, bar_h), bar_color)
-
-				# Value
-				draw_string(font, Vector2(cx + card_w - 35, sy), str(val), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(TEXT, 0.6))
-
-			# Catchphrase
-			var catch_y: float = stat_y + stat_keys.size() * 36 + 20
-			draw_string(font, Vector2(cx + 15, catch_y), "\"%s\"" % LocaleManager.t(ch["catchphrase"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(ch["accent"], 0.6))
-
-	## ═══════════ LEADERBOARD HALL ═══════════
-
-	func _draw_leaderboard(s: Vector2, font: Font, _t: float, cy: float) -> void:
-		draw_string(font, Vector2(60, cy + 10), "CAREER STATISTICS", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.7))
-
-		if not Progression:
-			draw_string(font, Vector2(60, cy + 60), "No progression data available.", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color(TEXT, 0.5))
-			return
-
-		var col_x: float = 80.0
-		var row_y: float = cy + 50
-		var row_h: float = 42.0
-		var val_x: float = 380.0
-
-		# Phase
-		var phase_color: Color = Progression.get_phase_color()
-		draw_string(font, Vector2(col_x, row_y), "CURRENT PHASE", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.8))
-		draw_string(font, Vector2(val_x, row_y), Progression.get_phase_name().to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, phase_color)
-		row_y += row_h
-
-		# Divider
-		draw_rect(Rect2(col_x, row_y - 10, s.x - 160, 1), Color(ACCENT, 0.15))
-		row_y += 10
-
-		# Fight stats
-		var stats_data: Array = [
-			["TOTAL WINS", str(Progression.total_wins), ACCENT],
-			["TOTAL LOSSES", str(Progression.total_losses), Color(1, 0.4, 0.4, 0.8)],
-			["TOTAL FIGHTS", str(Progression.total_fights), Color(TEXT, 0.7)],
-			["TOTAL MINIGAMES", str(Progression.total_minigames), Color(TEXT, 0.7)],
-			["SIGNAL POINTS (SP)", str(Progression.signal_points), ACCENT],
-			["KNOWLEDGE TOKENS (KT)", str(Progression.knowledge_tokens), WARN],
+	func _draw_records() -> void:
+		var stats: Array[Array] = [
+			["RECORDS_WINS", Progression.total_wins, UI.GOOD], ["RECORDS_LOSSES", Progression.total_losses, UI.BAD],
+			["RECORDS_FIGHTS", Progression.total_fights, UI.TEXT], ["RECORDS_MINIGAMES", Progression.total_minigames, UI.TEXT],
+			["RESULT_SP", Progression.signal_points, UI.CYAN], ["RESULT_KT", Progression.knowledge_tokens, UI.SUN],
 		]
+		for i in range(stats.size()):
+			var card := Rect2(50 + (i % 3) * 612, 226 + (i / 3) * 226, 590, 200)
+			UI.card(self, card, stats[i][2])
+			UI.title(self, card.position + Vector2(30, 124), str(stats[i][1]), 100, stats[i][2])
+			UI.text(self, card.position + Vector2(30, 174), LocaleManager.t(stats[i][0]), 32, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, 530)
+		var rank := Rect2(50, 684, 1814, 250)
+		UI.card(self, rank, UI.PINK)
+		UI.title(self, rank.position + Vector2(40, 82), "%s: %s" % [LocaleManager.t("RANK"), LocaleManager.t("RANK_%d" % Progression.current_phase)], 60, UI.SUN)
+		var needs := Progression.get_next_phase_requirements()
+		if needs.get("maxed", false):
+			UI.text(self, rank.position + Vector2(40, 160), LocaleManager.t("RESULT_MAX_RANK"), 36, UI.TEXT)
+			return
+		UI.text(self, rank.position + Vector2(40, 80), LocaleManager.t("RESULT_NEXT_RANK") % LocaleManager.t("RANK_%d" % (Progression.current_phase + 1)), 36, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 1734)
+		UI.bar(self, Rect2(rank.position + Vector2(36, 114), Vector2(1730, 46)), Progression.get_phase_progress(), UI.PINK)
+		UI.text(self, rank.position + Vector2(40, 214), "%d/%d SP   |   %d/%d KT   |   %s" % [Progression.signal_points, needs["sp"], Progression.knowledge_tokens, needs["kt"],
+			LocaleManager.t("RESULT_WIN_COUNT") % [Progression.total_wins, needs["wins"]]], 34, UI.SOFT)
 
-		for entry in stats_data:
-			draw_string(font, Vector2(col_x, row_y), entry[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.8))
-			draw_string(font, Vector2(val_x, row_y), entry[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, entry[2])
-			row_y += row_h
-
-		# Divider
-		draw_rect(Rect2(col_x, row_y - 10, s.x - 160, 1), Color(ACCENT, 0.15))
-		row_y += 15
-
-		# Phase progress
-		draw_string(font, Vector2(col_x, row_y), "PHASE PROGRESS", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.8))
-		var progress: float = Progression.get_phase_progress()
-		var bar_x: float = val_x
-		var bar_w: float = 300.0
-		draw_rect(Rect2(bar_x, row_y - 14, bar_w, 16), Color(0.1, 0.1, 0.15))
-		draw_rect(Rect2(bar_x, row_y - 14, bar_w * clampf(progress, 0.0, 1.0), 16), phase_color)
-		draw_string(font, Vector2(bar_x + bar_w + 15, row_y), "%d%%" % int(progress * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.6))
-		row_y += row_h + 5
-
-		# Best mini-game scores section
-		draw_rect(Rect2(col_x, row_y - 10, s.x - 160, 1), Color(ACCENT, 0.15))
-		row_y += 15
-		draw_string(font, Vector2(col_x, row_y), "BEST MINI-GAME SCORES", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.8))
-		row_y += row_h - 5
-
-		# Two columns of mini-game scores
-		var mg_col2_x: float = s.x / 2.0 + 40
-		for i in range(MINIGAMES.size()):
-			var mg: Dictionary = MINIGAMES[i]
-			var mx: float = col_x if i < 5 else mg_col2_x
-			var my: float = row_y + (i % 5) * 30.0
-			var best: float = 0.0
-			if mg["key"] in Progression.best_minigame_scores:
-				best = Progression.best_minigame_scores[mg["key"]]
-			var score_str: String = "%.0f" % best if best > 0 else "—"
-			var sc: Color = ACCENT if best > 0 else DIM
-			draw_string(font, Vector2(mx, my), mg["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
-			draw_string(font, Vector2(mx + 200, my), score_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, sc)
-
-	## ═══════════ EQUIPMENT WORKSHOP ═══════════
-
-	func _draw_workshop(s: Vector2, font: Font, t: float, cy: float) -> void:
-		draw_string(font, Vector2(60, cy + 10), "EQUIPMENT WORKSHOP", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(DIM, 0.7))
-
-		# Center panel
-		var panel_w: float = 500.0
-		var panel_h: float = 200.0
-		var px: float = (s.x - panel_w) / 2.0
-		var py: float = cy + 80
-
-		var pulse: float = (sin(t * 2.0) + 1.0) / 2.0
-		draw_rect(Rect2(px, py, panel_w, panel_h), Color(PANEL, 0.8))
-		draw_rect(Rect2(px, py, panel_w, panel_h), Color(ACCENT, 0.2 + pulse * 0.15), false, 2.0)
-
-		# Icon area
-		draw_string(font, Vector2(px + panel_w / 2.0 - 20, py + 60), "⚙", HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color(ACCENT, 0.5))
-
-		# Text
-		draw_string(font, Vector2(px + panel_w / 2.0 - 120, py + 110), "OPEN LOADOUT SCREEN", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ACCENT)
-		draw_string(font, Vector2(px + panel_w / 2.0 - 140, py + 145), "Equip radios, antennas, and routers", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.4))
-		draw_string(font, Vector2(px + panel_w / 2.0 - 60, py + 175), "Press ENTER", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(WARN, 0.6 + pulse * 0.4))
+	func _draw_workshop(s: Vector2) -> void:
+		UI.portrait(self, "ING. VERO", Vector2(430, 960), 720)
+		UI.panel(self, Rect2(780, 300, 1040, 480), UI.CYAN)
+		UI.title(self, Vector2(850, 410), LocaleManager.t("LOADOUT_TITLE"), 72, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, 900)
+		draw_multiline_string(ThemeDB.fallback_font, Vector2(850, 490), LocaleManager.t("ACADEMY_WORKSHOP_TEXT"), HORIZONTAL_ALIGNMENT_LEFT, 880, 36, 3, UI.TEXT)
+		UI.button(self, Rect2(850, 640, 860, 96), LocaleManager.t("ACADEMY_OPEN"), true, academy._time, 48)

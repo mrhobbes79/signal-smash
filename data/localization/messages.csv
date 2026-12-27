@@ -387,3 +387,174 @@ CASE_5_OPTION_2,Congestion,Saturación,Congestionamento
 CASE_5_OPTION_3,Wrong channel,Canal equivocado,Canal errado
 CASE_5_OPTION_4,Damaged cable,Cable dañado,Cabo danificado
 CASE_5_ANSWER,Weak signal and lost packets: align the antenna again,Señal justa y paquetes perdidos: hay que realinear la antena,Sinal fraco e pacotes perdidos: realinhe a antena
+ACADEMY_TRAINING,PRACTICE,PRÁCTICA,PRÁTICA
+ACADEMY_CREW,FIGHTERS,PELEADORES,LUTADORES
+ACADEMY_RECORDS,RECORDS,RÉCORDS,RECORDES
+ACADEMY_WORKSHOP,WORKSHOP,TALLER,OFICINA
+ACADEMY_BEST,Best: %d,Récord: %d,Recorde: %d
+ACADEMY_NEW,Not played yet,Sin jugar,Ainda não jogado
+ACADEMY_WORKSHOP_TEXT,"Radios, antennas and routers change your speed, power, range, defense and special.","Los radios, antenas y routers cambian tu velocidad, fuerza, alcance, defensa y especial.","Rádios, antenas e roteadores mudam sua velocidade, força, alcance, defesa e especial."
+ACADEMY_OPEN,ENTER / A:  OPEN,ENTER / A:  ABRIR,ENTER / A:  ABRIR
+ACADEMY_KEYS,←/→  Section   |   ↑/↓  Choose   |   ENTER  Open   |   ESC  Back,←/→  Sección   |   ↑/↓  Elegir   |   ENTER  Abrir   |   ESC  Atrás,←/→  Seção   |   ↑/↓  Escolher   |   ENTER  Abrir   |   ESC  Voltar
+ACADEMY_PAD,Gamepad:  stick move   |   A open   |   B back,Mando:  stick mover   |   A abrir   |   B atrás,Controle:  analógico mover   |   A abrir   |   B voltar
+RECORDS_WINS,Fights won,Peleas ganadas,Lutas vencidas
+RECORDS_LOSSES,Fights lost,Peleas perdidas,Lutas perdidas
+RECORDS_FIGHTS,Fights in total,Peleas en total,Lutas no total
+RECORDS_MINIGAMES,Mini-games played,Minijuegos jugados,Minijogos jogados
+RESULT_SP,Signal points (SP),Puntos de señal (SP),Pontos de sinal (SP)
+RESULT_KT,Knowledge tokens (KT),Fichas de conocimiento (KT),Fichas de conhecimento (KT)
+CAMPAIGN_TITLE,THE STORY OF DON AURELIO,LA HISTORIA DE DON AURELIO,A HISTÓRIA DE DON AURELIO
+CAMPAIGN_PROGRESS,%d of %d complete,%d de %d completos,%d de %d completos
+CAMPAIGN_KEYS,↑/↓ / Stick  Choose   |   ENTER / A  Play   |   ESC / B  Back,↑/↓ / Stick  Elegir   |   ENTER / A  Jugar   |   ESC / B  Atrás,↑/↓ / Analógico  Escolher   |   ENTER / A  Jogar   |   ESC / B  Voltar
+CHAPTER,CHAPTER,CAPÍTULO,CAPÍTULO
+CHAPTER_1_NAME,The first signal,La primera señal,O primeiro sinal
+CHAPTER_2_NAME,Radio waves,Ondas de radio,Ondas de rádio
+CHAPTER_3_NAME,Tower builder,Constructor de torres,Construtor de torres
+CHAPTER_4_NAME,The wireless revolution,La revolución inalámbrica,A revolução sem fio
+CHAPTER_5_NAME,The broadband wars,La guerra de la banda ancha,A guerra da banda larga
+CHAPTER_6_NAME,Pioneer of the towers,Pionero de las torres,Pioneiro das torres
+CHAPTER_7_NAME,5G and beyond,5G y lo que sigue,5G e além
+CHAPTER_1_DESC,The telegraph: tap to the rhythm of the wire.,El telégrafo: toca al ritmo del cable.,O telégrafo: toque no ritmo do fio.
+CHAPTER_2_DESC,AM radio: find the stations hidden in the noise.,Radio AM: encuentra las estaciones escondidas en el ruido.,Rádio AM: ache as estações escondidas no ruído.
+CHAPTER_3_DESC,Microwaves: join four cities with five towers.,Microondas: une cuatro ciudades con cinco torres.,Micro-ondas: una quatro cidades com cinco torres.
+CHAPTER_4_DESC,The first WiFi: prove what you know.,El primer WiFi: demuestra lo que sabes.,O primeiro WiFi: mostre o que você sabe.
+CHAPTER_5_DESC,"DSL, cable or wireless: share out your resources.","DSL, cable o inalámbrico: reparte tus recursos.","DSL, cabo ou sem fio: distribua seus recursos."
+CHAPTER_6_DESC,Your own network: align three antennas.,Tu propia red: alinea tres antenas.,Sua própria rede: alinhe três antenas.
+CHAPTER_7_DESC,Today: install the last antenna despite El Regulador.,Hoy: instala la última antena a pesar de El Regulador.,Hoje: instale a última antena apesar de El Regulador.
+CHAPTER_1_GOAL,Tap when each beat is inside the ring,Toca cuando cada pulso esté dentro del aro,Toque quando cada pulso estiver dentro do aro
+CHAPTER_2_GOAL,"Tune until the signal goes up, and lock five stations",Sintoniza hasta que suba la señal y fija cinco estaciones,Sintonize até o sinal subir e fixe cinco estações
+CHAPTER_3_GOAL,Place towers near the four cities and finish,Pon torres cerca de las cuatro ciudades y termina,Ponha torres perto das quatro cidades e termine
+CHAPTER_4_GOAL,Choose the right answer to five questions,Elige la respuesta correcta en cinco preguntas,Escolha a resposta certa em cinco perguntas
+CHAPTER_5_GOAL,Share ten tokens among three technologies,Reparte diez fichas entre tres tecnologías,Distribua dez fichas entre três tecnologias
+CHAPTER_6_GOAL,Turn each antenna to its blue mark,Gira cada antena hasta su marca azul,Gire cada antena até sua marca azul
+CHAPTER_7_GOAL,Hold to install and let go to dodge: each hit undoes your work,Mantén para instalar y suelta para esquivar: cada golpe deshace tu avance,Segure para instalar e solte para desviar: cada golpe desfaz seu avanço
+CHAPTER_1_KEYS,SPACE / A  Tap,ESPACIO / A  Tocar,ESPAÇO / A  Tocar
+CHAPTER_2_KEYS,A/D / Stick  Tune   |   ENTER / A  Lock the station,A/D / Stick  Sintonizar   |   ENTER / A  Fijar la estación,A/D / Analógico  Sintonizar   |   ENTER / A  Fixar a estação
+CHAPTER_3_KEYS,Arrows / Stick  Move   |   SPACE / A  Place   |   BACKSPACE / Y  Undo   |   TAB / X  Finish,Flechas / Stick  Mover   |   ESPACIO / A  Poner   |   RETROCESO / Y  Deshacer   |   TAB / X  Terminar,Setas / Analógico  Mover   |   ESPAÇO / A  Pôr   |   BACKSPACE / Y  Desfazer   |   TAB / X  Terminar
+CHAPTER_4_KEYS,↑/↓ / Stick  Choose   |   ENTER / A  Answer,↑/↓ / Stick  Elegir   |   ENTER / A  Responder,↑/↓ / Analógico  Escolher   |   ENTER / A  Responder
+CHAPTER_5_KEYS,↑/↓  Technology   |   ←/→  Remove or add   |   ENTER / A  Confirm,↑/↓  Tecnología   |   ←/→  Quitar o poner   |   ENTER / A  Confirmar,↑/↓  Tecnologia   |   ←/→  Tirar ou pôr   |   ENTER / A  Confirmar
+CHAPTER_6_KEYS,A/D / Stick  Turn   |   TAB / X  Another antenna,A/D / Stick  Girar   |   TAB / X  Otra antena,A/D / Analógico  Girar   |   TAB / X  Outra antena
+CHAPTER_7_KEYS,A/D / Stick  Dodge   |   Hold SPACE / A  Install,A/D / Stick  Esquivar   |   Mantén ESPACIO / A  Instalar,A/D / Analógico  Desviar   |   Segure ESPAÇO / A  Instalar
+CHAPTER_STATIONS,Stations,Estaciones,Estações
+CHAPTER_TIME,Time,Tiempo,Tempo
+CHAPTER_TOWERS,Towers left,Torres que quedan,Torres restantes
+CHAPTER_CITIES,Cities joined,Ciudades unidas,Cidades unidas
+CHAPTER_RIGHT,Right answers: %d,Aciertos: %d,Acertos: %d
+CHAPTER_DSL,DSL,DSL,DSL
+CHAPTER_CABLE,CABLE,CABLE,CABO
+CHAPTER_WIRELESS,WIRELESS,INALÁMBRICO,SEM FIO
+CHAPTER_TOKENS,Tokens left,Fichas que quedan,Fichas restantes
+CHAPTER_5_HINT,"Don Aurelio: ""The future has no wires""","Don Aurelio: ""El futuro no lleva cables""","Don Aurelio: ""O futuro não tem fios"""
+CHAPTER_DONE,CHAPTER COMPLETE!,¡CAPÍTULO COMPLETO!,CAPÍTULO COMPLETO!
+CHAPTER_SCORE,Score,Puntos,Pontos
+CHAPTER_ONCE,Only the first time you finish it,Solo la primera vez que lo terminas,Só na primeira vez que você termina
+CHAPTER_CONTINUE,ENTER / A:  CONTINUE,ENTER / A:  CONTINUAR,ENTER / A:  CONTINUAR
+STORY_KEYS,ENTER / A  Continue   |   ESC / B  Skip,ENTER / A  Continuar   |   ESC / B  Saltar,ENTER / A  Continuar   |   ESC / B  Pular
+STORY_NEXT,ENTER / A  Next question,ENTER / A  Siguiente pregunta,ENTER / A  Próxima pergunta
+BOSS_NAME,EL REGULADOR,EL REGULADOR,EL REGULADOR
+BOSS_INSTALLING,INSTALLING...,INSTALANDO...,INSTALANDO...
+BOSS_HITS,Hits taken: %d,Golpes recibidos: %d,Golpes recebidos: %d
+STORY_1_INTRO_1,In the early 1900s I was a young telegraph operator.,A principios de 1900 yo era un joven telegrafista.,No começo de 1900 eu era um jovem telegrafista.
+STORY_1_INTRO_2,The world talked in dots and dashes: Morse code.,El mundo hablaba con puntos y rayas: la clave Morse.,O mundo falava com pontos e traços: o código Morse.
+STORY_1_INTRO_3,Let me show you how it all began. Listen to the rhythm...,Te enseño cómo empezó todo. Escucha el ritmo...,Vou mostrar como tudo começou. Ouça o ritmo...
+STORY_1_OUTRO_1,The telegraph taught me patience. Every signal counts.,El telégrafo me enseñó paciencia. Cada señal cuenta.,O telégrafo me ensinou paciência. Cada sinal conta.
+STORY_1_OUTRO_2,And that was only the beginning...,Y eso fue apenas el principio...,E isso foi só o começo...
+STORY_2_INTRO_1,"By the 1920s, radio changed everything.","Para 1920, la radio lo cambió todo.","Em 1920, o rádio mudou tudo."
+STORY_2_INTRO_2,"Families sat around the receiver, looking for a voice in the static.",Las familias se juntaban frente al aparato a buscar una voz entre la estática.,As famílias se juntavam em volta do aparelho procurando uma voz na estática.
+STORY_2_INTRO_3,Find the stations hidden in the noise.,Encuentra las estaciones escondidas en el ruido.,Ache as estações escondidas no ruído.
+STORY_2_OUTRO_1,Radio showed me that the air belongs to everyone.,La radio me enseñó que el aire es de todos.,O rádio me mostrou que o ar é de todos.
+STORY_2_OUTRO_2,And that is a responsibility.,Y eso es una responsabilidad.,E isso é uma responsabilidade.
+STORY_3_INTRO_1,The 1960s brought microwaves: towers that joined cities far apart.,Los sesenta trajeron las microondas: torres que unían ciudades lejanas.,Os anos 60 trouxeram as micro-ondas: torres que uniam cidades distantes.
+STORY_3_INTRO_2,I helped to build some of those first chains.,Yo ayudé a levantar algunas de esas primeras cadenas.,Eu ajudei a levantar algumas dessas primeiras cadeias.
+STORY_3_INTRO_3,"Place your towers well. Money is short, but the cities must be joined.","Pon bien tus torres. Hay poco dinero, pero las ciudades deben unirse.","Ponha bem suas torres. O dinheiro é curto, mas as cidades devem se unir."
+STORY_3_OUTRO_1,Those towers are still standing. What is built well lasts for generations.,Esas torres siguen en pie. Lo bien hecho dura generaciones.,Essas torres continuam de pé. O que é bem feito dura gerações.
+STORY_3_OUTRO_2,Now the signal could go even further...,Ahora la señal podía llegar todavía más lejos...,Agora o sinal podia ir ainda mais longe...
+STORY_4_INTRO_1,The nineties... WiFi! The revolution came into our homes.,Los noventa... ¡WiFi! La revolución entró a nuestras casas.,Os anos 90... WiFi! A revolução entrou em nossas casas.
+STORY_4_INTRO_2,But setting up those first access points was the real challenge.,Pero configurar esos primeros puntos de acceso era el verdadero reto.,Mas configurar aqueles primeiros pontos de acesso era o verdadeiro desafio.
+STORY_4_INTRO_3,Show me what you know.,Demuéstrame lo que sabes.,Mostre o que você sabe.
+STORY_4_OUTRO_1,"WiFi gave everyone a connection. No wires, no limits.",El WiFi le dio conexión a todos. Sin cables y sin límites.,O WiFi deu conexão a todos. Sem fios e sem limites.
+STORY_4_OUTRO_2,But the best was yet to come.,Pero faltaba lo mejor.,Mas o melhor ainda estava por vir.
+STORY_5_INTRO_1,"The 2000s were a war: DSL, cable and wireless, all after speed.","Los dos mil fueron una guerra: DSL, cable e inalámbrico, todos por la velocidad.","Os anos 2000 foram uma guerra: DSL, cabo e sem fio, todos pela velocidade."
+STORY_5_INTRO_2,"With a small network, I had to be smarter than the big ones.","Con una red pequeña, yo tenía que ser más listo que los grandes.","Com uma rede pequena, eu tinha que ser mais esperto que os grandes."
+STORY_5_INTRO_3,Share out your resources wisely.,Reparte bien tus recursos.,Distribua bem seus recursos.
+STORY_5_OUTRO_1,The big ones had money. We had ingenuity.,"Los grandes tenían dinero. Nosotros, ingenio.","Os grandes tinham dinheiro. Nós, engenho."
+STORY_5_OUTRO_2,Wireless proved that a community network can compete.,Lo inalámbrico probó que una red de la comunidad puede competir.,O sem fio provou que uma rede da comunidade pode competir.
+STORY_6_INTRO_1,In the 2010s I built my own network.,En los dos mil diez levanté mi propia red.,Nos anos 2010 montei minha própria rede.
+STORY_6_INTRO_2,Climbing towers and aligning antennas in the wind and the rain...,Trepar torres y alinear antenas con viento y con lluvia...,Subir torres e alinhar antenas com vento e com chuva...
+STORY_6_INTRO_3,Align them well. Out here every dB counts.,Alinéalas bien. Aquí cada dB cuenta.,Alinhe bem. Aqui cada dB conta.
+STORY_6_OUTRO_1,Every antenna I aligned connected one more family.,Cada antena que alineé conectó a una familia más.,Cada antena que alinhei conectou mais uma família.
+STORY_6_OUTRO_2,That is what being a pioneer means.,Eso es ser pionero.,Isso é ser pioneiro.
+STORY_7_INTRO_1,"And now: 5G, fiber and... El Regulador.","Y ahora: 5G, fibra y... El Regulador.","E agora: 5G, fibra e... El Regulador."
+STORY_7_INTRO_2,"He wants to close the small networks. He says we are ""obsolete"".","Quiere cerrar las redes pequeñas. Dice que somos ""obsoletos"".","Ele quer fechar as redes pequenas. Diz que somos ""obsoletos""."
+STORY_7_INTRO_3,Dodge his paperwork while we install the last antenna. The town is counting on us!,Esquiva su papeleo mientras instalamos la última antena. ¡El pueblo cuenta con nosotros!,Desvie da papelada dele enquanto instalamos a última antena. O povo conta conosco!
+STORY_7_OUTRO_1,El Regulador could not stop us. The community is stronger.,El Regulador no pudo con nosotros. La comunidad es más fuerte.,El Regulador não conseguiu nos parar. A comunidade é mais forte.
+STORY_7_OUTRO_2,"From Morse to 5G, the signal never dies.","De la clave Morse al 5G, la señal nunca muere.","Do código Morse ao 5G, o sinal nunca morre."
+QUIZ_1,Usual default channel in 2.4 GHz WiFi?,¿Canal que suele venir de fábrica en WiFi de 2.4 GHz?,Canal que costuma vir de fábrica no WiFi de 2.4 GHz?
+QUIZ_1_A,Channel 1,Canal 1,Canal 1
+QUIZ_1_B,Channel 6,Canal 6,Canal 6
+QUIZ_1_C,Channel 11,Canal 11,Canal 11
+QUIZ_1_D,Channel 36,Canal 36,Canal 36
+QUIZ_2,What is the SSID?,¿Qué es el SSID?,O que é o SSID?
+QUIZ_2_A,The password of the network,La contraseña de la red,A senha da rede
+QUIZ_2_B,The name of the network,El nombre de la red,O nome da rede
+QUIZ_2_C,The speed of the network,La velocidad de la red,A velocidade da rede
+QUIZ_2_D,The brand of the router,La marca del router,A marca do roteador
+QUIZ_3,Which security is the strongest?,¿Cuál seguridad es la más fuerte?,Qual segurança é a mais forte?
+QUIZ_3_A,WEP,WEP,WEP
+QUIZ_3_B,WPA,WPA,WPA
+QUIZ_3_C,WPA2,WPA2,WPA2
+QUIZ_3_D,WPA3,WPA3,WPA3
+QUIZ_4,Speed of a typical 802.11ac router with 3 antennas?,¿Velocidad de un router 802.11ac típico de 3 antenas?,Velocidade de um roteador 802.11ac típico de 3 antenas?
+QUIZ_4_A,54 Mbps,54 Mbps,54 Mbps
+QUIZ_4_B,300 Mbps,300 Mbps,300 Mbps
+QUIZ_4_C,1.3 Gbps,1.3 Gbps,1.3 Gbps
+QUIZ_4_D,9.6 Gbps,9.6 Gbps,9.6 Gbps
+QUIZ_5,Channel width for a very long link with noise?,¿Ancho de canal para un enlace muy largo y con ruido?,Largura de canal para um link muito longo e com ruído?
+QUIZ_5_A,160 MHz,160 MHz,160 MHz
+QUIZ_5_B,20 MHz,20 MHz,20 MHz
+QUIZ_5_C,40 MHz,40 MHz,40 MHz
+QUIZ_5_D,80 MHz,80 MHz,80 MHz
+CREW_NAME,NAME,NOMBRE,NOME
+CREW_COLOR,COLOR,COLOR,COR
+CREW_EMBLEM,EMBLEM,EMBLEMA,EMBLEMA
+CREW_TYPE,Type a name,Escribe un nombre,Digite um nome
+CREW_YOURS,YOUR CREW,TU CREW,SEU CREW
+CREW_SAVED,CREW SAVED!,¡CREW GUARDADA!,CREW SALVO!
+CREW_KEYS,↑/↓  Field   |   A/D or ←/→  Change   |   ENTER  Save   |   ESC  Back,↑/↓  Campo   |   A/D o ←/→  Cambiar   |   ENTER  Guardar   |   ESC  Atrás,↑/↓  Campo   |   A/D ou ←/→  Mudar   |   ENTER  Salvar   |   ESC  Voltar
+CREW_PAD,Gamepad:  stick change   |   START save   |   B back   |   The name needs a keyboard,Mando:  stick cambiar   |   START guardar   |   B atrás   |   El nombre se escribe con teclado,Controle:  analógico mudar   |   START salvar   |   B voltar   |   O nome precisa de teclado
+EMBLEM_CIRCLE,Circle,Círculo,Círculo
+EMBLEM_SQUARE,Square,Cuadro,Quadrado
+EMBLEM_TRIANGLE,Triangle,Triángulo,Triângulo
+EMBLEM_STAR,Star,Estrella,Estrela
+EMBLEM_ANTENNA,Antenna,Antena,Antena
+EMBLEM_SIGNAL,Signal,Señal,Sinal
+EMBLEM_ROUTER,Router,Router,Roteador
+EMBLEM_TOWER,Tower,Torre,Torre
+EDITOR_TYPE,GOAL,META,OBJETIVO
+EDITOR_TOOL_WALL,Put or remove a wall,Poner o quitar pared,Pôr ou tirar parede
+EDITOR_TOOL_START,Start,Inicio,Início
+EDITOR_TOOL_END,End,Meta,Fim
+EDITOR_TOOL_ITEM,Item to collect,Objeto para juntar,Item para pegar
+EDITOR_TOOL_ERASE,Erase the cell,Borrar la celda,Apagar a célula
+EDITOR_TOOL_CLEAR,Erase everything,Borrar todo,Apagar tudo
+EDITOR_TOOL_TYPE,Change the goal,Cambiar la meta,Mudar o objetivo
+EDITOR_TOOL_SAVE,Save,Guardar,Salvar
+EDITOR_TOOL_LOAD,Open,Abrir,Abrir
+EDITOR_TOOL_TEST,Play it,Probarlo,Testar
+EDITOR_START_LETTER,S,I,I
+EDITOR_END_LETTER,E,M,F
+EDITOR_KEYS,Arrows / WASD  Move   |   H  Help   |   ESC  Back   |   This editor needs a keyboard,Flechas / WASD  Mover   |   H  Ayuda   |   ESC  Atrás   |   Este editor necesita teclado,Setas / WASD  Mover   |   H  Ajuda   |   ESC  Voltar   |   Este editor precisa de teclado
+EDITOR_TYPE_KEYS,←/→  Change   |   ENTER  Accept,←/→  Cambiar   |   ENTER  Aceptar,←/→  Mudar   |   ENTER  Aceitar
+EDITOR_FILE_KEYS,↑/↓  Choose   |   ENTER  Open   |   ESC  Cancel,↑/↓  Elegir   |   ENTER  Abrir   |   ESC  Cancelar,↑/↓  Escolher   |   ENTER  Abrir   |   ESC  Cancelar
+EDITOR_NO_FILES,Nothing saved yet,Todavía no guardas nada,Nada salvo ainda
+EDITOR_CLEARED,Grid cleared,Cuadrícula vacía,Grade vazia
+EDITOR_SAVED,Saved: %s,Guardado: %s,Salvo: %s
+EDITOR_LOADED,Opened: %s,Abierto: %s,Aberto: %s
+EDITOR_SAVE_ERROR,It could not be saved,No se pudo guardar,Não foi possível salvar
+EDITOR_LOAD_ERROR,It could not be opened,No se pudo abrir,Não foi possível abrir
+EDITOR_HELP,BUILD YOUR MINI-GAME,ARMA TU MINIJUEGO,MONTE SEU MINIJOGO
+EDITOR_HELP_KEYS,H  Close and start   |   ESC  Back to the menu,H  Cerrar y empezar   |   ESC  Volver al menú,H  Fechar e começar   |   ESC  Voltar ao menu
+EDITOR_HELP_1,Move over the grid and put walls with ENTER.,Muévete por la cuadrícula y pon paredes con ENTER.,Mova-se pela grade e ponha paredes com ENTER.
+EDITOR_HELP_2,"Mark where it starts (1) and where it ends (2), or put items (3).","Marca dónde empieza (1) y dónde termina (2), o pon objetos (3).","Marque onde começa (1) e onde termina (2), ou ponha itens (3)."
+EDITOR_HELP_3,"With T, choose the goal: reach the end or gather every item.",Con T eliges la meta: llegar al final o juntar todos los objetos.,"Com T, escolha o objetivo: chegar ao fim ou pegar todos os itens."
+EDITOR_HELP_4,Play it with F7 and save it with F5.,Pruébalo con F7 y guárdalo con F5.,Teste com F7 e salve com F5.
