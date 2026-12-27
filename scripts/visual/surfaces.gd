@@ -15,12 +15,13 @@ static func material() -> ShaderMaterial:
 		_mat.set_shader_parameter("maps", MAPS)
 	return _mat
 
-## The same without the texture, for the far pieces of the low quality: from there it hardly shows
+## The same without texture, shine or shadows on it, for the far pieces of the low quality: from there it hardly shows
 static func plain_material() -> ShaderMaterial:
 	if _plain == null:
 		_plain = ShaderMaterial.new()
 		_plain.shader = Shader.new()
-		_plain.shader.code = SHADER.code.replace("render_mode", "#define PLAIN\nrender_mode")
+		_plain.shader.code = SHADER.code.replace("render_mode diffuse_burley, specular_schlick_ggx",
+			"#define PLAIN\nrender_mode diffuse_lambert, specular_disabled, shadows_disabled")
 	return _plain
 
 static func dress(mi: GeometryInstance3D, color: Color, layer := 0, metallic := 0.0, tiles := 0.4, emission := 0.0,

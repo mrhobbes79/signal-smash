@@ -143,6 +143,15 @@ func ball(r: float, at := Vector3.ZERO, sides := 8, squash := Vector3.ONE, from 
 				Color(tint, 1.0), at)
 	return self
 
+## Flat piece seen from both sides, for leaves and cloth. half_a and half_b go from the middle to the edge
+func strip(a: Vector3, b: Vector3, half_a: Vector3, half_b: Vector3) -> MeshKit:
+	var up := (b - a).cross(half_a if half_a.length_squared() > half_b.length_squared() else half_b).normalized()
+	var points: Array[Vector3] = [a - half_a, a + half_a, b + half_b, b - half_b]
+	for side: float in [1.0, -1.0]:
+		var normal := up * side
+		_quad(points, [normal, normal, normal, normal], Color(tint, 1.0), (a + b) / 2.0 - normal)
+	return self
+
 ## Hanging cable between two points with real sag
 func cable(a: Vector3, b: Vector3, sag: float, r := 0.02, seg := 14) -> MeshKit:
 	var p := PackedVector3Array()

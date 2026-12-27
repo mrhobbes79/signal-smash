@@ -47,10 +47,10 @@ const LOOKS := {
 	},
 	# cold dawn over the cloud sea
 	4: {
-		"set": "", "dust": "#CFE3C8",
+		"set": "bogota", "dust": "#CFE3C8", "surf": {"6d8268": MeshKit.ROCK, "7d5e42": MeshKit.WOOD},
 		"sun": Vector2(22, 9), "sc": "#FFD9A8", "se": 1.8, "z": "#4C7AA8", "m": "#9CC3C9", "h": "#F6E3C0", "tur": 2.0,
-		"scat": 0.35, "art": 0.6, "cl": [0.62, 0.7, 2.0, 0.16], "clit": "#FFF0D8", "csh": "#7D97A8", "key": "#FFF4E2",
-		"ke": 1.4, "fill": 0.6, "amb": 0.9, "fog": "#CFE3DC", "fd": 0.017, "air": 0.4, "p": "motes", "pc": "#E9FFC8",
+		"scat": 0.35, "art": 0.6, "cl": [0.40, 1.0, 2.2, 0.17], "clit": "#FFF0D8", "csh": "#7D97A8", "key": "#FFF4E2",
+		"ke": 1.4, "fill": 0.6, "amb": 0.9, "fog": "#CFE3DC", "fd": 0.0085, "air": 0.4, "p": "motes", "pc": "#E9FFC8",
 	},
 	# storm light on the plain
 	5: {

@@ -387,116 +387,12 @@ func _build_arena_dallas() -> void:
 	_build_hazard()
 
 func _build_arena_bogota() -> void:
-	## Selva Bogota — Jungle canopy with relay towers, foliage
-	# Main platform (mossy stone)
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(15.0, 0.5, 7.0), Color("#166534"))
-	# Tree platforms
-	_add_one_way_platform(Vector3(-5.0, 2.5, 0), Vector3(3.0, 0.3, 2.5), Color("#15803D"))
-	_add_one_way_platform(Vector3(5.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#15803D"))
-	_add_one_way_platform(Vector3(0.0, 4.5, 0), Vector3(2.5, 0.3, 2.0), Color("#15803D"))
-	# Trees (8+ with varying sizes)
-	var tree_data := [
-		[Vector3(-7.0, 4.5, -3.0), 0.35, 9.0, 3.0],
-		[Vector3(-4.0, 3.5, -4.0), 0.25, 7.0, 2.0],
-		[Vector3(-2.0, 4.0, -3.0), 0.3, 8.0, 2.5],
-		[Vector3(0.5, 3.0, -5.0), 0.2, 6.0, 1.8],
-		[Vector3(3.0, 4.5, -3.0), 0.3, 9.0, 2.8],
-		[Vector3(5.5, 3.5, -4.5), 0.25, 7.0, 2.2],
-		[Vector3(7.5, 4.0, -3.5), 0.3, 8.0, 2.5],
-		[Vector3(-5.5, 3.0, -5.5), 0.2, 6.0, 1.8],
-		[Vector3(1.5, 5.0, -6.0), 0.35, 10.0, 3.0],
-	]
-	for td in tree_data:
-		var trunk := ProceduralMesh.create_cylinder(td[1], td[2], 6, Color("#78350F"))
-		trunk.position = td[0]
-		add_child(trunk)
-		var canopy := ProceduralMesh.create_sphere(td[3], 6, Color("#166534"))
-		canopy.position = td[0] + Vector3(0, td[2] / 2.0 + td[3] * 0.6, 0)
-		add_child(canopy)
-		# Secondary canopy layer (lighter green)
-		var canopy2 := ProceduralMesh.create_sphere(td[3] * 0.7, 6, Color("#22C55E"))
-		canopy2.position = td[0] + Vector3(td[3] * 0.3, td[2] / 2.0 + td[3] * 0.8, 0)
-		add_child(canopy2)
-	# Hanging vines (10+)
-	for vi in range(12):
-		var vine_len: float = 2.0 + fmod(vi * 1.7, 3.0)
-		var vine := ProceduralMesh.create_cylinder(0.02, vine_len, 4, Color("#22C55E"))
-		vine.position = Vector3(-6.0 + vi * 1.2, 6.5 + fmod(vi * 0.7, 1.5), -2.5 - fmod(vi * 0.5, 2.0))
-		add_child(vine)
-		# Vine curl at bottom
-		var curl := ProceduralMesh.create_sphere(0.06, 4, Color("#16A34A"))
-		curl.position = vine.position + Vector3(0, -vine_len / 2.0, 0)
-		add_child(curl)
-	# Orchid flowers (small colored spheres on trees)
-	var orchid_colors := [Color("#EC4899"), Color("#A855F7"), Color("#F97316"), Color("#FCD34D"), Color("#DC2626"),
-		Color("#F472B6"), Color("#C084FC")]
-	for oi in range(7):
-		var orchid := ProceduralMesh.create_sphere(0.12, 4, orchid_colors[oi])
-		orchid.position = tree_data[oi][0] + Vector3(0.3, tree_data[oi][2] * 0.3, 0.2)
-		add_child(orchid)
-		# Second orchid cluster
-		var orchid2 := ProceduralMesh.create_sphere(0.08, 4, orchid_colors[(oi + 3) % orchid_colors.size()])
-		orchid2.position = tree_data[oi][0] + Vector3(-0.2, tree_data[oi][2] * 0.5, 0.15)
-		add_child(orchid2)
-	# Fallen logs as obstacles
-	var log1 := ProceduralMesh.create_cylinder(0.2, 3.0, 6, Color("#78350F").darkened(0.2))
-	log1.position = Vector3(-3.0, 0.2, 1.5)
-	log1.rotation_degrees.z = 90.0
-	add_child(log1)
-	var log2 := ProceduralMesh.create_cylinder(0.25, 2.5, 6, Color("#78350F").darkened(0.15))
-	log2.position = Vector3(4.0, 0.2, 2.0)
-	log2.rotation_degrees.z = 85.0
-	add_child(log2)
-	# Moss on logs
-	var moss1 := ProceduralMesh.create_sphere(0.3, 4, Color("#166534"))
-	moss1.position = Vector3(-3.0, 0.4, 1.5)
-	add_child(moss1)
-	# River/stream below (blue plane)
-	var river := ProceduralMesh.create_platform(20.0, 2.0, 0.05, Color("#0EA5E9").darkened(0.3))
-	river.position = Vector3(0, -3.0, 0)
-	add_child(river)
-	# River banks
-	var bank_l := ProceduralMesh.create_platform(20.0, 0.5, 0.08, Color("#78350F"))
-	bank_l.position = Vector3(0, -2.95, -1.1)
-	add_child(bank_l)
-	var bank_r := ProceduralMesh.create_platform(20.0, 0.5, 0.08, Color("#78350F"))
-	bank_r.position = Vector3(0, -2.95, 1.1)
-	add_child(bank_r)
-	# Mist layers (more layers)
-	for i in range(4):
-		var opacity: float = 0.06 + i * 0.03
-		var mist := ProceduralMesh.create_platform(22.0, 14.0, 0.02, Color(0.8, 0.9, 0.8, opacity))
-		mist.position = Vector3(0, 0.3 + i * 1.5, -4.0 - i * 1.0)
-		add_child(mist)
-	# Relay tower with equipment boxes
-	_build_tower(Vector3(0.0, 0.0, -8.0), 12.0, Color("#6B7280"), Color("#A3E635"))
-	# Equipment boxes at tower base
-	for eq_i in range(3):
-		var eq_box := ProceduralMesh.create_box(Vector3(0.6, 0.5, 0.4), Color("#374151"))
-		eq_box.position = Vector3(-0.8 + eq_i * 0.8, 0.25, -8.0)
-		add_child(eq_box)
-		var eq_led := ProceduralMesh.create_sphere(0.03, 4, Color("#A3E635"))
-		eq_led.position = Vector3(-0.8 + eq_i * 0.8, 0.4, -7.78)
-		add_child(eq_led)
-	# Monkeys (small brown spheres on branches)
-	var monkey_positions := [
-		Vector3(-6.5, 7.0, -3.0), Vector3(3.5, 7.5, -3.0), Vector3(7.0, 6.5, -3.5),
-		Vector3(-1.5, 8.0, -3.0), Vector3(5.0, 6.0, -4.5),
-	]
-	for mp in monkey_positions:
-		# Monkey body
-		var m_body := ProceduralMesh.create_sphere(0.2, 4, Color("#92400E"))
-		m_body.position = mp
-		add_child(m_body)
-		# Monkey head
-		var m_head := ProceduralMesh.create_sphere(0.12, 4, Color("#A16207"))
-		m_head.position = mp + Vector3(0.1, 0.2, 0)
-		add_child(m_head)
-		# Monkey tail (small cylinder)
-		var m_tail := ProceduralMesh.create_cylinder(0.02, 0.4, 4, Color("#92400E"))
-		m_tail.position = mp + Vector3(-0.15, 0.0, 0)
-		m_tail.rotation_degrees.z = 45.0
-		add_child(m_tail)
+	# Terrace of mossy stone
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(15.0, 0.5, 7.0), Color("#6D8268"))
+	# Lookouts between the trees
+	_add_one_way_platform(Vector3(-5.0, 2.5, 0), Vector3(3.0, 0.3, 2.5), Color("#7D5E42"))
+	_add_one_way_platform(Vector3(5.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#7D5E42"))
+	_add_one_way_platform(Vector3(0.0, 4.5, 0), Vector3(2.5, 0.3, 2.0), Color("#7D5E42"))
 	_build_hazard()
 
 func _build_arena_buenos_aires() -> void:

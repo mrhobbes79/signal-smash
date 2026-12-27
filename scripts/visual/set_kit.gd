@@ -69,11 +69,16 @@ func add(kit: MeshKit, tiles := 0.4) -> MeshInstance3D:
 	add_child(node)
 	return node
 
-## Far pieces: out of the shadow map
-func add_far(kit: MeshKit, tiles := 0.3) -> MeshInstance3D:
+## Behind the fight: the low quality draws it without texture
+func add_back(kit: MeshKit, tiles := 0.4) -> MeshInstance3D:
 	var node := add(kit, tiles)
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_far_pieces.append(node)
+	return node
+
+## Far pieces: also out of the shadow map
+func add_far(kit: MeshKit, tiles := 0.3) -> MeshInstance3D:
+	var node := add_back(kit, tiles)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return node
 
 ## Lamps, neon and windows. `period` makes them blink
@@ -86,7 +91,7 @@ func add_glow(kit: MeshKit, energy: float, period := 0.0, start := 0.0) -> MeshI
 
 ## Moves with the wind. The third value of kit.use() is how much each piece moves, from 0 to 1
 func add_cloth(kit: MeshKit, sway: float, tiles := 0.8) -> MeshInstance3D:
-	var node := add(kit, tiles)
+	var node := add_back(kit, tiles)
 	_cloths.append([node, sway])
 	return node
 
@@ -253,11 +258,11 @@ static func legs(kit: MeshKit, center: Vector3, size: Vector2, thickness := 0.12
 static func frond(kit: MeshKit, base: Vector3, way: Vector3, length: float, width: float, drop: float, color: Color, steps := 5) -> void:
 	var side := way.cross(Vector3.UP).normalized()
 	var last := base
+	var last_width := width * 0.25
 	for i in steps:
 		var k := (i + 1) / float(steps)
 		var next := base + way * length * k + Vector3.UP * (length * 0.32 * sin(k * PI * 0.55) - drop * k * k)
-		var wide := width * sin(PI * clampf(k * 0.86 + 0.08, 0.0, 1.0))
-		var along := (next - last).normalized()
-		var basis := Basis(side, along.cross(side).normalized(), -along)
-		kit.use(color.darkened(0.14 * (i % 2)), MeshKit.FOLIAGE, k).box(Vector3(wide * 2.0, 0.025, last.distance_to(next) * 1.12), Transform3D(basis, (last + next) / 2.0), 0.0)
+		var next_width := width * sin(PI * clampf(k * 0.86 + 0.14, 0.0, 1.0))
+		kit.use(color.darkened(0.14 * (i % 2)), MeshKit.FOLIAGE, k).strip(last, next, side * last_width, side * next_width)
 		last = next
+		last_width = next_width
