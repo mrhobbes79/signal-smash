@@ -205,7 +205,7 @@ func covering_points(scenery: Node, stage: Node) -> Array[Vector3]:
 			for point in points:
 				var at := place * point
 				if at.z > SetKit.FRONT and at.y > SetKit.LOW and absf(at.x) < 30.0:
-					if not (node.has_meta("support") and decks.any(func(deck: AABB) -> bool: return deck.has_point(at))):
+					if not (node.has_meta("deck") and decks.any(func(deck: AABB) -> bool: return deck.has_point(at))):
 						wrong.append(at.snapped(Vector3.ONE * 0.1))
 	return wrong
 
@@ -223,5 +223,45 @@ func check_sets() -> void:
 				continue
 			var wrong := covering_points(scenery, stage)
 			ok(wrong.is_empty(), "arena %d, weather %d: nothing tall in front of the fight %s" % [arena, weather, wrong.slice(0, 4)])
+			if weather == 0:
+				var covered := await covered_spots(stage)
+				ok(covered.is_empty(), "arena %d: nothing opaque over a fighter at the start and on each platform %s" % [arena, covered])
 	GameMgr.selected_arena = 0
 	GameMgr.selected_weather = 0
+
+## Puts P1 at the start and on, under and behind each platform, waits for the fade, and looks for triangles between
+## the camera and its body. The hazard is part of the game and does not count
+func covered_spots(stage: Node) -> PackedStringArray:
+	stage._end_countdown()
+	stage._countdown_step = 9
+	stage._hazard_area.monitoring = false
+	var spots := {"start": Vector3(-3, 0.05, 0), "start P2": Vector3(3, 0.05, 0)}
+	for body in get_tree().get_nodes_in_group("one_way_platforms"):
+		if stage.is_ancestor_of(body):
+			spots["on " + str(body.position)] = Vector3(body.position.x, body.get_meta("top_y") + 0.03, 0)
+			spots["under " + str(body.position)] = Vector3(body.position.x, 0.05, 0)
+			spots["behind " + str(body.position)] = Vector3(body.position.x, 0.05, -2.3)
+	var found: PackedStringArray = []
+	for spot in spots:
+		for i in 45:
+			stage._fighter1.global_position = spots[spot]
+			stage._fighter1.velocity = Vector3.ZERO
+			stage._fighter2.global_position = spots[spot] + Vector3(2.2 if spots[spot].x < 0.0 else -2.2, 0, 0)
+			stage._fighter2.velocity = Vector3.ZERO
+			await get_tree().physics_frame
+		var eye: Vector3 = stage._camera.global_position
+		for node: MeshInstance3D in stage.find_children("*", "MeshInstance3D", true, false):
+			if not node.is_visible_in_tree() or node.transparency > 0.5 or node.mesh == null or stage._hazard_antenna.is_ancestor_of(node) \
+					or stage._fighter1.is_ancestor_of(node) or stage._fighter2.is_ancestor_of(node) or stage._visual.is_ancestor_of(node):
+				continue
+			var box: AABB = node.global_transform * node.mesh.get_aabb()
+			for height: float in [0.3, 0.9, 1.5, 1.7]:
+				var body_point: Vector3 = stage._fighter1.global_position + Vector3(0, height, 0)
+				if not box.intersects_segment(eye, body_point):
+					continue
+				var faces := node.mesh.get_faces()
+				for f in range(0, faces.size(), 3):
+					if Geometry3D.segment_intersects_triangle(eye, body_point, node.global_transform * faces[f], node.global_transform * faces[f + 1], node.global_transform * faces[f + 2]) != null:
+						found.append("%s at %.1f m" % [spot, height])
+						break
+	return found

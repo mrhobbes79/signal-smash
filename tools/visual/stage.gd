@@ -1,7 +1,7 @@
 extends Node
 # Capture and measuring harness. Same script for before/ and after/. Runs the real fight scene in an off-screen 1080p viewport.
 # Args after "--": out=<dir> mode=shots|perf|video tag=<name> arena=0 weather=0 p1=0 p2=1 q=<0..2> rm=<0|1> scale=1.0
-var a := {"out": "", "mode": "shots", "tag": "x", "arena": "0", "weather": "0", "p1": "0", "p2": "1", "q": "-1", "rm": "0", "scale": "", "only": "", "w": "1920", "h": "1080"}
+var a := {"out": "", "mode": "shots", "tag": "x", "arena": "0", "weather": "0", "p1": "0", "p2": "1", "q": "-1", "rm": "0", "scale": "", "only": "", "x": "2.0", "w": "1920", "h": "1080"}
 var vp: SubViewport
 var f: Node3D
 
@@ -171,13 +171,12 @@ func bench() -> void:
 
 func read() -> void:
 	# two frames of a frozen scene, with and without fighters, plus their screen boxes: readability.py compares them
-	place(Vector3(-2.0, 0.05, 0.6), Vector3(2.0, 0.05, 0.6)); await fr(70); Engine.time_scale = 0.0; await fr(3)
+	place(Vector3(-float(a.x), 0.05, 0.6), Vector3(float(a.x), 0.05, 0.6)); await fr(70); Engine.time_scale = 0.0; await fr(3)
 	var c: Camera3D = f._camera
 	for q in 2:
 		var g: Vector3 = [f._fighter1, f._fighter2][q].global_position; var a1 := c.unproject_position(g + Vector3(0, 2.0, 0)); var a2 := c.unproject_position(g + Vector3(0, 0.12, 0))
 		print("BOX %s_%s %d %d %d %d %d" % [a.tag, a.arena, q, a1.x - 75, a1.y - 6, 150, a2.y - a1.y + 6])
-	for x in [f._fighter1, f._fighter2]:
-		for l in x.find_children("*", "Label3D", true, false): l.visible = false
+	f._spectator_hud.visible = false   # the names are drawn there
 	await fr(2); await shot("on")
 	for x in [f._fighter1, f._fighter2]:
 		for m in x.find_children("*", "GeometryInstance3D", true, false): m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY   # body gone, shadow stays: only the silhouette is compared
