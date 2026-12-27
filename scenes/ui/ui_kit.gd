@@ -40,12 +40,12 @@ const ARENAS: Array[Texture2D] = [
 	preload("res://assets/ui/arenas/arena_8.webp"),
 	preload("res://assets/ui/arenas/arena_9.webp"),
 ]
-## Circle around the head of each portrait: center and radius in its pixels
+## Circle around the head of each portrait: center and radius in its pixels. tools/render_ui_art.gd prints them
 const HEADS := {
-	"RICO": Vector3(253, 145, 122),
-	"ING. VERO": Vector3(215, 178, 108),
-	"DON AURELIO": Vector3(258, 150, 134),
-	"MORXEL": Vector3(235, 178, 108),
+	"RICO": Vector3(226, 158, 118),
+	"ING. VERO": Vector3(226, 158, 118),
+	"DON AURELIO": Vector3(226, 158, 118),
+	"MORXEL": Vector3(226, 158, 118),
 }
 
 const SKEW: float = 0.22  ## Horizontal lean of panels and titles

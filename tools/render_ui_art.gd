@@ -2,11 +2,12 @@ extends Node
 ## Renders the images of the menus from the real arenas and fighters. Run it again whenever they change:
 ##   godot --path . res://tools/render_ui_art.tscn
 ##   godot --path . --import
-## Add "-- arenas" or "-- poses" to render only one kind, or "-- arenas 0 3" for some arenas. It needs a window: headless draws nothing.
+## Add "-- arenas", "-- poses" or "-- portraits" to render only one kind, or "-- arenas 0 3" for some arenas. It needs a window: headless draws nothing.
 
 const FIGHT := "res://scenes/fighters/fight_test.tscn"
 const ARENA_SIZE := Vector2i(708, 726)
 const POSE_SIZE := Vector2i(900, 1000)
+const PORTRAIT_SIZE := Vector2i(960, 1280)  # Saved at half
 const OUTLINE: float = 11.0  # Sticker edge, in pixels
 
 ## Degrees per limb: x swings it forward or back, z opens it
@@ -16,12 +17,18 @@ const POSES := {
 	"win": {"body": Vector3(-6, 24, 5), "head": Vector3(-8, -10, 0), "arm_l": Vector3(-14, 0, -52), "arm_r": Vector3(-14, 0, 158),
 		"leg_l": Vector3(12, 0, -16), "leg_r": Vector3(-14, 0, 16)},
 }
+## Standing, for the cards of the menus. The HUD cuts the head out of it
+const PORTRAIT := {"fov": 21.2, "body": Vector3(0, 24, 0), "head": Vector3(-2, -6, 0), "arm_l": Vector3(-8, 0, -20), "arm_r": Vector3(-20, 0, 18),
+	"leg_l": Vector3(4, 0, -7), "leg_r": Vector3(-6, 0, 7)}
+
 func _ready() -> void:
 	var what: PackedStringArray = OS.get_cmdline_user_args()
 	if what.is_empty() or "arenas" in what:
 		await _render_arenas()
 	if what.is_empty() or "poses" in what:
 		await _render_poses()
+	if what.is_empty() or "portraits" in what:
+		await _render_portraits()
 	get_tree().quit()
 
 func _render_arenas() -> void:
@@ -53,23 +60,53 @@ func _render_arenas() -> void:
 
 func _render_poses() -> void:
 	for i in range(GameMgr.CHARACTER_DATA.size()):
-		GameMgr.p1_char_index = i
 		for pose in POSES:
-			var viewport := _add_viewport(POSE_SIZE)
-			viewport.transparent_bg = true
-			var fight: Node3D = load(FIGHT).instantiate()
-			add_child(fight)
-			await get_tree().process_frame
-			var body: Node3D = fight._visual.rigs[0].duplicate()
-			fight.queue_free()
-			viewport.add_child(_build_stage(body, POSES[pose]))
-			var image := await _capture(await _add_sticker_edge(viewport))
+			var image := await _render_figure(i, POSES[pose], POSE_SIZE)
 			image = image.get_region(image.get_used_rect())
-			var file: String = "res://assets/ui/pose_%s_%s.webp" % [GameMgr.CHARACTER_DATA[i]["name"].get_slice(" ", GameMgr.CHARACTER_DATA[i]["name"].count(" ")).to_lower(), pose]
-			image.save_webp(file, true, 0.9)
-			print("[ART] ", file)
-			for child in get_children():
-				child.queue_free()
+			_save("res://assets/ui/pose_%s_%s.webp" % [_file_name(i), pose], image)
+
+## All with the same camera and the feet at the bottom, so they keep their sizes side by side.
+## Prints the circles of the heads: they go in HEADS of ui_kit.gd
+func _render_portraits() -> void:
+	for i in range(GameMgr.CHARACTER_DATA.size()):
+		var image := await _render_figure(i, PORTRAIT, PORTRAIT_SIZE)
+		var camera: Camera3D = get_child(0).find_children("*", "Camera3D", true, false)[0]
+		var turn := Basis.from_euler(PORTRAIT["body"] * PI / 180.0)
+		var head := camera.unproject_position(turn * Vector3(0, 1.45, 0.02))
+		var chin := camera.unproject_position(turn * Vector3(0, 1.12, 0.02))
+		var feet: int = image.get_used_rect().end.y
+		var frame := Image.create_empty(PORTRAIT_SIZE.x, PORTRAIT_SIZE.y, false, image.get_format())
+		frame.blit_rect(image, Rect2i(Vector2i.ZERO, PORTRAIT_SIZE), Vector2i(0, PORTRAIT_SIZE.y - feet))
+		frame.resize(PORTRAIT_SIZE.x / 2, PORTRAIT_SIZE.y / 2, Image.INTERPOLATE_LANCZOS)
+		_save("res://assets/ui/crew_%s.webp" % _file_name(i), frame)
+		print("[ART] HEADS \"%s\": Vector3(%d, %d, %d)," % [GameMgr.CHARACTER_DATA[i]["name"], head.x / 2.0,
+			(head.y + PORTRAIT_SIZE.y - feet) / 2.0, (chin.y - head.y) * 1.14 / 2.0])
+		_clear()
+
+func _render_figure(character: int, pose: Dictionary, size: Vector2i) -> Image:
+	_clear()
+	GameMgr.p1_char_index = character
+	var viewport := _add_viewport(size)
+	viewport.transparent_bg = true
+	var fight: Node3D = load(FIGHT).instantiate()
+	add_child(fight)
+	await get_tree().process_frame
+	var body: Node3D = fight._visual.rigs[0].duplicate()
+	fight.queue_free()
+	viewport.add_child(_build_stage(body, pose))
+	return await _capture(await _add_sticker_edge(viewport))
+
+func _clear() -> void:
+	for child in get_children():
+		child.free()
+
+func _file_name(character: int) -> String:
+	var words: PackedStringArray = GameMgr.CHARACTER_DATA[character]["name"].split(" ")
+	return words[words.size() - 1].to_lower()
+
+func _save(file: String, image: Image) -> void:
+	image.save_webp(file, true, 0.9)
+	print("[ART] ", file)
 
 func _build_stage(body: Node3D, pose: Dictionary) -> Node3D:
 	var stage := Node3D.new()
@@ -80,12 +117,13 @@ func _build_stage(body: Node3D, pose: Dictionary) -> Node3D:
 		var part: MeshInstance3D = limb.get_child(0)
 		part.material_override = part.material_override.duplicate()
 		part.material_override.set_shader_parameter("detail", 0.25)
+		part.material_override.set_shader_parameter("gloss", 0.15)  # Or the visors look gray
 		part.material_override.next_pass = null  # The edge goes around the whole figure instead
 	stage.add_child(body)
 
 	var camera := Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_PERSPECTIVE
-	camera.fov = 26.0
+	camera.fov = pose.get("fov", 26.0)
 	camera.position = Vector3(0.05, 0.75, 5.4)
 	camera.rotation_degrees.x = 2.0
 	stage.add_child(camera)
@@ -105,7 +143,7 @@ func _build_stage(body: Node3D, pose: Dictionary) -> Node3D:
 
 ## Second pass over the figure: dark line and white edge, as in the key art
 func _add_sticker_edge(source: SubViewport) -> SubViewport:
-	var viewport := _add_viewport(POSE_SIZE)
+	var viewport := _add_viewport(source.size)
 	viewport.transparent_bg = true
 	var rect := TextureRect.new()
 	rect.texture = source.get_texture()

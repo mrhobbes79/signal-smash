@@ -5,6 +5,7 @@ uniform sampler2DArray maps : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.7, 0.45, 1.0);
 uniform float rim_energy = 0.75;
 uniform float light_floor = 0.10;
+uniform float gloss = 1.0;
 uniform float detail = 1.0;   // the menu art is large: it uses less, or the weave turns into dots
 instance uniform float flash = 0.0;
 varying vec3 op;
@@ -49,5 +50,5 @@ void light() {
 	DIFFUSE_LIGHT += LIGHT_COLOR * ATTENUATION * band / PI;
 	vec3 h = normalize(LIGHT + VIEW);
 	float g = pow(clamp(dot(NORMAL, h), 0.0, 1.0), mix(90.0, 6.0, ROUGHNESS)) * (1.0 - ROUGHNESS);
-	SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * g * SPECULAR_AMOUNT * 0.9;
+	SPECULAR_LIGHT += LIGHT_COLOR * ATTENUATION * g * SPECULAR_AMOUNT * 0.9 * gloss;
 }
