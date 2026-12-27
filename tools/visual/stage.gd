@@ -103,6 +103,7 @@ func shots() -> void:
 	f._p1_round_wins = 0; await fr(30)
 	# full signal combo
 	place(Vector3(-2.0, 0.05, 0.6), Vector3(2.0, 0.05, 0.6)); f._round_over = false; f._round_winner = null; await fr(50)
+	f._set_controls_locked(false)   # as in a round: with them locked the special does not start
 	f._fighter1.combo_meter = 100.0; f._trigger_combo(f._fighter1, f._fighter2)
 	for i in 200:
 		await fr(1)

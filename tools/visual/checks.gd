@@ -136,11 +136,14 @@ func _ready() -> void:
 	fight._trigger_combo(fight._fighter1, fight._fighter2)
 	var nearest: float = before.z
 	var white := 0.0
+	var banners := 0
 	while fight._combo_attacker:
 		await frames(1)
 		if fight._combo_phase < 2:
 			nearest = minf(nearest, fight._camera.position.z)
 		white = maxf(white, fight._combo_flash_rect.color.a)
+		banners += int(fight._combo_phase == 2 and fight._spectator_hud._callout_timer > 0.0)
+	ok(banners == 0, "FULL SIGNAL is the only banner")
 	ok(nearest > 7.6 and white == 0.0, "reduced motion: the special does not move in (%.1f m) nor flash" % nearest)
 	fight._fighter2.trigger_ko()
 	await frames(3)
