@@ -97,16 +97,15 @@ class _MenuDraw extends Control:
 				UI.panel(self, Rect2(center - 290, y, 580, row_h - 10), Color(UI.PINK, 0.9), Color(UI.INK, 0.85), 2.0)
 				UI.title(self, Vector2(center - 270, y + 40), label, 30, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 540)
 
-		# What the selected option does
-		UI.panel(self, Rect2(center - 470, 858, 940, 50), UI.CYAN, Color(UI.INK, 0.92), 2.0)
-		UI.text(self, Vector2(center - 440, 891), LocaleManager.t(OPTIONS[menu._selected_index][0] + "_DESC"), 24, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 880)
+		# What the selected option does, and the rank and record of P1
+		UI.panel(self, Rect2(center - 470, 858, 940, 92), UI.CYAN, Color(UI.INK, 0.92), 2.0)
+		UI.text(self, Vector2(center - 430, 895), LocaleManager.t(OPTIONS[menu._selected_index][0] + "_DESC"), 24, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 870)
 
-		# Rank and record
-		UI.text(self, Vector2(center - 470, 948), "%s: %s   |   %d SP   |   %d KT   |   %s" % [
+		UI.text(self, Vector2(center - 430, 934), "%s: %s   |   %d SP   |   %d KT   |   %s" % [
 			LocaleManager.t("RANK"), LocaleManager.t("RANK_%d" % Progression.current_phase),
 			Progression.signal_points, Progression.knowledge_tokens,
 			LocaleManager.t("RECORD") % [Progression.total_wins, Progression.total_losses]],
-			24, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 940)
+			24, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 870)
 
 		UI.footer(self, [
 			["↑↓ %s   |   ENTER %s   |   ESC %s   |   F10 %s: %s" % [LocaleManager.t("MENU_NAV"), LocaleManager.t("MENU_SELECT"),

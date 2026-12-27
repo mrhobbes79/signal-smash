@@ -61,11 +61,6 @@ static func fit(string: String, size: int, width: float, font: Font) -> int:
 		size -= 1
 	return size
 
-## Wrapped text: `pos` is the baseline of the first line
-static func paragraph(ci: CanvasItem, pos: Vector2, string: String, size: int, color: Color, width: float,
-		align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
-	ci.draw_multiline_string(ThemeDB.fallback_font, pos, string, align, width, size, -1, color)
-
 static func slanted(rect: Rect2) -> PackedVector2Array:
 	var lean: float = minf(rect.size.y * SKEW, 26.0)
 	return PackedVector2Array([rect.position + Vector2(lean, 0), rect.position + Vector2(rect.size.x + lean, 0),
