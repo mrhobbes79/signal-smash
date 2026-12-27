@@ -137,7 +137,7 @@ func save_unlockables() -> void:
 	ProgressionManager.write_save(SAVE_PATH, data)
 
 func load_unlockables() -> void:
-	var data := ProgressionManager.read_save(SAVE_PATH)
+	var data := ProgressionManager.read_save(SAVE_PATH, {"unlocked": [TYPE_ARRAY, TYPE_STRING], "arenas_visited": [TYPE_DICTIONARY, TYPE_BOOL]})
 	unlocked.clear()
 	var saved_unlocked: Variant = data.get("unlocked")
 	if saved_unlocked is Array:

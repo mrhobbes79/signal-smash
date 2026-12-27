@@ -31,10 +31,16 @@ static var frame_counter: bool = false
 static func _static_init() -> void:
 	var settings := ConfigFile.new()
 	if settings.load(SETTINGS_PATH) == OK:
-		level = clampi(int(settings.get_value("visual", "level", MEDIUM)), LOW, HIGH)
-		is_auto = settings.get_value("visual", "is_auto", true) == true
-		reduced_motion = settings.get_value("visual", "reduced_motion", false) == true
-		frame_counter = settings.get_value("visual", "frame_counter", false) == true
+		var saved: Variant = settings.get_value("visual", "level", MEDIUM)
+		level = clampi(int(saved), LOW, HIGH) if saved is int or saved is float else MEDIUM
+		is_auto = _read_flag(settings, "is_auto", true)
+		reduced_motion = _read_flag(settings, "reduced_motion", false)
+		frame_counter = _read_flag(settings, "frame_counter", false)
+
+## Anything but a yes or a no counts as missing
+static func _read_flag(settings: ConfigFile, key: String, missing: bool) -> bool:
+	var saved: Variant = settings.get_value("visual", key, missing)
+	return saved if saved is bool else missing
 
 ## 0 is automatic: starts again from medium, and the game lowers it when it is slow
 static func choose(option: int) -> void:

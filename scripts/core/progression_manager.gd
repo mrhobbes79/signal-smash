@@ -244,7 +244,11 @@ func save_game() -> void:
 	write_save(SAVE_PATH, data)
 
 func load_game() -> void:
-	var data := read_save(SAVE_PATH)
+	var data := read_save(SAVE_PATH, {
+		"phase": TYPE_FLOAT, "sp": TYPE_FLOAT, "kt": TYPE_FLOAT, "wins": TYPE_FLOAT, "losses": TYPE_FLOAT, "fights": TYPE_FLOAT,
+		"minigames": TYPE_FLOAT, "best_scores": [TYPE_DICTIONARY, TYPE_FLOAT], "campaign_complete": [TYPE_ARRAY, TYPE_FLOAT], "tutorial_shown": TYPE_BOOL,
+		"crew_name": TYPE_STRING, "crew_color_index": TYPE_FLOAT, "crew_emblem_index": TYPE_FLOAT,
+	})
 	current_phase = _get_int(data, "phase", Phase.LEYENDA, Phase.ROOKIE)
 	signal_points = _get_int(data, "sp")
 	knowledge_tokens = _get_int(data, "kt")
@@ -275,18 +279,47 @@ func _get_int(data: Dictionary, key: String, highest: int = 999_999_999, lowest:
 	return int(clampf(value, lowest, highest)) if value is float else lowest
 
 ## ═══════════ SAVE FILES (shared with Unlockables) ═══════════
-## path = current save, path.bak = the previous one, path.damagedN = unreadable files kept as found
+## path = current save, path.bak = the previous one, path.damagedN = files that were unreadable or had a wrong value, as found
 
 ## Reads a save, or its backup if the save is missing or damaged. Returns {} if there is neither.
-static func read_save(path: String) -> Dictionary:
+## types = { key: TYPE_* }, or [TYPE_* of the list, TYPE_* of what is inside]. JSON only has TYPE_FLOAT for the numbers
+static func read_save(path: String, types: Dictionary = {}) -> Dictionary:
 	for candidate in [path, path + ".bak"]:
 		if not FileAccess.file_exists(candidate):
 			continue
 		var data: Variant = _parse_save(candidate)
 		if data != null:
-			return data
+			return _repair(path, candidate, data, types)
 		_set_aside(candidate)
 	return {}
+
+## A value of the wrong type comes from the backup, if it is good there. The file found is kept apart and a good one written
+static func _repair(path: String, found: String, data: Dictionary, types: Dictionary) -> Dictionary:
+	var wrong: Array = types.keys().filter(func(key: String) -> bool: return key in data and not _is_type(data[key], types[key]))
+	if wrong.is_empty():
+		return data
+	var backup: Variant = _parse_save(path + ".bak") if FileAccess.file_exists(path + ".bak") else null
+	for key: String in wrong:
+		if backup and _is_type(backup.get(key), types[key]):
+			data[key] = backup[key]
+		elif types[key] is Array and typeof(data[key]) == types[key][0]:  # Only something inside: the rest is good
+			for i: Variant in (data[key].keys() if data[key] is Dictionary else range(data[key].size() - 1, -1, -1)):
+				if typeof(data[key][i]) != types[key][1]:
+					if data[key] is Dictionary:
+						data[key].erase(i)
+					else:
+						data[key].remove_at(i)
+		else:
+			data.erase(key)
+	if _set_aside(found):
+		write_save(path, data)
+	return data
+
+static func _is_type(value: Variant, type: Variant) -> bool:
+	if type is Array:
+		return typeof(value) == type[0] and (value.values() if value is Dictionary else value).all(
+			func(inside: Variant) -> bool: return typeof(inside) == type[1])
+	return typeof(value) == type
 
 ## Writes to a temporary file first, so a crash never leaves a half-written save
 static func write_save(path: String, data: Dictionary) -> void:
