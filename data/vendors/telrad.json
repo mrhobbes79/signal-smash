@@ -13,7 +13,7 @@
       "stat_power": 0,
       "rarity": "common",
       "special_passive": "stable_link",
-      "description": "Compact LTE base station"
+      "description": "GEAR_LTE_BASE"
     },
     {
       "id": "telrad_antenna_01",
@@ -25,7 +25,7 @@
       "stat_power": 10,
       "rarity": "common",
       "special_passive": "beam_focus",
-      "description": "High-power LTE CPE with integrated antenna"
+      "description": "GEAR_LTE_CPE"
     },
     {
       "id": "telrad_router_01",
@@ -37,7 +37,7 @@
       "stat_power": 0,
       "rarity": "rare",
       "special_passive": "edge_routing",
-      "description": "AAA and billing router platform"
+      "description": "GEAR_BILLING_ROUTER"
     }
   ]
 }

@@ -9,42 +9,43 @@ enum GameState { MENU, CHARACTER_SELECT, FIGHTING, MINI_GAME, VICTORY, SPECTATOR
 const STAT_NEUTRAL: int = 5
 const STAT_STEP: float = 0.04
 
+## role and catchphrase are translation keys
 const CHARACTER_DATA := [
 	{
 		"name": "RICO",
 		"color": Color("#2563EB"),
 		"secondary": Color("#1E40AF"),
 		"accent": Color("#FCD34D"),
-		"role": "Cable Specialist",
+		"role": "CHAR_RICO_ROLE",
 		"stats": {"SPD": 7, "PWR": 6, "RNG": 7, "DEF": 5},
-		"catchphrase": "Señal confirmada!",
+		"catchphrase": "CHAR_RICO_PHRASE",
 	},
 	{
 		"name": "ING. VERO",
 		"color": Color("#7C3AED"),
 		"secondary": Color("#4C1D95"),
 		"accent": Color("#06B6D4"),
-		"role": "Spectrum Engineer",
+		"role": "CHAR_VERO_ROLE",
 		"stats": {"SPD": 5, "PWR": 5, "RNG": 8, "DEF": 7},
-		"catchphrase": "Canal limpio detectado.",
+		"catchphrase": "CHAR_VERO_PHRASE",
 	},
 	{
 		"name": "DON AURELIO",
 		"color": Color("#92400E"),
 		"secondary": Color("#5C2D0E"),
 		"accent": Color("#D97706"),
-		"role": "Old School Veteran",
+		"role": "CHAR_AURELIO_ROLE",
 		"stats": {"SPD": 3, "PWR": 9, "RNG": 5, "DEF": 9},
-		"catchphrase": "En mis tiempos...",
+		"catchphrase": "CHAR_AURELIO_PHRASE",
 	},
 	{
 		"name": "MORXEL",
 		"color": Color("#059669"),
 		"secondary": Color("#064E3B"),
 		"accent": Color("#10B981"),
-		"role": "Reality Hacker",
+		"role": "CHAR_MORXEL_ROLE",
 		"stats": {"SPD": 9, "PWR": 8, "RNG": 6, "DEF": 2},
-		"catchphrase": "root@signal:~# sudo smash",
+		"catchphrase": "CHAR_MORXEL_PHRASE",
 	},
 ]
 

@@ -117,6 +117,20 @@ static func footer(ci: CanvasItem, lines: Array) -> void:
 	for i in range(lines.size()):
 		text(ci, Vector2(48, s.y - h + 36 + i * 32), lines[i][0], 22, lines[i][1], HORIZONTAL_ALIGNMENT_LEFT, s.x - 96)
 
+## Selection screens: who is missing and what they have to press
+static func join_prompt(ci: CanvasItem, t: float, p1_ready: bool, p2_ready: bool) -> void:
+	if p1_ready and p2_ready:
+		return
+	var string: String = LocaleManager.t("SELECT_JOIN_P2") % ("SHIFT" if InputManager.get_device(1) < 0 else "A")
+	if p2_ready:
+		string = LocaleManager.t("SELECT_JOIN_P1") % (LocaleManager.t("KEY_SPACE_NAME") if InputManager.get_device(0) < 0 else "A")
+		if InputManager.has_lone_pad():
+			string = LocaleManager.t("SELECT_LONE_PAD")
+	var s := ci.get_viewport_rect().size
+	var color: Color = P1 if p2_ready else P2
+	panel(ci, Rect2(s.x / 2.0 - 560, 890, 1090, 70), INK, color.lerp(Color.WHITE, (sin(t * 5.0) + 1.0) * 0.25), 5.0)
+	ci.draw_string(display_font(), Vector2(s.x / 2.0 - 530, 939), string, HORIZONTAL_ALIGNMENT_CENTER, 1050, fit(string, 40, 1050, display_font()), INK)
+
 ## Character art with its feet at `feet`; `mirror` makes it look the other way
 static func portrait(ci: CanvasItem, character: String, feet: Vector2, height: float, mirror: bool = false, tint: Color = Color.WHITE) -> void:
 	var texture: Texture2D = PORTRAITS[character]

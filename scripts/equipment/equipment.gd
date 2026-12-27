@@ -13,7 +13,7 @@ extends Resource
 @export var stat_power: int = 0
 @export var special_passive: String = ""
 @export var rarity: String = "common"   ## "common" | "rare" | "legendary"
-@export var description: String = ""
+@export var description: String = ""      ## Translation key
 @export var color: Color = Color.WHITE
 
 func get_stat_summary() -> String:

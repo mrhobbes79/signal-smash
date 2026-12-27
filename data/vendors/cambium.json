@@ -13,7 +13,7 @@
       "stat_power": 0,
       "rarity": "common",
       "special_passive": "long_range_beam",
-      "description": "Long-range access point with GPS sync"
+      "description": "GEAR_LONG_AP"
     },
     {
       "id": "cambium_antenna_01",
@@ -25,7 +25,7 @@
       "stat_power": 5,
       "rarity": "common",
       "special_passive": "gps_sync",
-      "description": "High-gain integrated antenna"
+      "description": "GEAR_HIGH_GAIN"
     },
     {
       "id": "cambium_router_01",
@@ -37,7 +37,7 @@
       "stat_power": 0,
       "rarity": "common",
       "special_passive": "stable_link",
-      "description": "Enterprise-grade indoor router"
+      "description": "GEAR_INDOOR_ROUTER"
     },
     {
       "id": "cambium_radio_02",
@@ -49,7 +49,7 @@
       "stat_power": 5,
       "rarity": "rare",
       "special_passive": "massive_mimo",
-      "description": "MU-MIMO sector with 14 antenna elements"
+      "description": "GEAR_MIMO_SECTOR"
     }
   ]
 }

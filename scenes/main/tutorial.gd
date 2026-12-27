@@ -1,78 +1,29 @@
 extends Control
 ## SIGNAL SMASH — Interactive Tutorial
-## Plays on first launch (0 fights, 0 SP). NOC Dashboard aesthetic.
-## Step-by-step guide to controls with input detection.
+## Plays on first launch (0 fights, 0 SP). Each step waits for the key it teaches.
 
-const BG := Color("#0F172A")
-const ACCENT := Color("#06B6D4")
-const WARN := Color("#F59E0B")
-const TEXT := Color("#E2E8F0")
-const SUCCESS := Color("#22C55E")
+const UI = preload("res://scenes/ui/ui_kit.gd")
+
+const CONTINUE_KEYS: Array[Key] = [KEY_ENTER, KEY_SPACE]
+## Keys that complete each step, and how they are shown for P1, P2 and the gamepad
+const STEPS: Array[Dictionary] = [
+	{"keys": CONTINUE_KEYS},
+	{"keys": [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT], "shown": ["W A S D", "↑ ↓ ← →", "PAD_STICK"]},
+	{"keys": [KEY_SPACE, KEY_SHIFT], "shown": ["KEY_SPACE_NAME", "SHIFT", "A"]},
+	{"keys": [KEY_J, KEY_L, KEY_CTRL], "shown": ["J", "L / CTRL", "X"]},
+	{"keys": [KEY_Q, KEY_K], "shown": ["Q", "K", "Y"]},
+	{"keys": CONTINUE_KEYS, "shown": ["E", "O", "B"]},
+	{"keys": CONTINUE_KEYS},
+]
 
 var _current_step: int = 0
-var _total_steps: int = 7
 var _time: float = 0.0
-var _step_completed: bool = false
-var _completed: bool = false
 var _draw_node: Control
-
-var _steps: Array[Dictionary] = [
-	{
-		"title": "WELCOME TO SIGNAL SMASH",
-		"instruction": "Your training begins now, technician.",
-		"hint": "Press ENTER to continue",
-		"type": "press_enter",
-	},
-	{
-		"title": "MOVEMENT",
-		"instruction": "Use WASD to move. Try it!",
-		"hint": "[W] [A] [S] [D]",
-		"type": "wasd",
-	},
-	{
-		"title": "JUMPING",
-		"instruction": "Press SPACE to jump!",
-		"hint": "[SPACE]",
-		"type": "space",
-	},
-	{
-		"title": "ATTACKING",
-		"instruction": "Press J to attack!",
-		"hint": "[J]",
-		"type": "j_key",
-	},
-	{
-		"title": "SPECIAL ABILITY",
-		"instruction": "Press Q for your special power!",
-		"hint": "[Q]",
-		"type": "q_key",
-	},
-	{
-		"title": "FULL SIGNAL COMBO",
-		"instruction": "Fill your combo meter by fighting, then press E for a devastating ultimate attack!",
-		"hint": "Press ENTER to continue",
-		"type": "press_enter",
-	},
-	{
-		"title": "YOU'RE READY!",
-		"instruction": "Go to Tournament mode to fight! Good luck!",
-		"hint": "Press ENTER to begin",
-		"type": "finish",
-	},
-]
 
 func _ready() -> void:
 	# Mark tutorial as shown to prevent infinite redirect loop
-	if Progression:
-		Progression.tutorial_shown = true
+	Progression.tutorial_shown = true
 
-	# Background color
-	var bg_rect := ColorRect.new()
-	bg_rect.color = BG
-	bg_rect.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(bg_rect)
-
-	# Custom draw layer
 	_draw_node = _TutorialDraw.new()
 	_draw_node.tutorial = self
 	_draw_node.set_anchors_preset(PRESET_FULL_RECT)
@@ -84,42 +35,16 @@ func _process(delta: float) -> void:
 	_draw_node.queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed:
-		# ESC to skip tutorial at any time
-		if event.keycode == KEY_ESCAPE:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	# ESC skips the tutorial at any time
+	if event.keycode == KEY_ESCAPE:
+		_go_to_main_menu()
+	elif event.keycode in STEPS[_current_step]["keys"]:
+		if _current_step == STEPS.size() - 1:
 			_go_to_main_menu()
 			return
-
-		var step_data: Dictionary = _steps[_current_step]
-		var step_type: String = step_data["type"]
-
-		match step_type:
-			"press_enter":
-				if event.keycode == KEY_ENTER:
-					_advance_step()
-			"wasd":
-				if event.keycode in [KEY_W, KEY_A, KEY_S, KEY_D]:
-					_advance_step()
-			"space":
-				if event.keycode == KEY_SPACE:
-					_advance_step()
-			"j_key":
-				if event.keycode == KEY_J:
-					_advance_step()
-			"q_key":
-				if event.keycode == KEY_Q:
-					_advance_step()
-			"finish":
-				if event.keycode == KEY_ENTER:
-					_go_to_main_menu()
-
-func _advance_step() -> void:
-	_current_step += 1
-	if _current_step >= _total_steps:
-		_completed = true
-		_go_to_main_menu()
-		return
-	if AudioManager:
+		_current_step += 1
 		AudioManager.play_sfx("menu_select")
 
 func _go_to_main_menu() -> void:
@@ -130,107 +55,40 @@ class _TutorialDraw extends Control:
 	var tutorial: Node
 
 	func _draw() -> void:
-		if tutorial == null:
-			return
-
 		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
 		var t: float = tutorial._time
 		var current: int = tutorial._current_step
-		var total: int = tutorial._total_steps
+		var step: Dictionary = STEPS[current]
+		var key: String = "TUTORIAL_%d_" % (current + 1)
+		UI.background(self, t)
+		UI.header(self, LocaleManager.t("TUTORIAL_TITLE"))
 
-		if tutorial._completed or current >= tutorial._steps.size():
-			return
+		UI.portrait(self, "RICO", Vector2(300, 960 - (absf(sin(t * 5.0)) * 60.0 if current == 2 else 0.0)), 740)
 
-		var step_data: Dictionary = tutorial._steps[current]
+		var box := Rect2(590, 200, 1230, 640)
+		var x: float = box.position.x + 60
+		var width: float = box.size.x - 100
+		UI.panel(self, box, UI.CYAN)
+		UI.text(self, Vector2(x, 262), LocaleManager.t("TUTORIAL_STEP") % [current + 1, STEPS.size()], 28, UI.SOFT)
+		UI.title(self, Vector2(x, 360), LocaleManager.t(key + "TITLE"), 84, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, width)
+		var text: String = LocaleManager.t(key + "TEXT")
+		if current == STEPS.size() - 1:
+			text = text % LocaleManager.t("MENU_VERSUS")
+		UI.text(self, Vector2(x, 430), text, 36, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, width)
 
-		# ═══════════ SCANNING LINE ═══════════
-		var scan_y: float = fmod(t * 80.0, s.y)
-		draw_rect(Rect2(0, scan_y, s.x, 1), Color(ACCENT, 0.05))
+		# One key cap per player and the gamepad
+		if step.has("shown"):
+			for i in range(3):
+				var cap := Rect2(x + i * 380, 540 + sin(t * 4.0 + i) * 6.0, 340, 100)
+				var color: Color = [UI.P1, UI.P2, UI.TEXT][i]
+				var label: String = LocaleManager.t(step["shown"][i])
+				UI.title(self, Vector2(x + 14 + i * 380, 520), ["P1", "P2", LocaleManager.t("PAD_NAME")][i], 30, color)
+				UI.panel(self, cap, UI.INK, color)
+				draw_string(UI.display_font(), cap.position + Vector2(30, 68), label, HORIZONTAL_ALIGNMENT_CENTER, 300, UI.fit(label, 46, 300, UI.display_font()), UI.INK)
+		var goes_on: bool = step["keys"] == CONTINUE_KEYS
+		UI.title(self, Vector2(x, 740), LocaleManager.t("TUTORIAL_CONTINUE" if goes_on else "TUTORIAL_TRY"), 36, UI.GOOD, HORIZONTAL_ALIGNMENT_LEFT, width)
 
-		# ═══════════ CORNER BRACKETS (NOC STYLE) ═══════════
-		var bracket_size: float = 30.0
-		var m: float = 15.0
-		draw_line(Vector2(m, m), Vector2(m + bracket_size, m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, m), Vector2(m, m + bracket_size), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, m), Vector2(s.x - m - bracket_size, m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, m), Vector2(s.x - m, m + bracket_size), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, s.y - m), Vector2(m + bracket_size, s.y - m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, s.y - m), Vector2(m, s.y - m - bracket_size), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m - bracket_size, s.y - m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m, s.y - m - bracket_size), Color(ACCENT, 0.3), 2.0)
-
-		# ═══════════ HEADER ═══════════
-		draw_string(font, Vector2(s.x / 2.0 - 120, 50), "SIGNAL SMASH", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, ACCENT)
-		draw_string(font, Vector2(s.x / 2.0 - 80, 75), "// TRAINING PROTOCOL", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.4))
-		draw_rect(Rect2(s.x * 0.15, 85, s.x * 0.7, 2), Color(ACCENT, 0.3))
-
-		# ═══════════ STEP NUMBER ═══════════
-		var center_y: float = s.y * 0.35
-		var step_label: String = "STEP %d / %d" % [current + 1, total]
-		draw_string(font, Vector2(s.x / 2.0 - 60, center_y - 60), step_label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TEXT, 0.5))
-
-		# ═══════════ PULSING BORDER BOX ═══════════
-		var pulse: float = (sin(t * 3.0) + 1.0) / 2.0
-		var box_x: float = s.x * 0.15
-		var box_y: float = center_y - 40
-		var box_w: float = s.x * 0.7
-		var box_h: float = 200.0
-		var border_color := Color(ACCENT, 0.3 + pulse * 0.4)
-		draw_rect(Rect2(box_x, box_y, box_w, box_h), Color(ACCENT, 0.05))
-		draw_rect(Rect2(box_x, box_y, box_w, box_h), border_color, false, 2.0)
-
-		# ═══════════ TITLE ═══════════
-		var title: String = step_data["title"]
-		var title_size: int = 42
-		var title_x: float = s.x / 2.0 - float(title.length()) * 12.0
-		draw_string(font, Vector2(title_x, center_y + 10), title, HORIZONTAL_ALIGNMENT_LEFT, -1, title_size, WARN)
-
-		# ═══════════ INSTRUCTION ═══════════
-		var instruction: String = step_data["instruction"]
-		var instr_x: float = s.x / 2.0 - float(instruction.length()) * 5.5
-		draw_string(font, Vector2(instr_x, center_y + 60), instruction, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, TEXT)
-
-		# ═══════════ KEY HINT (animated) ═══════════
-		var hint: String = step_data["hint"]
-		var hint_pulse: float = (sin(t * 4.0) + 1.0) / 2.0
-		var hint_color := Color(ACCENT, 0.5 + hint_pulse * 0.5)
-		var hint_x: float = s.x / 2.0 - float(hint.length()) * 5.0
-		draw_string(font, Vector2(hint_x, center_y + 110), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, hint_color)
-
-		# Animated arrow pointing down at hint
-		var arrow_y: float = center_y + 125 + sin(t * 3.0) * 8.0
-		draw_string(font, Vector2(s.x / 2.0 - 8, arrow_y), "v", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, hint_color)
-
-		# ═══════════ COMPLETED STEPS (checkmarks) ═══════════
-		var steps_y: float = s.y * 0.72
-		for i in range(total):
-			var dot_x: float = s.x / 2.0 - (total * 30.0) / 2.0 + i * 30.0
-			if i < current:
-				# Completed — checkmark
-				draw_string(font, Vector2(dot_x, steps_y), "+", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, SUCCESS)
-			elif i == current:
-				# Current — pulsing dot
-				var dot_color := Color(ACCENT, 0.5 + pulse * 0.5)
-				draw_circle(Vector2(dot_x + 6, steps_y - 5), 6.0, dot_color)
-			else:
-				# Future — dim dot
-				draw_circle(Vector2(dot_x + 6, steps_y - 5), 4.0, Color(TEXT, 0.2))
-
-		# ═══════════ PROGRESS BAR ═══════════
-		var bar_y: float = s.y * 0.78
-		var bar_x2: float = s.x * 0.2
-		var bar_w2: float = s.x * 0.6
-		var bar_h2: float = 8.0
-		draw_rect(Rect2(bar_x2, bar_y, bar_w2, bar_h2), Color(0.1, 0.1, 0.15))
-		var progress: float = float(current) / float(total)
-		draw_rect(Rect2(bar_x2, bar_y, bar_w2 * progress, bar_h2), ACCENT)
-		# Bar border
-		draw_rect(Rect2(bar_x2, bar_y, bar_w2, bar_h2), Color(ACCENT, 0.3), false, 1.0)
-
-		# ═══════════ BOTTOM INFO ═══════════
-		var bottom_y := s.y - 50
-		draw_rect(Rect2(0, bottom_y - 10, s.x, 60), Color(BG, 0.9))
-		draw_rect(Rect2(0, bottom_y - 10, s.x, 1), Color(ACCENT, 0.3))
-		draw_string(font, Vector2(20, bottom_y + 18), "ESC  Skip Tutorial", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.3))
-		draw_string(font, Vector2(s.x - 250, bottom_y + 18), "Rigel Open Labs // #SignalSmash", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(ACCENT, 0.3))
+		# Progress
+		for i in range(STEPS.size()):
+			UI.bar(self, Rect2(x + i * 158, 780, 144, 20), 1.0, UI.GOOD if i < current else (UI.SUN if i == current else Color("#5C4A80")))
+		UI.footer(self, [[LocaleManager.t("TUTORIAL_KEYS"), UI.TEXT]])

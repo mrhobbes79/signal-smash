@@ -228,7 +228,7 @@ class _AcademyDraw extends Control:
 			if Progression and mg["key"] in Progression.best_minigame_scores:
 				best_score = Progression.best_minigame_scores[mg["key"]]
 			var score_text: String = "BEST: %.0f" % best_score if best_score > 0 else "—"
-			var score_color: Color = WARN if best_score >= 95.0 else (Color(ACCENT, 0.6) if best_score > 0 else Color(DIM, 0.4))
+			var score_color: Color = ACCENT if best_score > 0 else DIM
 			draw_string(font, Vector2(list_x + list_w - 180, iy + 30), score_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, score_color)
 
 	## ═══════════ CREW QUARTERS ═══════════
@@ -271,7 +271,7 @@ class _AcademyDraw extends Control:
 			draw_string(font, Vector2(cx + 15, name_y), ch["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, ch["color"])
 
 			# Role
-			draw_string(font, Vector2(cx + 15, name_y + 25), ch["role"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
+			draw_string(font, Vector2(cx + 15, name_y + 25), LocaleManager.t(ch["role"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
 
 			# Stats
 			var stats: Dictionary = ch["stats"]
@@ -300,7 +300,7 @@ class _AcademyDraw extends Control:
 
 			# Catchphrase
 			var catch_y: float = stat_y + stat_keys.size() * 36 + 20
-			draw_string(font, Vector2(cx + 15, catch_y), "\"%s\"" % ch["catchphrase"], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(ch["accent"], 0.6))
+			draw_string(font, Vector2(cx + 15, catch_y), "\"%s\"" % LocaleManager.t(ch["catchphrase"]), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(ch["accent"], 0.6))
 
 	## ═══════════ LEADERBOARD HALL ═══════════
 
@@ -371,7 +371,7 @@ class _AcademyDraw extends Control:
 			if mg["key"] in Progression.best_minigame_scores:
 				best = Progression.best_minigame_scores[mg["key"]]
 			var score_str: String = "%.0f" % best if best > 0 else "—"
-			var sc: Color = WARN if best >= 95.0 else (Color(ACCENT, 0.6) if best > 0 else Color(DIM, 0.4))
+			var sc: Color = ACCENT if best > 0 else DIM
 			draw_string(font, Vector2(mx, my), mg["name"], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
 			draw_string(font, Vector2(mx + 200, my), score_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, sc)
 

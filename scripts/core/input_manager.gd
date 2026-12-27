@@ -93,6 +93,12 @@ const STICK_RELEASE: float = 0.3
 ## The fight reads gamepads directly and turns this off. Releases always go through.
 var menu_input_enabled: bool = true
 
+## With a single gamepad (P2), the selection screens let it choose for P1 once P2 is ready
+var lone_pad_as_p1: bool = false
+
+func has_lone_pad() -> bool:
+	return player_devices[0] == -1 and player_devices[1] != -1
+
 var _held_menu_keys: Dictionary = {}  # { device_id: { source: Array of keycodes } }
 
 func _input(event: InputEvent) -> void:
@@ -119,7 +125,7 @@ func _set_menu_source(device_id: int, source: String, pressed: bool, keys: Array
 		held.erase(source)
 
 func _get_menu_keys(device_id: int, button: int) -> Array:
-	var is_p1: bool = player_devices[0] == device_id
+	var is_p1: bool = player_devices[0] == device_id or (lone_pad_as_p1 and has_lone_pad())
 	if not is_p1 and player_devices[1] != device_id:
 		return []  # Unassigned gamepad
 	match button:
@@ -131,8 +137,10 @@ func _get_menu_keys(device_id: int, button: int) -> Array:
 		JOY_BUTTON_A: return [KEY_SPACE] if is_p1 else [KEY_ENTER, KEY_SHIFT]
 		JOY_BUTTON_X: return [KEY_J] if is_p1 else [KEY_L]  # Mini-game action
 		JOY_BUTTON_B: return [KEY_ESCAPE]
-		# With a single gamepad, Start confirms for P1 so the pad alone can reach the fight
-		JOY_BUTTON_START: return [KEY_SPACE] if player_devices[0] == -1 else [KEY_ENTER]
+		JOY_BUTTON_Y: return [KEY_Q] if is_p1 else [KEY_K]  # Special, for the tutorial
+		JOY_BUTTON_LEFT_SHOULDER: return [KEY_PAGEUP]  # Weather
+		JOY_BUTTON_RIGHT_SHOULDER: return [KEY_PAGEDOWN]
+		JOY_BUTTON_START: return [KEY_ENTER]
 	return []
 
 func _send_keys(keys: Array, pressed: bool) -> void:
