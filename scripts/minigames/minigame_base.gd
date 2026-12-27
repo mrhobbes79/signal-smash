@@ -125,7 +125,7 @@ func _finish() -> void:
 
 	# Determine winner (handle ties)
 	var winner_id: int = -1
-	var best_score: float = -1.0
+	var best_score: float = -INF  # Scores can be negative
 	var is_tie: bool = false
 	for pid in scores:
 		if scores[pid] > best_score:

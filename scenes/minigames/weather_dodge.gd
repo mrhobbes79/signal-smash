@@ -11,7 +11,8 @@ const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
 const LINK_MAX: float = 100.0
 const POWER_ADJUST_SPEED: float = 60.0  # Units per second
 const SCORE_PER_SECOND: float = 20.0    # Points per second while link > 50%
-const WEATHER_SCROLL_SPEED: float = 80.0 # Pixels per second
+const FIELD_WIDTH: float = 1280.0       # Weather positions use this width; drawing scales it to the screen
+const WEATHER_SCROLL_SPEED: float = 80.0 # Field units per second
 
 var _base: Node3D
 
@@ -94,12 +95,11 @@ func _spawn_weather() -> void:
 	var type_idx: int = randi() % _weather_types.size()
 	var wt: Dictionary = _weather_types[type_idx]
 	var intensity: float = randf_range(wt["intensity_range"].x, wt["intensity_range"].y)
-	var viewport_w: float = 1280.0  # Approximate
 	var event := {
 		"type": wt["name"],
 		"color": wt["color"],
 		"intensity": intensity,
-		"x_pos": viewport_w + 50.0,
+		"x_pos": FIELD_WIDTH + 50.0,
 		"width": randf_range(120.0, 250.0),
 	}
 	_weather_events.append(event)
@@ -132,9 +132,8 @@ func _get_weather_intensity_at(x_center: float) -> float:
 	return clampf(total, 0.0, 1.0)
 
 func _update_link(pid: int, delta: float) -> void:
-	var viewport_w: float = 1280.0
 	# P1 manages left link (x = 25%), P2 manages right link (x = 75%)
-	var link_x: float = viewport_w * 0.25 if pid == 1 else viewport_w * 0.75
+	var link_x: float = FIELD_WIDTH * 0.25 if pid == 1 else FIELD_WIDTH * 0.75
 	var weather_intensity: float = _get_weather_intensity_at(link_x)
 
 	# Sweet spot: power should be roughly (40 + weather_intensity * 50)
@@ -208,8 +207,8 @@ class _WeatherDraw extends Control:
 
 		# Draw weather events
 		for event in game._weather_events:
-			var ex: float = event["x_pos"]
-			var ew: float = event["width"]
+			var ex: float = event["x_pos"] * s.x / game.FIELD_WIDTH
+			var ew: float = event["width"] * s.x / game.FIELD_WIDTH
 			var ec: Color = event["color"]
 			var intensity: float = event["intensity"]
 			draw_rect(Rect2(ex, weather_y, ew, weather_h), Color(ec, 0.3 + intensity * 0.4))
@@ -270,7 +269,7 @@ class _WeatherDraw extends Control:
 			draw_string(font, Vector2(knob_x + 10, slider_y + 2), "%.0f" % power_val, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#06B6D4"))
 
 			# Sweet spot hint
-			var weather_at_link: float = game._get_weather_intensity_at(s.x * (0.25 if pid == 1 else 0.75))
+			var weather_at_link: float = game._get_weather_intensity_at(game.FIELD_WIDTH * (0.25 if pid == 1 else 0.75))
 			var ideal: float = 40.0 + weather_at_link * 50.0
 			var hint_x: float = bar_x + 100 + (bar_w - 110) * (ideal / 100.0)
 			draw_line(Vector2(hint_x, slider_y - 18), Vector2(hint_x, slider_y + 10), Color("#22C55E", 0.4), 2.0)

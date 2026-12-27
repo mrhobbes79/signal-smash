@@ -106,14 +106,16 @@ func _process_inputs(delta: float) -> void:
 
 	# P2
 	if 2 in _base.player_ids:
-		if Input.is_key_pressed(KEY_LEFT) and not Input.is_key_pressed(KEY_RIGHT):
-			if Engine.get_physics_frames() % 10 == 0:
-				_player_cursor[2] = maxi(_player_cursor[2] - 1, 0)
-				_player_lock_timer[2] = 0.0
-		if Input.is_key_pressed(KEY_RIGHT) and not Input.is_key_pressed(KEY_LEFT):
-			if Engine.get_physics_frames() % 10 == 0:
-				_player_cursor[2] = mini(_player_cursor[2] + 1, NUM_CHANNELS - 1)
-				_player_lock_timer[2] = 0.0
+		if _base._p2_just_pressed(KEY_LEFT):
+			_player_cursor[2] = maxi(_player_cursor[2] - 1, 0)
+			_player_lock_timer[2] = 0.0
+			if AudioManager:
+				AudioManager.play_sfx("align_beep")
+		if _base._p2_just_pressed(KEY_RIGHT):
+			_player_cursor[2] = mini(_player_cursor[2] + 1, NUM_CHANNELS - 1)
+			_player_lock_timer[2] = 0.0
+			if AudioManager:
+				AudioManager.play_sfx("align_beep")
 		if Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_L):
 			_try_lock(2, delta)
 
