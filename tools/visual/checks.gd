@@ -190,8 +190,8 @@ func covering_points(scenery: Node, stage: Node) -> Array[Vector3]:
 			places.append(node.global_transform)
 		elif node is MultiMeshInstance3D:
 			mesh = node.multimesh.mesh
-			for i in node.multimesh.instance_count:
-				places.append(node.global_transform * node.multimesh.get_instance_transform(i))
+			for place: Transform3D in node.get_meta("places"):
+				places.append(node.global_transform * place)
 		if mesh == null:
 			continue
 		var points := mesh.get_faces()

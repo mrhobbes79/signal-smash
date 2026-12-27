@@ -54,10 +54,10 @@ const LOOKS := {
 	},
 	# storm light on the plain
 	5: {
-		"set": "", "dust": "#EBD9A0",
+		"set": "buenos_aires", "dust": "#EBD9A0", "surf": {"a2674a": MeshKit.ROCK, "8a5a38": MeshKit.WOOD},
 		"sun": Vector2(-34, 12), "sc": "#FFD27A", "se": 2.4, "z": "#2F4A66", "m": "#7C8FA0", "h": "#FFD98A", "tur": 1.8,
 		"scat": 0.35, "art": 0.6, "cl": [0.66, 0.9, 3.2, 0.13], "clit": "#FFE2A0", "csh": "#4A5A72", "key": "#FFF2D6",
-		"ke": 1.45, "fill": 0.5, "amb": 0.8, "fog": "#E8C98A", "fd": 0.006, "air": 0.5, "p": "seeds", "pc": "#FFF0B8",
+		"ke": 1.45, "fill": 0.5, "amb": 0.8, "fog": "#AEB4B0", "fd": 0.006, "air": 0.5, "p": "seeds", "pc": "#FFF0B8",
 	},
 	# neon dusk
 	6: {

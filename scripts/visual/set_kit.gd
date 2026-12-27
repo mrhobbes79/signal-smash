@@ -157,15 +157,18 @@ func add_buildings(boxes: Array[Array], tones: Array, lit: float, rng: RandomNum
 	mesh.use_custom_data = true
 	mesh.mesh = BoxMesh.new()
 	mesh.instance_count = boxes.size()
+	var places: Array[Transform3D] = []
 	for i in boxes.size():
-		mesh.set_instance_transform(i, Transform3D(Basis.from_scale(boxes[i][1]), boxes[i][0]))
+		places.append(Transform3D(Basis.from_scale(boxes[i][1]), boxes[i][0]))
+		mesh.set_instance_transform(i, places[i])
 		mesh.set_instance_color(i, Color(tones[rng.randi() % tones.size()]).srgb_to_linear())
 		mesh.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), 0))
-	_add_skyline(mesh, lit, warm, cool, energy)
+	_add_skyline(mesh, places, lit, warm, cool, energy)
 
-func _add_skyline(mesh: MultiMesh, lit: float, warm: Color, cool: Color, energy: float) -> void:
+func _add_skyline(mesh: MultiMesh, places: Array[Transform3D], lit: float, warm: Color, cool: Color, energy: float) -> void:
 	var skyline := MultiMeshInstance3D.new()
 	skyline.multimesh = mesh
+	skyline.set_meta("places", places)  # For the rule of the height: without a window the engine does not keep them
 	skyline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var material := ShaderMaterial.new()
 	material.shader = SKYLINE
@@ -209,6 +212,7 @@ func add_crowd(mesh: Mesh, places: Array[Transform3D], colors: Array[Color], mat
 		multimesh.set_instance_color(i, colors[i % colors.size()].srgb_to_linear())
 	var crowd := MultiMeshInstance3D.new()
 	crowd.multimesh = multimesh
+	crowd.set_meta("places", places)
 	crowd.material_override = material
 	crowd.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(crowd)

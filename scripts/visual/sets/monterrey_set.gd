@@ -72,7 +72,7 @@ func _city() -> void:
 		mm.set_instance_transform(k, xf[k])
 		mm.set_instance_color(k, co[k].srgb_to_linear())
 		mm.set_instance_custom_data(k, cu[k])
-	_add_skyline(mm, by_weather(0.40, 0.62, 0.5), Color("#FFB859"), Color("#73D9FF"), 0.75)
+	_add_skyline(mm, xf, by_weather(0.40, 0.62, 0.5), Color("#FFB859"), Color("#73D9FF"), 0.75)
 	# the plaza monument, a tall slab with a laser, and two smokestacks
 	var k := MeshKit.new().use(Color("#D9541E"), MeshKit.CONCRETE)
 	k.box(Vector3(2.4, 19.0, 0.9), Transform3D(Basis(), Vector3(17.5, -1.6, -38.0)), 0.05)
