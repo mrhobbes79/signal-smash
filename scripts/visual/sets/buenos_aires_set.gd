@@ -17,8 +17,8 @@ func _build() -> void:
 	_line_of_poles()
 
 func _plain() -> void:
-	add_ground(-0.9, Color("#C99A4A"), MeshKit.FOLIAGE, 0.10, Vector2(460, 300), -80.0)
-	var k := MeshKit.new().use(Color("#A9824E"), MeshKit.PAINT)  # Dirt road towards the city
+	add_ground(-0.9, tone(Color("#C99A4A")), MeshKit.FOLIAGE, 0.10, Vector2(460, 300), -80.0)
+	var k := MeshKit.new().use(tone(Color("#A9824E")), MeshKit.PAINT)  # Dirt road towards the city
 	for i in 16:
 		var z := -6.0 - i * 6.4
 		k.box(Vector3(2.4 + i * 0.05, 0.04, 6.8), at(Vector3(3.0 + sin(i * 0.42) * 3.4, -0.88, z), Vector3(0, 13.0 * cos(i * 0.42), 0)), 0.0)
@@ -38,7 +38,7 @@ func _horizon() -> void:
 	for i in 46:  # Rows of poplars and bushes
 		var x := -110.0 + i * 4.9 + rng.randf_range(-1.6, 1.6)
 		var z := rng.randf_range(-96.0, -74.0)
-		k.use(Color("#5E6E3C").lerp(Color("#3E5638"), rng.randf()), MeshKit.FOLIAGE)
+		k.use(tone(Color("#5E6E3C").lerp(Color("#3E5638"), rng.randf())), MeshKit.FOLIAGE)
 		if i % 3 == 0:
 			k.ball(1.0, Vector3(x, 2.1, z), 6, Vector3(0.8, 3.4, 0.8))
 		else:
@@ -85,7 +85,10 @@ func _grass() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = GRASS
 	places.shuffle()
-	add_crowd(_tuft(), places, STRAW, material)
+	var colors: Array[Color] = []
+	for straw in STRAW:
+		colors.append(tone(straw))
+	add_crowd(_tuft(), places, colors, material)
 
 func _windmill(o: Vector3) -> void:
 	var k := MeshKit.new().use(Color("#B9C0C4"), MeshKit.METAL)
@@ -176,10 +179,10 @@ func _yard() -> void:
 		if i < 10 and absf(x - 1.0) > 1.1 and absf(x - 3.0) > 1.1:
 			for rail: float in [0.42, 0.92]:
 				k.tube([Vector3(x, rail, -4.7), Vector3(x + 2.0, rail + sin(i * 1.9) * 0.05, -4.7)], [0.055], 5)
-	# Hay bales, milk cans, a saddle on a stand and firewood
-	for bale: Array in [[-3.8, 0.55, -4.0, 0.0], [-2.6, 0.55, -4.05, 0.0], [-3.2, 1.50, -4.1, 0.0]]:
-		k.use(Color("#E2B955"), MeshKit.FABRIC).cyl(0.55, 1.05, at(Vector3(bale[0], bale[1], bale[2]), Vector3(90, 0, 0)), 12)
-		k.use(Color("#C4923A"), MeshKit.FABRIC).cyl(0.33, 1.08, at(Vector3(bale[0], bale[1], bale[2]), Vector3(90, 0, 0)), 10)
+	# Hay bales by the ranch, gray from the weather: yellow and round is the antenna. Milk cans, a saddle on a stand and firewood
+	for bale: Array in [[8.0, -0.35, -7.2], [6.8, -0.35, -7.3], [7.4, 0.60, -7.3], [16.8, -0.35, -7.6], [-15.5, -0.35, -8.5]]:
+		k.use(Color("#A8987A"), MeshKit.FABRIC).cyl(0.55, 1.05, at(Vector3(bale[0], bale[1], bale[2]), Vector3(90, 0, 0)), 12)
+		k.use(Color("#857658"), MeshKit.FABRIC).cyl(0.33, 1.08, at(Vector3(bale[0], bale[1], bale[2]), Vector3(90, 0, 0)), 10)
 	k.use(Color("#C9D0D2"), MeshKit.METAL)
 	for can: float in [4.2, 4.75]:
 		k.cyl(0.21, 0.55, at(Vector3(can, 0.28, -4.0)), 9).cyl(0.13, 0.2, at(Vector3(can, 0.64, -4.0)), 9).cyl(0.17, 0.06, at(Vector3(can, 0.75, -4.0)), 9)
@@ -193,11 +196,8 @@ func _yard() -> void:
 
 func _carts() -> void:
 	# The side platforms are carts: big wheels behind, shafts and a beam
-	var s := MeshKit.new()
 	for x: float in [-7.0, 7.0]:
-		s.use(Color("#6E4528"), MeshKit.WOOD)
-		legs(s, Vector3(x, 1.5, 0), Vector2(3.0, 3.0), 0.16)
-	add_support(s, 0.6)
+		add_deck(Vector3(x, 1.5, 0), Vector2(3.0, 3.0), Color("#6E4528"), 0.16, Color.TRANSPARENT, 0.0, MeshKit.WOOD, _rails.bind(x))
 	var k := MeshKit.new()
 	for x: float in [-7.0, 7.0]:
 		for wheel: float in [-0.95, 0.95]:
@@ -210,12 +210,15 @@ func _carts() -> void:
 				var way := Vector3.UP.rotated(Vector3.BACK, PI * i / 6.0) * 0.7
 				k.tube([o - way, o + way], [0.03], 4)
 			k.use(Color("#3A2A20"), MeshKit.METAL).ball(0.12, o, 7)
-		k.use(Color("#8A5A38"), MeshKit.WOOD)
-		for board in 3:  # Rails at the back of the cart
-			k.box(Vector3(3.0, 0.12, 0.06), at(Vector3(x, 1.85 + board * 0.24, -1.88)), 0.0)
-		for post: float in [-1.4, 0.0, 1.4]:
-			k.box(Vector3(0.1, 0.95, 0.1), at(Vector3(x + post, 1.95, -1.9)), 0.0)
 	add(k, 0.6)
+
+## Rails at the back of the cart
+func _rails(k: MeshKit, x: float) -> void:
+	k.use(Color("#8A5A38"), MeshKit.WOOD)
+	for board in 3:
+		k.box(Vector3(3.0, 0.12, 0.06), at(Vector3(x, 1.85 + board * 0.24, -1.88)), 0.0)
+	for post: float in [-1.4, 0.0, 1.4]:
+		k.box(Vector3(0.1, 0.95, 0.1), at(Vector3(x + post, 1.95, -1.9)), 0.0)
 
 func _line_of_poles() -> void:
 	var k := MeshKit.new()

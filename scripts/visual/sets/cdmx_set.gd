@@ -30,7 +30,7 @@ func _far() -> void:
 	for i in 5:
 		snow.ball(1.6 + i * 0.7, Vector3(109.0 + i * 3.8, 32.0 + i * 1.7, -178.0), 7, Vector3(1.4, 0.8, 1.0))
 	add_far(snow)
-	add_ground(-9.0, Color("#8E8880"), MeshKit.CONCRETE)
+	add_ground(-9.0, Color("#7C7872"), MeshKit.CONCRETE)
 	var avenue := func(x: float, z: float) -> float:
 		if absf(x + 2.3) < 9.5 and z > -36.0:
 			return 0.0  # The square of the theater
@@ -115,7 +115,50 @@ func _old_houses() -> void:
 	add_back(k, 0.4)
 	add_glow(glass, by_weather(0.15, 1.0, 0.8))
 
+## Down at both sides of the building: sidewalks, crossings, stalls and shops. Seen when the camera goes far
+func _corner(side: float) -> void:
+	var k := MeshKit.new()
+	k.use(Color("#565A60"), MeshKit.CONCRETE).box(Vector3(17.0, 0.06, 9.0), at(Vector3(side * 15.6, -8.95, 2.4)), 0.0)  # Asphalt
+	k.use(Color("#C4B8A6"), MeshKit.TILE).box(Vector3(17.0, 0.34, 1.9), at(Vector3(side * 15.6, -8.85, -2.6)), 0.05).box(Vector3(1.5, 0.34, 9.0), at(Vector3(side * 7.1, -8.85, 2.4)), 0.05)
+	k.use(Color("#F4F0E4"), MeshKit.PAINT)
+	for i in 6:
+		k.box(Vector3(0.5, 0.02, 2.2), at(Vector3(side * (9.2 + i * 0.95), -8.90, -0.4)), 0.0)
+	for i in 5:
+		k.box(Vector3(1.4, 0.02, 0.14), at(Vector3(side * (9.5 + i * 2.8), -8.90, 2.6)), 0.0)
+	for i in 4:  # Stalls on the sidewalk, with crates of fruit
+		var o := Vector3(side * (9.4 + i * 2.5), -8.7, -2.3)
+		var tarp := Color(["#FF4FA0", "#3F8FE0", "#F6C23A", "#4FB86A"][(i + int(side > 0.0) * 2) % 4])
+		k.use(Color("#D8D2C6"), MeshKit.METAL)
+		for x: float in [-1.0, 1.0]:
+			k.cyl(0.04, 2.1, at(o + Vector3(x, 1.05, 0.7)), 4).cyl(0.04, 2.5, at(o + Vector3(x, 1.25, -0.6)), 4)
+		k.use(tarp, MeshKit.FABRIC).box(Vector3(2.4, 0.06, 1.7), at(o + Vector3(0, 2.3, 0.1), Vector3(14, 0, 0)), 0.0)
+		for stripe in 3:
+			k.use(Color("#FFF6EA"), MeshKit.FABRIC).box(Vector3(0.24, 0.02, 1.7), at(o + Vector3(-0.8 + stripe * 0.8, 2.34, 0.1), Vector3(14, 0, 0)), 0.0)
+		k.use(Color("#A87444"), MeshKit.WOOD).box(Vector3(2.1, 0.75, 0.9), at(o + Vector3(0, 0.4, 0.25)), 0.03)
+		for heap in 5:
+			k.use(Color(["#FF8A2E", "#E8443A", "#8FC04A", "#FFD23F", "#C04A8A"][(heap + i) % 5]), MeshKit.FOLIAGE).ball(0.2, o + Vector3(-0.8 + heap * 0.4, 0.86, 0.3), 6, Vector3(1, 0.7, 1.3))
+	for i in 2:  # Parked cars
+		var o := Vector3(side * (11.4 + i * 5.2), -8.5, 4.6)
+		k.use(Color(["#3F9A8A", "#D8433A"][(i + int(side > 0.0)) % 2]), MeshKit.PAINT).box(Vector3(3.0, 0.6, 1.4), at(o), 0.14).box(Vector3(1.6, 0.55, 1.25), at(o + Vector3(-0.1, 0.52, 0)), 0.14, 0.82)
+		k.use(Color("#24282E"), MeshKit.PLASTIC)
+		for wheel: float in [-0.95, 0.95]:
+			k.cyl(0.3, 1.46, at(o + Vector3(wheel, -0.22, 0), Vector3(90, 0, 0)), 8)
+	k.use(Color("#2E4A3E"), MeshKit.METAL).cyl(0.07, 3.6, at(Vector3(side * 7.5, -7.1, -1.4)), 6).box(Vector3(0.9, 0.06, 0.06), at(Vector3(side * 7.5, -5.4, -1.4)), 0.0)
+	add_far(k, 0.4)
+	var lamps := MeshKit.new().use(Color("#FFE2A8"), MeshKit.PLASTIC)
+	for x: float in [-0.4, 0.4]:
+		lamps.ball(0.17, Vector3(side * 7.5 + x, -5.2, -1.4), 7)
+	add_glow(lamps, by_weather(0.5, 3.0, 2.4))
+	# Shops in the ground floor of the houses
+	var shops := MeshKit.new()
+	for i in 4:
+		var o := Vector3(side * (8.9 + i * 2.5), -7.4, -3.34 if i < 2 else -5.5)
+		shops.use(Color("#FFCF86") if i % 2 else Color("#54483E"), MeshKit.PLASTIC).box(Vector3(1.5, 2.3, 0.08), at(o), 0.0)
+	add_glow(shops, by_weather(0.3, 1.0, 0.8))
+
 func _street() -> void:
+	_corner(-1.0)
+	_corner(1.0)
 	# Stalls with pink and blue tarps, seen from above, and an old trolley bus
 	var k := MeshKit.new()
 	for i in 12:
@@ -229,16 +272,18 @@ func _below() -> void:
 		k.use(Color(["#FF4F7A", "#F6C23A", "#FF8A3A", "#E858A8"][i]), MeshKit.FOLIAGE)
 		for bloom in 4:
 			k.ball(0.12, Vector3(x + 0.16 + bloom * 0.16, -3.38 + (bloom % 2) * 0.08, 4.02), 5)
+	for i in 3:  # Doors of the ground floor
+		var x := -3.7 + i * 3.7
+		k.use(STONE, MeshKit.CONCRETE).box(Vector3(2.0, 3.7, 0.24), at(Vector3(x, -7.1, 3.42)), 0.05)
+		k.use(Color(["#2F6F5E", "#7A3A2A", "#2F5A8A"][i]), MeshKit.WOOD).box(Vector3(0.74, 3.2, 0.1), at(Vector3(x - 0.39, -7.3, 3.56)), 0.03).box(Vector3(0.74, 3.2, 0.1), at(Vector3(x + 0.39, -7.3, 3.56)), 0.03)
+		k.use(Color(["#D8433A", "#F6C23A", "#3F8FE0"][i]), MeshKit.FABRIC).box(Vector3(2.4, 0.06, 1.2), at(Vector3(x, -5.15, 3.95), Vector3(20, 0, 0)), 0.0)
 	add(k, 0.5)
 	add_glow(glass, by_weather(0.2, 1.0, 0.8))
 
 func _scaffold() -> void:
 	# One steel frame behind carries the four levels, with diagonals and couplings
-	var s := MeshKit.new()
 	for deck: Array in [[Vector3(-3.0, 2.0, 0), Vector2(4.0, 3.0)], [Vector3(3.0, 3.5, 0), Vector2(4.0, 3.0)], [Vector3(-1.0, 5.0, 0), Vector2(3.5, 3.0)], [Vector3(4.0, 6.5, 0), Vector2(3.0, 2.5)]]:
-		s.use(Color("#4F7FA8"), MeshKit.METAL)
-		legs(s, deck[0], deck[1], 0.09)
-	add_support(s)
+		add_deck(deck[0], deck[1], Color("#4F7FA8"), 0.09)
 	var k := MeshKit.new().use(Color("#4F7FA8"), MeshKit.METAL)
 	for x: float in [-4.9, -2.7, 0.7, 2.5, 4.9]:
 		k.cyl(0.05, 7.9, at(Vector3(x, 3.95, -1.95)), 6)

@@ -19,13 +19,14 @@ const PauseMenuScript = preload("res://scenes/ui/pause_menu.gd")
 
 const ATTACK_DAMAGE: float = 8.0
 const ATTACK_KNOCKBACK: float = 4.0
+const OCCLUDER_FADE: float = 0.7  ## Transparency of what covers a fighter
 const HEAVY_HIT: float = 9.0          ## Damage that makes the camera push in...
 const HEAVY_HIT_SIGNAL: float = 30.0  ## ...as any hit on a fighter with this signal or less
 
 var _fighter1: CharacterBody3D
 var _fighter2: CharacterBody3D
 var _camera: Camera3D
-var _occluders: Array[Array] = []  # [mesh, its box in the world]
+var _occluders: Array[Array] = []  # [meshes that fade together, boxes that cover]
 var _spectator_hud: CanvasLayer
 var _pause_menu: CanvasLayer
 var _fight_over: bool = false
@@ -205,14 +206,14 @@ func _build_arena_dallas() -> void:
 	# Raised floor of the machine hall
 	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(16.0, 0.5, 8.0), Color("#3A4A62"))
 	# Tops of three cabinets
-	_add_one_way_platform(Vector3(-5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#2B3850"))
-	_add_one_way_platform(Vector3(5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#2B3850"))
-	_add_one_way_platform(Vector3(0.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#2B3850"))
+	_add_one_way_platform(Vector3(-5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#62789C"))
+	_add_one_way_platform(Vector3(5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#62789C"))
+	_add_one_way_platform(Vector3(0.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#62789C"))
 	_build_hazard()
 
 func _build_arena_bogota() -> void:
 	# Terrace of mossy stone
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(15.0, 0.5, 7.0), Color("#6D8268"))
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(15.0, 0.5, 7.0), Color("#5F8458"))
 	# Lookouts between the trees
 	_add_one_way_platform(Vector3(-5.0, 2.5, 0), Vector3(3.0, 0.3, 2.5), Color("#7D5E42"))
 	_add_one_way_platform(Vector3(5.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#7D5E42"))
@@ -485,14 +486,14 @@ func _add_one_way_platform(pos: Vector3, size: Vector3, color: Color) -> void:
 
 func _build_fighters() -> void:
 	var p1 := GameMgr.get_p1()
-	_fighter1 = _create_fighter(1, Vector3(-3.0, 1.0, 0.0), p1["accent"], p1["name"])
+	_fighter1 = _create_fighter(1, Vector3(-3.0, 1.0, 0.0), p1["accent"])
 	add_child(_fighter1)
 	_fighter1.stats = p1["stats"]
 	_apply_equipment(_fighter1, GameMgr.p1_equipment)
 	_fighter1.add_to_group("fighters")
 
 	var p2 := GameMgr.get_p2()
-	_fighter2 = _create_fighter(2, Vector3(3.0, 1.0, 0.0), p2["accent"], p2["name"])
+	_fighter2 = _create_fighter(2, Vector3(3.0, 1.0, 0.0), p2["accent"])
 	add_child(_fighter2)
 	_fighter2.stats = p2["stats"]
 	_apply_equipment(_fighter2, GameMgr.p2_equipment)
@@ -534,7 +535,7 @@ func _assign_controllers() -> void:
 		InputManager.get_controller_name(_fighter1.device_id),
 		InputManager.get_controller_name(_fighter2.device_id)])
 
-func _create_fighter(id: int, pos: Vector3, accent: Color, fighter_name: String) -> CharacterBody3D:
+func _create_fighter(id: int, pos: Vector3, accent: Color) -> CharacterBody3D:
 	var fighter: CharacterBody3D = CharacterBody3D.new()
 	fighter.set_script(FighterBaseScript)
 	fighter.player_id = id
@@ -561,20 +562,6 @@ func _create_fighter(id: int, pos: Vector3, accent: Color, fighter_name: String)
 	slash.position.y = 0.8  # The height of the hitbox
 	slash.visible = false
 	body.add_child(slash)
-
-	# Name label
-	var label := Label3D.new()
-	label.text = "P%d %s" % [id, fighter_name]
-	label.font = UI.display_font()
-	label.font_size = 52
-	label.position.y = 2.0
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = UI.P1 if id == 1 else UI.P2
-	label.outline_size = 18
-	label.outline_modulate = UI.INK
-	label.no_depth_test = true  # The scenery does not cover the name
-	label.name = "Label"
-	model_node.add_child(label)
 
 	fighter.add_child(model_node)
 
@@ -694,25 +681,36 @@ func _create_fighter(id: int, pos: Vector3, accent: Color, fighter_name: String)
 
 ## The scenery that can come between the camera and a fighter: everything but the floor and what is far behind
 func _find_occluders() -> void:
-	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+	var meshes: Array = find_children("*", "MeshInstance3D", true, false)
+	# A platform fades with its legs, beams and lights (SetKit.add_deck)
+	for body in find_children("OneWayPlatform*", "StaticBody3D", true, false):
+		var deck: MeshInstance3D = body.get_child(0)
+		var group: Array = [deck] + meshes.filter(func(mesh: MeshInstance3D) -> bool: return mesh.get_meta("deck", Vector3.INF).is_equal_approx(body.position))
+		var box: AABB = deck.global_transform * deck.get_aabb()
+		var top := AABB(box.position - Vector3(0, 0.3, 0), box.size + Vector3(0, 0.3, 0)).grow(0.1)  # With the beam under it
+		var legs := AABB(Vector3(box.position.x, 0, box.position.z), Vector3(box.size.x, box.position.y, 0.3)) if group.size() > 1 else top
+		_occluders.append([group, [top, legs]])
+		meshes = meshes.filter(func(mesh: MeshInstance3D) -> bool: return mesh not in group)
+	for mesh: MeshInstance3D in meshes:
 		var box: AABB = mesh.global_transform * mesh.get_aabb()
 		if box.end.z > -1.5 and box.end.y > 0.3 and box.size.x < 9.0 and not _hazard_antenna.is_ancestor_of(mesh):
-			_occluders.append([mesh, box.grow(0.1)])
+			_occluders.append([[mesh], [box.grow(0.1)]])
 
-## Turns translucent whatever covers a fighter, and keeps the names apart
+## Turns translucent whatever covers a fighter
 func _update_visibility(delta: float) -> void:
 	var points: Array[Vector3] = []
 	for fighter in [_fighter1, _fighter2]:
 		for height in [0.3, 0.9, 1.5, 1.8]:
 			points.append(fighter.global_position + Vector3(0, height, 0))
-	# Side by side, the name of P2 goes over the name of P1
-	var is_close: bool = absf(_fighter1.global_position.x - _fighter2.global_position.x) < 2.2 and absf(_fighter1.global_position.y - _fighter2.global_position.y) < 0.6
-	var label: Label3D = _fighter2.get_node("Model/Label")
-	label.position.y = move_toward(label.position.y, 2.32 if is_close else 2.0, delta * 3.0)
 	for occluder in _occluders:
-		var is_covering: bool = points.any(func(point: Vector3) -> bool:
-			return point.z < occluder[1].end.z and occluder[1].intersects_segment(_camera.position, point))
-		occluder[0].transparency = move_toward(occluder[0].transparency, 0.65 if is_covering else 0.0, delta * 4.0)
+		var is_covering: bool = occluder[1].any(func(box: AABB) -> bool:
+			return points.any(func(point: Vector3) -> bool: return point.z < box.end.z and box.intersects_segment(_camera.position, point)))
+		var before: float = occluder[0][0].transparency
+		var now: float = move_toward(before, OCCLUDER_FADE if is_covering else 0.0, delta * 4.0)
+		if now != before:
+			for mesh in occluder[0]:
+				mesh.transparency = now
+				mesh.set_instance_shader_parameter("faded", now / OCCLUDER_FADE)
 
 ## Crescent in front of the body (+Z), widest in the middle and fading at the tail
 func _create_slash(color: Color) -> MeshInstance3D:
@@ -752,36 +750,41 @@ func _build_lighting() -> void:
 
 	# Storm: rain particle overlay + initialize timers
 	if _weather == 2:
-		_build_storm_rain()
+		if not _look.look.has("indoor"):
+			_build_storm_rain()
 		_storm_flash_timer = randf_range(3.0, 7.0)
 
+## Streaks with the color of the arena. Most of them fall behind the fight
 func _build_storm_rain() -> void:
-	## Simple rain using GPUParticles3D with a basic ParticleProcessMaterial
 	_storm_rain = GPUParticles3D.new()
-	_storm_rain.amount = 300
-	_storm_rain.lifetime = 1.2
-	_storm_rain.position = Vector3(0, 15, 0)
-	_storm_rain.visibility_aabb = AABB(Vector3(-20, -20, -10), Vector3(40, 40, 20))
+	_storm_rain.amount = 700
+	_storm_rain.amount_ratio = VisualQuality.value("particles")
+	_storm_rain.lifetime = 1.0
+	_storm_rain.preprocess = 1.0
+	_storm_rain.position = Vector3(0, 13, -5)
+	_storm_rain.visibility_aabb = AABB(Vector3(-24, -26, -14), Vector3(48, 40, 28))
+	_storm_rain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 	var mat := ParticleProcessMaterial.new()
-	mat.direction = Vector3(0.2, -1, 0)  # Slight wind angle
-	mat.spread = 5.0
-	mat.initial_velocity_min = 18.0
-	mat.initial_velocity_max = 25.0
-	mat.gravity = Vector3(0, -15, 0)
+	mat.particle_flag_align_y = true
+	mat.direction = Vector3(0.16, -1, 0)  # Slight wind angle
+	mat.spread = 1.5
+	mat.initial_velocity_min = 20.0
+	mat.initial_velocity_max = 27.0
+	mat.gravity = Vector3.ZERO
 	mat.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
-	mat.emission_box_extents = Vector3(15, 0.5, 8)
-	mat.scale_min = 0.02
-	mat.scale_max = 0.04
+	mat.emission_box_extents = Vector3(20, 2.0, 9)
+	mat.scale_min = 0.7
+	mat.scale_max = 1.3
 	_storm_rain.process_material = mat
 
-	# Simple white mesh for rain drops (tiny stretched box)
 	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.02, 0.5, 0.02)
+	mesh.size = Vector3(0.022, 0.75, 0.022)
 	var mesh_mat := StandardMaterial3D.new()
-	mesh_mat.albedo_color = Color(0.7, 0.8, 1.0, 0.6)
+	mesh_mat.albedo_color = Color(Color(_look.look["rain"]), 0.42)
 	mesh_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	mesh_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mesh_mat.disable_fog = true
 	mesh.material = mesh_mat
 	_storm_rain.draw_pass_1 = mesh
 	add_child(_storm_rain)
@@ -921,7 +924,7 @@ func _trigger_combo(attacker: CharacterBody3D, target: CharacterBody3D) -> void:
 	# Create flash overlay
 	if _combo_flash_rect == null:
 		var canvas := CanvasLayer.new()
-		canvas.layer = 20
+		canvas.layer = 14  # Under the HUD, that stays readable
 		add_child(canvas)
 		_combo_flash_rect = ColorRect.new()
 		_combo_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)

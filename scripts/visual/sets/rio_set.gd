@@ -13,6 +13,7 @@ func _build() -> void:
 	_near_houses()
 	_court()
 	_below()
+	_alley()
 	_platforms()
 	_sky_life()
 
@@ -191,17 +192,40 @@ func _below() -> void:
 	add(k, 0.5)
 	add_glow(glass, by_weather(0.4, 1.0, 0.8))
 
+## Down at both sides of the court: an alley with stairs between low roofs. Seen when the camera goes far
+func _alley() -> void:
+	var k := MeshKit.new()
+	k.use(Color("#CFC4B2"), MeshKit.CONCRETE).box(Vector3(46.0, 0.4, 12.0), at(Vector3(0, -9.9, 3.0)), 0.0)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 71
+	for side: float in [-1.0, 1.0]:
+		for step in 14:  # Steps up to the hill
+			k.use(Color("#E0D6C4") if step % 2 else Color("#C9BBA6"), MeshKit.CONCRETE).box(Vector3(1.7, 0.3, 0.55), at(Vector3(side * 8.7, -9.6 + step * 0.3, 2.2 - step * 0.5)), 0.03)
+		k.use(Color("#3F8FC0"), MeshKit.METAL).tube([Vector3(side * 9.6, -8.7, 2.2), Vector3(side * 9.6, -4.7, -4.4)], [0.05], 5)
+		for house in 7:
+			var x := side * (11.4 + (house % 4) * 3.0)
+			var z := 3.2 - (house / 4) * 3.4 + rng.randf_range(-0.3, 0.3)
+			var top := -6.9 + (house % 3) * 0.8 + (house / 4) * 1.1
+			var wall := Color(WALLS[(house * 3 + int(side > 0.0) * 5) % 12])
+			k.use(wall, MeshKit.BRICK if house % 3 == 0 else MeshKit.PAINT).box(Vector3(2.7, top + 10.0, 2.9), at(Vector3(x, (top - 10.0) / 2.0, z)), 0.03)
+			k.use(Color("#D9CDB8"), MeshKit.CONCRETE).box(Vector3(2.9, 0.16, 3.1), at(Vector3(x, top, z)), 0.03)
+			k.use(Color("#F4EFE2"), MeshKit.WOOD).box(Vector3(0.8, 0.9, 0.1), at(Vector3(x - 0.5, top - 1.2, z + 1.48)), 0.02)
+			k.use(Color("#35607E"), MeshKit.PLASTIC).box(Vector3(0.6, 0.7, 0.1), at(Vector3(x - 0.5, top - 1.2, z + 1.51)), 0.0)
+			k.use(Color(WALLS[(house * 5 + 2) % 12]), MeshKit.WOOD).box(Vector3(0.7, 1.7, 0.1), at(Vector3(x + 0.6, top - 1.7, z + 1.48)), 0.02)
+			match house % 3:
+				0:
+					k.use(Color("#2E86D8"), MeshKit.PLASTIC).cyl(0.5, 0.75, at(Vector3(x + 0.5, top + 0.46, z - 0.4)), 9, 0.58)
+				1:
+					k.use(Color("#B9C2C6"), MeshKit.CORRUGATED).box(Vector3(2.0, 0.08, 1.7), at(Vector3(x, top + 0.7, z), Vector3(8, 0, 0)), 0.0)
+				2:
+					for cloth in 4:
+						k.use(Color(WALLS[cloth * 2 + 1]), MeshKit.FABRIC).box(Vector3(0.42, 0.5, 0.03), at(Vector3(x - 0.9 + cloth * 0.6, top + 0.75, z)), 0.0)
+	add_far(k, 0.4)
+
 func _platforms() -> void:
 	# Each roof stands on the wall of its own house, behind it, and on iron brackets
-	var s := MeshKit.new()
 	for deck: Array in [[Vector3(-4.5, 1.5, 0), Vector2(3.0, 3.0), "#F3E3C4"], [Vector3(4.5, 1.0, 0), Vector2(2.5, 2.5), "#F3E3C4"], [Vector3(-1.5, 2.8, 0), Vector2(2.5, 2.5), "#E9C9A8"], [Vector3(2.0, 3.5, 0), Vector2(2.0, 2.0), "#C9D6DC"]]:
-		s.use(Color(deck[2]), MeshKit.METAL)
-		legs(s, deck[0], deck[1], 0.11)
-	add_support(s)
-	var edge := MeshKit.new().use(Color("#FFF7E6"), MeshKit.PAINT)
-	for deck: Array in [[-4.5, 1.5, 3.0, 1.5], [4.5, 1.0, 2.5, 1.25], [-1.5, 2.8, 2.5, 1.25], [2.0, 3.5, 2.0, 1.0]]:
-		edge.box(Vector3(deck[2], 0.07, 0.04), at(Vector3(deck[0], deck[1] + 0.09, deck[3] + 0.02)), 0.0)
-	add(edge).set_meta("support", true)
+		add_deck(deck[0], deck[1], Color(deck[2]), 0.11, Color("#FFF7E6"))
 
 func _sky_life() -> void:
 	for i in 4:

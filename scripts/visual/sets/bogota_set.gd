@@ -3,8 +3,8 @@ extends SetKit
 ## A stone terrace in the cloud forest, at a cold dawn: a sea of clouds below, three ranges of mountains, a waterfall
 ## and a white sanctuary on the crest.
 
-const PUFF := preload("res://scripts/visual/shaders/fx_chunk.gdshader")
-const MOSS: Array[Color] = [Color("#4E7A3E"), Color("#6B9A48"), Color("#86AE54"), Color("#3E6638")]
+const PUFF := preload("res://scripts/visual/shaders/puff.gdshader")
+const MOSS: Array[Color] = [Color("#3C8038"), Color("#5FA83A"), Color("#8CC242"), Color("#2A6236")]
 const FLOWERS: Array[Color] = [Color("#E858A8"), Color("#B06BE8"), Color("#FF9A3C"), Color("#FFE06A"), Color("#FFFFFF")]
 
 var _clouds: Array[MultiMeshInstance3D] = []
@@ -33,12 +33,19 @@ func _cloud_sea() -> void:
 	rng.seed = 40
 	var material := ShaderMaterial.new()
 	material.shader = PUFF
-	material.set_shader_parameter("glow", by_weather(0.06, 0.08, 0.08))
-	var tones: Array[Color] = [Color("#FFE9D0"), Color("#F7CFB4"), Color("#C9D9E6"), Color("#A9C2D8")]
+	var tones: Array[Color] = [Color("#F0F9FB"), Color("#D8EFF5"), Color("#C2E3ED"), Color("#ACD7E4")]
+	var shade := Color("#5FA3BC")
+	var base := Color("#C6E2EA")
 	if weather == 1:
-		tones = [Color("#7F93C4"), Color("#6A80B4"), Color("#93A6D2"), Color("#5C70A4")]
+		tones = [Color("#7F9BD2"), Color("#6A86C2"), Color("#93ACDC"), Color("#5C76AE")]
+		shade = Color("#2C4078")
+		base = Color("#1E2E5E")
 	elif weather == 2:
-		tones = [Color("#8E98A4"), Color("#7C8794"), Color("#A0A9B2"), Color("#6C7884")]
+		tones = [Color("#93A0AC"), Color("#808D9A"), Color("#A4AFB8"), Color("#6E7B88")]
+		shade = Color("#454F5C")
+		base = Color("#3E4854")
+	material.set_shader_parameter("shade", shade)
+	material.set_shader_parameter("base", base)
 	var puff := MeshKit.new().ball(1.0, Vector3.ZERO, 8).mesh()
 	for layer: Array in [[-12.0, -4.6, 46, 3.1, 26.0], [-30.0, -5.2, 64, 4.8, 46.0], [-62.0, -5.6, 54, 9.0, 90.0], [7.0, -5.2, 34, 2.7, 22.0]]:
 		var places: Array[Transform3D] = []
@@ -47,13 +54,19 @@ func _cloud_sea() -> void:
 			var place := Vector3(rng.randf_range(-layer[4], layer[4]), layer[1] + rng.randf_range(-0.5, 0.5), layer[0] + rng.randf_range(-1.0, 1.0) * absf(layer[0]) * 0.34)
 			places.append(Transform3D(Basis.from_scale(Vector3(size * 1.6, size * 0.85, size * 1.15)), place))
 		_clouds.append(add_crowd(puff, places, tones, material, true))
-	add_ground(-7.6, tones[3], MeshKit.PLASTIC, 0.05)
+	var floor_ := MeshInstance3D.new()
+	floor_.mesh = PlaneMesh.new()
+	floor_.mesh.size = Vector2(420, 260)
+	floor_.position = Vector3(0, -6.6, -60.0)
+	floor_.material_override = material
+	floor_.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(floor_)
 
 func _sanctuary() -> void:
 	# White church with one bell tower, alone on a peak to the left, and the cable that climbs to it
 	var peak := func(t: float) -> float: return 1.0 + hump(t, 0.5, 0.17, 15.0) + hump(t, 0.32, 0.12, 5.0)
-	add_ridge(-74.0, 46.0, 14.0, -9.0, peak, "#2E5640", "#54804C", 0.0, 24, 60).position.x = -31.0
-	var o := Vector3(-31.0, 6.4, -73.4)
+	add_ridge(-74.0, 46.0, 14.0, -9.0, peak, "#2E5640", "#54804C", 0.0, 24, 60).position.x = -25.0
+	var o := Vector3(-25.0, 6.4, -73.4)
 	var k := MeshKit.new().use(Color("#FBF6EA"), MeshKit.CONCRETE)
 	k.box(Vector3(5.2, 2.6, 3.0), at(o + Vector3(0.6, 1.3, 0)), 0.05).box(Vector3(1.7, 5.2, 1.7), at(o + Vector3(-2.7, 2.6, 0.4)), 0.05)
 	k.use(Color("#B4563A"), MeshKit.CORRUGATED).box(Vector3(5.4, 0.14, 2.0), at(o + Vector3(0.6, 2.95, 0.85), Vector3(26, 0, 0)), 0.0).box(Vector3(5.4, 0.14, 2.0), at(o + Vector3(0.6, 2.95, -0.85), Vector3(-26, 0, 0)), 0.0)
@@ -203,20 +216,16 @@ func _plants() -> void:
 
 func _lookouts() -> void:
 	# Trunks with a fork behind each platform, tied with rope
-	var s := MeshKit.new()
 	for deck: Array in [[Vector3(-5.0, 2.5, 0), Vector2(3.0, 2.5)], [Vector3(5.0, 3.0, 0), Vector2(3.0, 2.5)], [Vector3(0.0, 4.5, 0), Vector2(2.5, 2.0)]]:
-		s.use(Color("#6A5240"), MeshKit.WOOD)
-		legs(s, deck[0], deck[1], 0.15)
-		s.use(Color("#D9C08A"), MeshKit.FABRIC)
-		for x: float in [-1.0, 1.0]:
-			s.box(Vector3(0.20, 0.16, 0.20), at(Vector3(deck[0].x + x * (deck[1].x / 2.0 - 0.15), deck[0].y - 0.32, deck[0].z - deck[1].y / 2.0 + 0.12)), 0.02)
-	add_support(s, 0.6)
-	var k := MeshKit.new()
-	for deck: Array in [[-5.0, 2.5, 3.0, 1.25], [5.0, 3.0, 3.0, 1.25], [0.0, 4.5, 2.5, 1.0]]:  # Moss on the edge
-		for i in 5:
-			k.use(MOSS[i % 3], MeshKit.FOLIAGE).ball(0.16, Vector3(deck[0] - deck[2] * 0.42 + i * deck[2] * 0.21, deck[1] - 0.10, deck[3] - 0.12), 6, Vector3(1.6, 0.6, 1.0))
-	add(k, 0.8).set_meta("support", true)
+		add_deck(deck[0], deck[1], Color("#6A4A34"), 0.15, Color.TRANSPARENT, 0.0, MeshKit.WOOD, _ropes_and_moss.bind(deck[0], deck[1]))
 	add_tower(Vector3(1.6, -0.6, -11.0), 9.5, 0.42, 0.6)
+
+func _ropes_and_moss(k: MeshKit, center: Vector3, size: Vector2) -> void:
+	k.use(Color("#D9C08A"), MeshKit.FABRIC)
+	for x: float in [-1.0, 1.0]:
+		k.box(Vector3(0.20, 0.16, 0.20), at(center + Vector3(x * (size.x / 2.0 - 0.15), -0.32, 0.12 - size.y / 2.0)), 0.02)
+	for i in 5:
+		k.use(MOSS[i % 3], MeshKit.FOLIAGE).ball(0.16, center + Vector3((i - 2) * size.x * 0.21, -0.10, size.y / 2.0 - 0.12), 6, Vector3(1.6, 0.6, 1.0))
 
 func _animate(t: float) -> void:
 	for i in _clouds.size():

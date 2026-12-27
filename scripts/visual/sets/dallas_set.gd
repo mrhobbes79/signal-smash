@@ -211,7 +211,8 @@ func _underfloor() -> void:
 	k.use(Color("#101828"), MeshKit.PLASTIC).box(Vector3(16.0, 3.2, 0.2), at(Vector3(0, -2.1, 1.4)), 0.0)
 	k.use(Color("#8494AC"), MeshKit.METAL)
 	for i in 11:
-		k.cyl(0.07, 1.5, at(Vector3(-7.8 + i * 1.56, -1.25, 3.7)), 6).box(Vector3(0.36, 0.05, 0.36), at(Vector3(-7.8 + i * 1.56, -1.98, 3.7)), 0.0)
+		k.cyl(0.07, 1.5, at(Vector3(-7.8 + i * 1.56, -1.25, 3.7)), 6)
+	k.box(Vector3(16.2, 0.24, 3.2), at(Vector3(0, -2.1, 2.6)), 0.04)
 	k.use(Color("#3F86D9"), MeshKit.PAINT).tube([Vector3(-8.0, -1.05, 2.6), Vector3(8.0, -1.05, 2.6)], [0.22], 8)
 	k.use(Color("#D8433A"), MeshKit.PAINT).tube([Vector3(-8.0, -1.62, 2.7), Vector3(8.0, -1.62, 2.7)], [0.17], 8)
 	k.use(Color("#C8D4E4"), MeshKit.METAL)
@@ -220,26 +221,31 @@ func _underfloor() -> void:
 	for cable in 6:
 		k.use([Color("#2F86FF"), Color("#FF8A2E"), Color("#3FD07A"), Color("#FFD23F"), Color("#E8506A"), Color("#35E8FF")][cable], MeshKit.PLASTIC)
 		k.cable(Vector3(-8.0, -0.62 - (cable % 2) * 0.09, 3.1 + cable * 0.09), Vector3(8.0, -0.62 - (cable % 2) * 0.09, 3.1 + cable * 0.09), 0.14, 0.04, 14)
-	k.use(Color("#2A3852"), MeshKit.TILE).box(Vector3(46.0, 0.4, 22.0), at(Vector3(0, -2.2, 9.0)), 0.0)
-	k.use(Color("#1C2638"), MeshKit.METAL).box(Vector3(12.0, 3.0, 9.0), at(Vector3(14.4, -1.9, 0)), 0.0).box(Vector3(12.0, 3.0, 9.0), at(Vector3(-14.4, -1.9, 0)), 0.0)
+	# Bases of the coolers, only behind the fight: at the sides of the floor there is nothing to stand on
+	k.use(Color("#1C2638"), MeshKit.METAL)
+	for side: float in [-1.0, 1.0]:
+		k.box(Vector3(8.0, 9.0, 14.0), at(Vector3(side * 13.0, -5.0, -9.3)), 0.0)
+	# The hall goes on far below
+	k.use(Color("#1E2C46"), MeshKit.TILE).box(Vector3(60.0, 0.4, 34.0), at(Vector3(0, -11.0, 2.0)), 0.0)
+	k.use(Color("#26344C"), MeshKit.METAL)
+	for side: float in [-1.0, 1.0]:
+		for row in 2:
+			for i in 5:
+				k.box(Vector3(1.9, 2.6, 1.2), at(Vector3(side * (10.5 + i * 2.3), -9.5, -1.0 + row * 4.0)), 0.04)
+	for i in 5:
+		k.cyl(0.24, 9.0, at(Vector3(-7.2 + i * 3.6, -6.5, 2.2)), 8)
 	add(k)
 	var light := MeshKit.new().use(CYAN, MeshKit.PLASTIC)
-	for x: float in [-9.0, 0.0, 9.0]:  # Guides on the lower floor
-		light.box(Vector3(0.08, 0.02, 9.0), at(Vector3(x, -1.99, 9.5)), 0.0)
+	for side: float in [-1.0, 1.0]:  # Lights of the racks far below
+		for row in 2:
+			light.box(Vector3(11.0, 0.08, 0.08), at(Vector3(side * 15.1, -8.2, -0.38 + row * 4.0)), 0.0)
 	light.box(Vector3(15.8, 0.05, 0.05), at(Vector3(0, -0.55, 3.86)), 0.0).box(Vector3(15.8, 0.04, 0.05), at(Vector3(0, -1.96, 2.1)), 0.0)
 	add_glow(light, 2.4)
 
 func _cabinets() -> void:
 	# What holds the platforms: open frames, with their batteries behind the fight
-	var s := MeshKit.new()
 	for deck: Array in [[Vector3(-5.0, 1.5, 0), Vector2(2.5, 3.0)], [Vector3(5.0, 1.5, 0), Vector2(2.5, 3.0)], [Vector3(0.0, 3.0, 0), Vector2(3.0, 2.5)]]:
-		s.use(Color("#8494AC"), MeshKit.METAL)
-		legs(s, deck[0], deck[1], 0.10)
-	add_support(s)
-	var edge := MeshKit.new().use(CYAN, MeshKit.PLASTIC)
-	for deck: Array in [[-5.0, 1.5, 2.5, 1.5], [5.0, 1.5, 2.5, 1.5], [0.0, 3.0, 3.0, 1.25]]:
-		edge.box(Vector3(deck[2] - 0.1, 0.05, 0.03), at(Vector3(deck[0], deck[1], deck[3] + 0.02)), 0.0)
-	add_glow(edge, 2.4).set_meta("support", true)
+		add_deck(deck[0], deck[1], Color("#8494AC"), 0.10, Color("#8CF4FF"), 2.6)
 
 ## Far lightning, dim with reduced motion. It counts for the limit of flashes
 func _animate(_t: float) -> void:

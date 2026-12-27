@@ -152,6 +152,18 @@ func strip(a: Vector3, b: Vector3, half_a: Vector3, half_b: Vector3) -> MeshKit:
 		_quad(points, [normal, normal, normal, normal], Color(tint, 1.0), (a + b) / 2.0 - normal)
 	return self
 
+## Umbrella: one closed cone of eight wedges with alternate colors, seen from both sides, and its hem
+func parasol(top: Vector3, radius: float, height: float, color: Color, other: Color) -> MeshKit:
+	for q in 8:
+		var a := top + Vector3(cos(TAU * q / 8.0) * radius, -height, sin(TAU * q / 8.0) * radius)
+		var b := top + Vector3(cos(TAU * (q + 1) / 8.0) * radius, -height, sin(TAU * (q + 1) / 8.0) * radius)
+		var up := (b - top).cross(a - top).normalized()
+		tint = color if q % 2 else other
+		for side: float in [1.0, -1.0]:
+			_tri([top, a, b], [up * side, up * side, up * side], Color(tint, 1.0), (top + a + b) / 3.0 - up * side)
+		strip((a + b) / 2.0, (a + b) / 2.0 - Vector3(0, height * 0.22, 0), (b - a) / 2.0, (b - a) / 2.0)
+	return self
+
 ## Hanging cable between two points with real sag
 func cable(a: Vector3, b: Vector3, sag: float, r := 0.02, seg := 14) -> MeshKit:
 	var p := PackedVector3Array()

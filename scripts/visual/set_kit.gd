@@ -3,7 +3,7 @@ extends Node3D
 ## Base of the scenery of every arena: far and near layers, supports, lights and what moves.
 ## No collision here: platforms and hazard stay in fight_test.gd.
 ## Rule for every set: nothing taller than LOW in front of FRONT, so no prop ever covers a fighter. tools/visual/checks.gd
-## measures it vertex by vertex. Only what holds a platform may break it: see support().
+## measures it vertex by vertex. Only what holds a platform may break it: see add_deck().
 
 const RIDGE := preload("res://scripts/visual/shaders/ridge.gdshader")
 const SKYLINE := preload("res://scripts/visual/shaders/skyline.gdshader")
@@ -58,6 +58,14 @@ func _animate(_t: float) -> void:
 func by_weather(day: float, night: float, storm: float) -> float:
 	return [day, night, storm][weather]
 
+## A color of the day as it looks in this weather. For wide surfaces, that would stay bright at night
+func tone(day: Color) -> Color:
+	if weather == 1:
+		return day.lerp(Color("#16244E"), 0.62)
+	if weather == 2:
+		return day.lerp(Color("#5E6B78"), 0.45).darkened(0.18)
+	return day
+
 # ─── Pieces ─────────────────────────────────────────────────────────────
 
 static func at(position: Vector3, degrees := Vector3.ZERO) -> Transform3D:
@@ -95,9 +103,26 @@ func add_cloth(kit: MeshKit, sway: float, tiles := 0.8) -> MeshInstance3D:
 	_cloths.append([node, sway])
 	return node
 
-## Legs and beams under the platforms: the only thing allowed in front of FRONT
-func add_support(kit: MeshKit, tiles := 0.4) -> void:
-	add(kit, tiles).set_meta("support", true)
+## What holds a platform: legs, beams and the trim of its four edges. One mesh each per platform, so they fade with it
+## when it covers a fighter (see _find_occluders in fight_test.gd). The only thing allowed in front of FRONT.
+## With `energy` the trim is a light. `more` adds pieces to the support.
+func add_deck(center: Vector3, size: Vector2, frame: Color, thickness := 0.12, trim := Color.TRANSPARENT, energy := 0.0,
+		surface := MeshKit.METAL, more := Callable()) -> void:
+	var kit := MeshKit.new().use(frame, surface)
+	legs(kit, center, size, thickness)
+	if more.is_valid():
+		more.call(kit)
+	add(kit, 0.5).set_meta("deck", center)
+	if trim.a == 0.0:
+		return
+	var x := size.x / 2.0 + 0.02
+	var z := size.y / 2.0 + 0.02
+	var edge := MeshKit.new().use(trim, MeshKit.PLASTIC)
+	for side: float in [-1.0, 1.0]:
+		edge.box(Vector3(size.x, 0.06, 0.04), at(center + Vector3(0, 0.03, side * z)), 0.0)
+		edge.box(Vector3(0.04, 0.06, size.y), at(center + Vector3(side * x, 0.03, 0)), 0.0)
+	var node := add_glow(edge, energy) if energy > 0.0 else add(edge)
+	node.set_meta("deck", center)
 
 func spin(node: Node3D, axis: Vector3, speed: float) -> void:
 	_spinners.append([node, axis, speed])

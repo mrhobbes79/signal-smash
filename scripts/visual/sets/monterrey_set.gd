@@ -201,10 +201,8 @@ func _roof() -> void:
 			[0.035], 5)
 		add(t, 0.6)
 	# steel legs and braces under the side platforms, so they stop floating
-	var s := MeshKit.new().use(Color("#7A4A38"), MeshKit.METAL)
 	for px: float in [-5.0, 5.0]:
-		legs(s, Vector3(px, 2.0, 0), Vector2(3.5, 3.0))
-	add_support(s)
+		add_deck(Vector3(px, 2.0, 0), Vector2(3.5, 3.0), Color("#7A4A38"))
 
 func _towers() -> void:
 	add_tower(Vector3(-6.0, 0, -3.3), 6.4)

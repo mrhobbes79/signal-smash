@@ -231,25 +231,15 @@ func _beach() -> void:
 	for u: Array in [[-6.2, 7.2, "#FF6FA8"], [5.6, 6.6, "#58D3D9"], [10.6, 7.8, "#FFD66B"], [-11.2, 6.4, "#FF8A3A"]]:  # Umbrellas, seen from above
 		var o := Vector3(u[0], -3.1, u[1])
 		k.use(Color("#F7F0EA"), MeshKit.PLASTIC).cyl(0.05, 2.2, at(o + Vector3(0, 1.0, 0)), 5)
-		for q in 8:
-			k.use(Color(u[2]) if q % 2 else Color("#FFF6F0"), MeshKit.FABRIC)
-			var a := TAU * q / 8.0
-			var b := TAU * (q + 1) / 8.0
-			k.tube([o + Vector3(cos((a + b) / 2.0) * 0.25, 2.08, sin((a + b) / 2.0) * 0.25), o + Vector3(cos((a + b) / 2.0) * 1.15, 1.72, sin((a + b) / 2.0) * 1.15)], [0.10, 0.44], 4)
+		k.use(Color.WHITE, MeshKit.FABRIC).parasol(o + Vector3(0, 2.15, 0), 1.5, 0.62, Color(u[2]), Color("#FFF6F0"))
 	for towel: Array in [[-3.6, 6.6, "#58D3D9", 14.0], [2.9, 7.2, "#FF8AB4", -20.0], [8.2, 6.2, "#FFD66B", 8.0], [-8.8, 7.6, "#A06BFF", -12.0]]:
 		k.use(Color(towel[2]), MeshKit.FABRIC).box(Vector3(0.9, 0.04, 1.8), at(Vector3(towel[0], -1.21, towel[1]), Vector3(0, towel[3], 0)), 0.0)
 		k.use(Color("#FFF6F0"), MeshKit.FABRIC).box(Vector3(0.92, 0.05, 0.2), at(Vector3(towel[0], -1.205, towel[1]), Vector3(0, towel[3], 0)), 0.0)
 	add(k, 0.4)
 
 func _platforms() -> void:
-	var s := MeshKit.new().use(Color("#FFF1EA"), MeshKit.METAL)
-	legs(s, Vector3(-5.0, 1.5, 0), Vector2(3.5, 3.0), 0.12)
-	legs(s, Vector3(5.0, 2.5, 0), Vector2(4.0, 3.5), 0.14)
-	add_support(s)
-	var neon := MeshKit.new().use(CYAN, MeshKit.PLASTIC)
-	neon.tube([Vector3(-6.7, 1.38, 1.52), Vector3(-3.3, 1.38, 1.52)], [0.035], 5)
-	neon.use(PINK, MeshKit.PLASTIC).tube([Vector3(3.05, 2.38, 1.77), Vector3(6.95, 2.38, 1.77)], [0.035], 5)
-	add_glow(neon, 1.9).set_meta("support", true)
+	add_deck(Vector3(-5.0, 1.5, 0), Vector2(3.5, 3.0), Color("#FFF1EA"), 0.12, CYAN, 1.9)
+	add_deck(Vector3(5.0, 2.5, 0), Vector2(4.0, 3.5), Color("#FFF1EA"), 0.14, PINK, 1.9)
 
 func _animate(t: float) -> void:
 	_ship.position.x = -27.0 + fmod(t * 0.12, 14.0)
