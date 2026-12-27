@@ -206,9 +206,9 @@ func _build_arena_dallas() -> void:
 	# Raised floor of the machine hall
 	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(16.0, 0.5, 8.0), Color("#3A4A62"))
 	# Tops of three cabinets
-	_add_one_way_platform(Vector3(-5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#62789C"))
-	_add_one_way_platform(Vector3(5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#62789C"))
-	_add_one_way_platform(Vector3(0.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#62789C"))
+	_add_one_way_platform(Vector3(-5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#B4C8E8"))
+	_add_one_way_platform(Vector3(5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#B4C8E8"))
+	_add_one_way_platform(Vector3(0.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#B4C8E8"))
 	_build_hazard()
 
 func _build_arena_bogota() -> void:

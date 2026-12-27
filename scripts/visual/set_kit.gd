@@ -118,9 +118,9 @@ func add_deck(center: Vector3, size: Vector2, frame: Color, thickness := 0.12, t
 	var x := size.x / 2.0 + 0.02
 	var z := size.y / 2.0 + 0.02
 	var edge := MeshKit.new().use(trim, MeshKit.PLASTIC)
-	for side: float in [-1.0, 1.0]:
-		edge.box(Vector3(size.x, 0.06, 0.04), at(center + Vector3(0, 0.03, side * z)), 0.0)
-		edge.box(Vector3(0.04, 0.06, size.y), at(center + Vector3(side * x, 0.03, 0)), 0.0)
+	for side: float in [-1.0, 1.0]:  # A hair over the top, or it would hide the two far edges
+		edge.box(Vector3(size.x, 0.06, 0.04), at(center + Vector3(0, 0.14, side * z)), 0.0)
+		edge.box(Vector3(0.04, 0.06, size.y), at(center + Vector3(side * x, 0.14, 0)), 0.0)
 	var node := add_glow(edge, energy) if energy > 0.0 else add(edge)
 	node.set_meta("deck", center)
 
