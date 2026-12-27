@@ -124,13 +124,13 @@ class _PauseDraw extends Control:
 
 	func _draw_controls(s: Vector2) -> void:
 		UI.header(self, LocaleManager.t("PAUSE_CONTROLS"))
-		UI.panel(self, Rect2(200, 170, s.x - 430, 760), UI.CYAN)
+		UI.panel(self, Rect2(200, 170, s.x - 330, 760), UI.CYAN)
 		var columns: Array[float] = [270.0, 780.0, 1130.0, 1480.0]
 		var colors: Array[Color] = [UI.SUN, UI.P1, UI.P2, UI.TEXT]
 		for c in range(1, 4):
-			UI.title(self, Vector2(columns[c], 250), ["", "P1", "P2", LocaleManager.t("PAD_NAME")][c], 44, colors[c], HORIZONTAL_ALIGNMENT_LEFT, 310)
+			UI.title(self, Vector2(columns[c], 250), ["", "P1", "P2", LocaleManager.t("PAD_NAME")][c], 44, colors[c], HORIZONTAL_ALIGNMENT_LEFT, 280)
 		for r in range(menu.CONTROLS.size()):
 			for c in range(4):
 				UI.text(self, Vector2(columns[c], 340 + r * 86), LocaleManager.t(menu.CONTROLS[r][c]), 34, colors[c],
-					HORIZONTAL_ALIGNMENT_LEFT, 480 if c == 0 else 320)
+					HORIZONTAL_ALIGNMENT_LEFT, 480 if c == 0 else 280)
 		UI.footer(self, [[LocaleManager.t("PAUSE_BACK"), UI.TEXT]])
