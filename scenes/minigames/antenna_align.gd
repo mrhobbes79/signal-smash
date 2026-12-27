@@ -258,11 +258,10 @@ func _update_player(pid: int, delta: float) -> void:
 		# Flash the dish color briefly
 		if dish and dish.get_child_count() > 0:
 			var dish_mesh: MeshInstance3D = dish.get_child(0) as MeshInstance3D
-			if dish_mesh and dish_mesh.material_override:
-				var mat: StandardMaterial3D = dish_mesh.material_override as StandardMaterial3D
+			if dish_mesh:
+				var tint := Color("#E2E8F0")
 				if is_locked:
-					mat.albedo_color = Color("#22C55E")
+					tint = Color("#22C55E")
 				elif dbm > -55.0:
-					mat.albedo_color = Color("#F59E0B")
-				else:
-					mat.albedo_color = Color("#E2E8F0")
+					tint = Color("#F59E0B")
+				dish_mesh.set_instance_shader_parameter("tint", tint)  # The material is shared

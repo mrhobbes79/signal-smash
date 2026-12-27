@@ -103,6 +103,16 @@ func _ready() -> void:
 	await frames(6)
 	ok(not get_tree().paused, "START resumes")
 
+	# Effects are reused: hits, landings and a KO add no nodes
+	var nodes: int = fight.find_children("*", "", true, false).size()
+	for i in 12:
+		fight._visual.hit(Vector3.ZERO, fight._fighter1)
+		fight._visual.fx.dust(Vector3.ZERO, Color.WHITE, 1.0)
+		fight._visual.fx.ko(Vector3.ZERO, Color.WHITE)
+		fight._visual.specials.play(GameMgr.get_p1()["name"], fight._fighter1, fight._fighter2, Color.WHITE)
+		await frames(3)
+	ok(fight.find_children("*", "", true, false).size() == nodes, "effects create no nodes (%d)" % nodes)
+
 	# Reduced motion
 	fight._camera_push = 0.0
 	fight._camera_shake_strength = 0.0
