@@ -21,18 +21,13 @@ LOADOUT_P1,P1: W/S slot | A/D equip | SPACE ready,P1: W/S ranura | A/D equipar |
 LOADOUT_P2,P2: UP/DOWN slot | LEFT/RIGHT equip | SHIFT ready,P2: ARRIBA/ABAJO ranura | IZQ/DER equipar | SHIFT listo,P2: CIMA/BAIXO slot | ESQ/DIR equipar | SHIFT pronto
 FIGHT_SIGNAL,Signal,Señal,Sinal
 FIGHT_DAMAGE,Damage,Daño,Dano
-FIGHT_STATE,State,Estado,Estado
-FIGHT_RESET,Reset fighters,Reiniciar peleadores,Reiniciar lutadores
-FIGHT_TAB_SPECTATOR,TAB = NOC Dashboard Spectator,TAB = Espectador Panel NOC,TAB = Espectador Painel NOC
-FIGHT_CONTROLS_P1,P1: WASD move | SPACE jump | J attack,P1: WASD mover | ESPACIO saltar | J atacar,P1: WASD mover | ESPAÇO pular | J atacar
-FIGHT_CONTROLS_P2,P2: Arrows move | Shift jump | Ctrl/L attack,P2: Flechas mover | Shift saltar | Ctrl/L atacar,P2: Setas mover | Shift pular | Ctrl/L atacar
 LINK_DOWN,LINK DOWN,ENLACE CAÍDO,LINK CAIU
 FULL_SIGNAL,FULL SIGNAL ACHIEVED,SEÑAL COMPLETA LOGRADA,SINAL COMPLETO ALCANÇADO
 FIVE_NINES,FIVE NINES!,CINCO NUEVES!,CINCO NOVES!
 NOC_DASHBOARD,NOC DASHBOARD,PANEL NOC,PAINEL NOC
 NOC_UPTIME,UPTIME,TIEMPO ACTIVO,TEMPO ATIVO
-NOC_PKT_LOSS,PKT LOSS,PÉRDIDA PKT,PERDA PKT
-NOC_THROUGHPUT,THROUGHPUT,RENDIMIENTO,THROUGHPUT
+NOC_PKT_LOSS,PACKET LOSS,PAQUETES PERDIDOS,PACOTES PERDIDOS
+NOC_THROUGHPUT,THROUGHPUT,VELOCIDAD,VELOCIDADE
 NOC_LATENCY,LATENCY,LATENCIA,LATÊNCIA
 NOC_ROUND,ROUND,RONDA,RODADA
 CONF_PRESS_START,PRESS ENTER TO START THE DEMO,PRESIONA ENTER PARA INICIAR LA DEMO,PRESSIONE ENTER PARA INICIAR A DEMO
@@ -88,3 +83,21 @@ CONF_START_HELP,ENTER Start   |   ESC Back to menu,ENTER Iniciar   |   ESC Volve
 CONF_WINS,%s WINS!,¡GANA %s!,%s VENCE!
 CONF_NEXT,"Next: %s, %s vs %s","Sigue: %s, %s vs %s","A seguir: %s, %s vs %s"
 CONF_SCORE,Score: %d,Puntos: %d,Pontos: %d
+HUD_KEYS,ESC / START  Pause   |   TAB  NOC panel,ESC / START  Pausa   |   TAB  Panel NOC,ESC / START  Pausa   |   TAB  Painel NOC
+HUD_COMBO_READY,FULL SIGNAL! PRESS %s,¡SEÑAL COMPLETA! PRESIONA %s,SINAL COMPLETO! APERTE %s
+CALLOUT_CRITICAL,SIGNAL CRITICAL!,¡SEÑAL CRÍTICA!,SINAL CRÍTICO!
+CALLOUT_1,MASSIVE SIGNAL DROP!,¡CAÍDA BRUTAL DE SEÑAL!,QUEDA BRUTAL DE SINAL!
+CALLOUT_2,CRITICAL INTERFERENCE!,¡INTERFERENCIA CRÍTICA!,INTERFERÊNCIA CRÍTICA!
+CALLOUT_3,WHAT A HIT!,¡QUÉ GOLPAZO!,QUE PANCADA!
+CALLOUT_4,BANDWIDTH CRUSHED!,¡ANCHO DE BANDA APLASTADO!,BANDA ESMAGADA!
+CALLOUT_5,PACKET STORM!,¡TORMENTA DE PAQUETES!,TEMPESTADE DE PACOTES!
+CALLOUT_6,SIGNAL SHREDDED!,¡SEÑAL HECHA TRIZAS!,SINAL EM PEDAÇOS!
+COMMENT_HIT_1,Ouch! {name} loses {damage}% of signal!,¡Auch! ¡{name} pierde {damage}% de señal!,Ai! {name} perde {damage}% de sinal!
+COMMENT_HIT_2,Direct hit on {name}! Clean as a new channel!,¡Golpe directo a {name}! ¡Limpio como canal nuevo!,Golpe direto em {name}! Limpo como canal novo!
+COMMENT_HIT_3,{name} drops {damage}% of the packets in one shot!,¡{name} tira {damage}% de los paquetes de un golpe!,{name} perde {damage}% dos pacotes de uma vez!
+COMMENT_HIT_4,{rival} is jamming {name}'s frequency!,¡{rival} le satura la frecuencia a {name}!,{rival} congestiona a frequência de {name}!
+COMMENT_HIT_5,{name} just got rebooted! {damage}% damage!,¡A {name} lo reiniciaron! ¡{damage}% de daño!,{name} foi reiniciado! {damage}% de dano!
+COMMENT_CRITICAL_1,{name} is hanging by one bar of signal!,¡A {name} le queda una rayita de señal!,{name} está com um pontinho de sinal!
+COMMENT_CRITICAL_2,One more hit and {name} goes offline!,¡Un golpe más y {name} se desconecta!,Mais um golpe e {name} fica offline!
+COMMENT_KO_1,{name} is offline! {rival} takes the round!,¡{name} fuera de línea! ¡{rival} se lleva la ronda!,{name} offline! {rival} leva a rodada!
+COMMENT_KO_2,Zero bars for {name}! {rival} dominates!,¡Cero rayitas para {name}! ¡Domina {rival}!,Zero sinal para {name}! {rival} domina!

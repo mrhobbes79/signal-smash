@@ -1,359 +1,210 @@
 extends CanvasLayer
-## NOC Dashboard Spectator HUD
-## Displays fight data as network monitoring: signal bars, packet loss,
-## throughput, latency graph, LINK DOWN alerts, and auto-commentary.
-## Designed for big screen readability at conferences.
+## Fight HUD. Always shows name, signal, damage, combo meter and rounds of both players.
+## TAB adds the NOC panel: latency graph, packet loss, throughput and commentary.
 
-const BG := Color("#0F172A")
-const TEXT := Color("#E2E8F0")
-const GOOD := Color("#22C55E")
-const WARN := Color("#F59E0B")
-const CRIT := Color("#EF4444")
-const ACCENT := Color("#06B6D4")
-const P1_COLOR := Color("#2563EB")
-const P2_COLOR := Color("#7C3AED")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
-## Fighter references — set externally
+## Set by the fight scene
 var fighter1: CharacterBody3D
 var fighter2: CharacterBody3D
+var round_number: int = 1
+var max_rounds: int = 3
+var round_wins: Array[int] = [0, 0]
+var noc_visible: bool = false
 
 var _uptime: float = 0.0
 var _draw_node: Control
+var _names: Array[String] = []
+var _shown_signal: Array[float] = [100.0, 100.0]  # Follows the signal with a delay: the pale part of the bar
 
-## Commentary system
+## Commentary line of the NOC panel
 var _commentary_text: String = ""
 var _commentary_timer: float = 0.0
 var _commentary_queue: Array[String] = []
-var _last_p1_signal: float = 100.0
-var _last_p2_signal: float = 100.0
+var _last_signal: Array[float] = [100.0, 100.0]
 
-## Hype callouts
-var _hype_text: String = ""
-var _hype_timer: float = 0.0
-var _hype_scale: float = 1.0
+## Big callout over the fight
+var _callout_text: String = ""
+var _callout_timer: float = 0.0
+var _callout_color: Color = UI.SUN
+const CALLOUT_TIME: float = 1.6
 
-## Announcer system — procedural voice-like tones + text overlays
-var _announcer_text: String = ""
-var _announcer_timer: float = 0.0
-var _announcer_color: Color = Color("#06B6D4")
-
-## Latency graph data
-var _latency_history_p1: Array[float] = []
-var _latency_history_p2: Array[float] = []
+## Latency graph data, one list per player
+var _latency: Array[Array] = [[], []]
 const GRAPH_POINTS: int = 60
 
 func _ready() -> void:
 	layer = 15
-	_draw_node = _SpectatorDraw.new()
+	_names = [GameMgr.get_p1()["name"], GameMgr.get_p2()["name"]]
+	_draw_node = _HudDraw.new()
 	_draw_node.hud = self
 	_draw_node.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_draw_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_draw_node)
 
-	# Initialize latency history
 	for i in range(GRAPH_POINTS):
-		_latency_history_p1.append(randf_range(2, 8))
-		_latency_history_p2.append(randf_range(3, 10))
+		_latency[0].append(randf_range(2, 8))
+		_latency[1].append(randf_range(3, 10))
 
 func _process(delta: float) -> void:
 	_uptime += delta
 	_commentary_timer -= delta
-	_hype_timer -= delta
-	_announcer_timer -= delta
+	_callout_timer -= delta
 
-	_update_latency_graph(delta)
-	_check_commentary_triggers()
+	for i in range(2):
+		var signal_percent: float = _fighter(i).signal_percent
+		_shown_signal[i] = maxf(move_toward(_shown_signal[i], signal_percent, delta * 40.0), signal_percent)
+		# Simulated latency: a lower signal has higher spikes
+		_latency[i].append(randf_range(1, 5) + (100.0 - signal_percent) * 0.2)
+		_latency[i].pop_front()
 
+	_check_events()
 	_draw_node.queue_redraw()
 
-func _update_latency_graph(delta: float) -> void:
-	# Simulate latency based on fighter signal
-	var p1_sig := _get_signal(fighter1)
-	var p2_sig := _get_signal(fighter2)
+func _fighter(index: int) -> CharacterBody3D:
+	return fighter1 if index == 0 else fighter2
 
-	# Lower signal = higher latency spikes
-	var p1_latency: float = randf_range(1, 5) + (100.0 - p1_sig) * 0.2
-	var p2_latency: float = randf_range(1, 5) + (100.0 - p2_sig) * 0.2
-
-	_latency_history_p1.append(p1_latency)
-	_latency_history_p2.append(p2_latency)
-	if _latency_history_p1.size() > GRAPH_POINTS:
-		_latency_history_p1.pop_front()
-	if _latency_history_p2.size() > GRAPH_POINTS:
-		_latency_history_p2.pop_front()
-
-func _check_commentary_triggers() -> void:
-	if fighter1 == null or fighter2 == null:
-		return
-
-	var p1_sig := _get_signal(fighter1)
-	var p2_sig := _get_signal(fighter2)
-
-	# Dynamic character names
-	var p1_name: String = GameMgr.get_p1().get("name", "P1")
-	var p2_name: String = GameMgr.get_p2().get("name", "P2")
-
-	# Big hit commentary + announcer hype
-	if p1_sig < _last_p1_signal - 10.0:
-		_add_commentary(_get_hit_commentary(p1_name, _last_p1_signal - p1_sig))
-		var dmg1: float = _last_p1_signal - p1_sig
-		if dmg1 >= 20.0:
-			_trigger_announcer(_get_announcer_hype_line(), Color("#F59E0B"))
-			if AudioManager:
-				AudioManager.play_sfx("announce_hype")
-	if p2_sig < _last_p2_signal - 10.0:
-		_add_commentary(_get_hit_commentary(p2_name, _last_p2_signal - p2_sig))
-		var dmg2: float = _last_p2_signal - p2_sig
-		if dmg2 >= 20.0:
-			_trigger_announcer(_get_announcer_hype_line(), Color("#F59E0B"))
-			if AudioManager:
-				AudioManager.play_sfx("announce_hype")
-
-	# Low signal warning
-	if p1_sig <= 25.0 and _last_p1_signal > 25.0:
-		_add_commentary("⚠ %s's signal CRITICAL — one more hit and it's LINK DOWN!" % p1_name)
-		_trigger_hype("SIGNAL CRITICAL!")
-	if p2_sig <= 25.0 and _last_p2_signal > 25.0:
-		_add_commentary("⚠ %s's signal CRITICAL — interference overload!" % p2_name)
-		_trigger_hype("SIGNAL CRITICAL!")
-
-	# KO commentary + announcer KO
-	if p1_sig <= 0.0 and _last_p1_signal > 0.0:
-		_add_commentary("🔴 %s LINK DOWN! Complete signal loss! %s takes the round!" % [p1_name, p2_name])
-		_trigger_hype("LINK DOWN!")
-		_trigger_announcer(_get_announcer_ko_line(p1_name), Color("#EF4444"))
-		if AudioManager:
+func _check_events() -> void:
+	for i in range(2):
+		var signal_percent: float = _fighter(i).signal_percent
+		var lost: float = _last_signal[i] - signal_percent
+		var words := {"name": _names[i], "rival": _names[1 - i], "damage": roundi(lost)}
+		if signal_percent <= 0.0 and _last_signal[i] > 0.0:
+			_add_commentary("COMMENT_KO_", 2, words)
 			AudioManager.play_sfx("announce_ko")
-	if p2_sig <= 0.0 and _last_p2_signal > 0.0:
-		_add_commentary("🔴 %s LINK DOWN! Total disconnection! %s dominates!" % [p2_name, p1_name])
-		_trigger_hype("LINK DOWN!")
-		_trigger_announcer(_get_announcer_ko_line(p2_name), Color("#EF4444"))
-		if AudioManager:
-			AudioManager.play_sfx("announce_ko")
+		elif signal_percent <= 25.0 and _last_signal[i] > 25.0:
+			_add_commentary("COMMENT_CRITICAL_", 2, words)
+			_show_callout(LocaleManager.t("CALLOUT_CRITICAL"), UI.BAD)
+		elif lost > 10.0:
+			_add_commentary("COMMENT_HIT_", 5, words)
+			if lost >= 20.0:
+				_show_callout(LocaleManager.t("CALLOUT_%d" % randi_range(1, 6)), UI.SUN)
+				AudioManager.play_sfx("announce_hype")
+		_last_signal[i] = signal_percent
 
-	_last_p1_signal = p1_sig
-	_last_p2_signal = p2_sig
-
-	# Display next commentary
 	if _commentary_timer <= 0.0 and _commentary_queue.size() > 0:
 		_commentary_text = _commentary_queue.pop_front()
 		_commentary_timer = 3.0
 
-func _get_hit_commentary(target_name: String, damage: float) -> String:
-	var lines: Array[String] = [
-		"OH! %s takes %.0f%% signal degradation!" % [target_name, damage],
-		"Direct hit on %s! That's a clean demodulation right there!" % target_name,
-		"%s's throughput just TANKED! %.0f%% packet loss in one shot!" % [target_name, damage],
-		"MASSIVE interference on %s's frequency! %.0f%% signal drop!" % [target_name, damage],
-		"%s just got channel-bonded into next week! %.0f%% damage!" % [target_name, damage],
-	]
-	return lines[randi() % lines.size()]
+## Queues one of the `count` lines whose key starts with `prefix`
+func _add_commentary(prefix: String, count: int, words: Dictionary) -> void:
+	_commentary_queue.append(LocaleManager.t(prefix + str(randi_range(1, count))).format(words))
 
-func _add_commentary(text: String) -> void:
-	_commentary_queue.append(text)
-
-func _trigger_hype(text: String) -> void:
-	_hype_text = text
-	_hype_timer = 2.0
-	_hype_scale = 2.0
-
-## ═══════════ ANNOUNCER SYSTEM ═══════════
-
-func _trigger_announcer(text: String, color: Color = Color("#06B6D4")) -> void:
-	_announcer_text = text
-	_announcer_timer = 2.5
-	_announcer_color = color
-
-func trigger_announcer_combo() -> void:
-	## Called externally when FULL SIGNAL COMBO fires
-	_trigger_announcer(_get_announcer_combo_line(), Color("#FCD34D"))
-	if AudioManager:
-		AudioManager.play_sfx("announce_combo")
-
-func _get_announcer_hype_line() -> String:
-	var lines: Array[String] = [
-		"MASSIVE SIGNAL DROP!",
-		"CRITICAL INTERFERENCE!",
-		"HUGE DEMODULATION HIT!",
-		"BANDWIDTH CRUSHED!",
-		"PACKET STORM!",
-		"SIGNAL DECIMATED!",
-	]
-	return lines[randi() % lines.size()]
-
-func _get_announcer_ko_line(name: String) -> String:
-	var lines: Array[String] = [
-		"%s IS DOWN! LINK TERMINATED!" % name,
-		"TOTAL SIGNAL LOSS FOR %s!" % name,
-		"%s DISCONNECTED! IT'S OVER!" % name,
-		"FLATLINE! %s HAS ZERO BARS!" % name,
-	]
-	return lines[randi() % lines.size()]
-
-func _get_announcer_combo_line() -> String:
-	var lines: Array[String] = [
-		"FULL SIGNAL COMBO! UNBELIEVABLE!",
-		"MAXIMUM THROUGHPUT ACHIEVED!",
-		"FIVE NINES! FULL SIGNAL DEVASTATION!",
-		"99.999% UPTIME COMBO! INCREDIBLE!",
-	]
-	return lines[randi() % lines.size()]
-
-func _get_signal(fighter: CharacterBody3D) -> float:
-	if fighter and fighter.has_method("get") and "signal_percent" in fighter:
-		return fighter.signal_percent
-	return 100.0
-
-func _get_damage(fighter: CharacterBody3D) -> float:
-	if fighter and "damage_accumulated" in fighter:
-		return fighter.damage_accumulated
-	return 0.0
-
-func _get_state(fighter: CharacterBody3D) -> String:
-	var sm = fighter.get_node_or_null("StateMachine") if fighter else null
-	if sm and sm.current_state:
-		return sm.current_state.name
-	return "?"
+func _show_callout(text: String, color: Color) -> void:
+	_callout_text = text
+	_callout_timer = CALLOUT_TIME
+	_callout_color = color
 
 static func signal_color(pct: float) -> Color:
 	if pct > 70.0:
-		return GOOD
+		return UI.GOOD
 	elif pct > 30.0:
-		return WARN
-	else:
-		return CRIT
-
-static func format_uptime(seconds: float) -> String:
-	var hrs := int(seconds) / 3600
-	var mins := (int(seconds) % 3600) / 60
-	var secs := int(seconds) % 60
-	return "%02d:%02d:%02d" % [hrs, mins, secs]
+		return UI.SUN
+	return UI.BAD
 
 
 ## Inner class that handles all custom drawing
-class _SpectatorDraw extends Control:
-	var hud: Node  # Reference to parent spectator HUD
+class _HudDraw extends Control:
+	var hud: Node
+
+	const PANEL_W: float = 660.0
+	const COLORS: Array[Color] = [UI.P1, UI.P2]
 
 	func _draw() -> void:
-		if hud == null:
-			return
+		for i in range(2):
+			_draw_player(i)
+		_draw_round()
+		if hud.noc_visible:
+			_draw_noc_panel()
+		else:
+			UI.text(self, Vector2(36, get_viewport_rect().size.y - 24), LocaleManager.t("HUD_KEYS"), 20, UI.SOFT)
+		if hud._callout_timer > 0.0:
+			var age: float = hud.CALLOUT_TIME - hud._callout_timer
+			var size: int = int(64.0 * (1.0 + maxf(0.15 - age, 0.0) * 6.0))
+			var color := Color(hud._callout_color, minf(hud._callout_timer * 3.0, 1.0))
+			UI.title(self, Vector2(160, 800), hud._callout_text, size, color, HORIZONTAL_ALIGNMENT_CENTER, 1600)
 
+	func _draw_player(i: int) -> void:
+		var fighter: CharacterBody3D = hud._fighter(i)
+		var is_left: bool = i == 0
+		var x: float = 130.0 if is_left else get_viewport_rect().size.x - 150.0 - PANEL_W
+		var align := HORIZONTAL_ALIGNMENT_LEFT if is_left else HORIZONTAL_ALIGNMENT_RIGHT
+		var far_align := HORIZONTAL_ALIGNMENT_RIGHT if is_left else HORIZONTAL_ALIGNMENT_LEFT
+		var signal_percent: float = fighter.signal_percent
+
+		UI.panel(self, Rect2(x, 16, PANEL_W, 116), COLORS[i], Color(UI.INK, 0.85))
+
+		# Name and signal
+		UI.title(self, Vector2(x + 50, 52), "P%d %s" % [i + 1, hud._names[i]], 32, COLORS[i], align, PANEL_W - 60)
+		UI.title(self, Vector2(x + 50, 52), "%s %d%%" % [LocaleManager.t("FIGHT_SIGNAL").to_upper(), ceili(signal_percent)],
+			30, hud.signal_color(signal_percent), far_align, PANEL_W - 60)
+		var bar := Rect2(x + 34, 62, PANEL_W - 40, 28)
+		UI.bar(self, bar, 1.0, Color("#3A2A5C"))
+		_mirrored_bar(bar, hud._shown_signal[i] / 100.0, Color("#FFE3EC"), is_left)
+		_mirrored_bar(bar, signal_percent / 100.0, hud.signal_color(signal_percent), is_left)
+
+		# Combo meter and damage
+		var damage_x: float = x + PANEL_W - 190.0 if is_left else x + 20.0
+		UI.text(self, Vector2(damage_x, 122), "%s %d" % [LocaleManager.t("FIGHT_DAMAGE").to_upper(), roundi(fighter.damage_accumulated)],
+			24, UI.TEXT, far_align, 180)
+		var meter := Rect2(x + 24.0 if is_left else x + PANEL_W - 446.0, 100, 440, 24)
+		var is_full: bool = fighter.combo_meter >= fighter.COMBO_MAX
+		var pulse: float = (sin(hud._uptime * 10.0) + 1.0) / 2.0
+		UI.bar(self, meter, 1.0, Color("#3A2A5C"))
+		_mirrored_bar(meter, fighter.combo_meter / fighter.COMBO_MAX, UI.SUN.lerp(Color.WHITE, pulse) if is_full else Color("#B0157C"), is_left)
+		var label: String = "COMBO %d%%" % int(fighter.combo_meter)
+		if is_full:
+			label = LocaleManager.t("HUD_COMBO_READY") % ("B" if fighter.device_id >= 0 else ["E", "O"][i])
+		if is_full:
+			draw_string(UI.display_font(), meter.position + Vector2(20, 20), label, HORIZONTAL_ALIGNMENT_CENTER, 400, UI.fit(label, 21, 400, UI.display_font()), UI.INK)
+		else:
+			UI.text(self, meter.position + Vector2(20, 19), label, 18, UI.TEXT, align, 400)
+
+		# Portrait, over the outer end of the panel
+		UI.head(self, hud._names[i], Vector2(78.0 if is_left else get_viewport_rect().size.x - 78.0, 75), 64, COLORS[i], not is_left)
+
+	## The bars empty towards the outer edge of the screen
+	func _mirrored_bar(rect: Rect2, ratio: float, color: Color, is_left: bool) -> void:
+		if ratio <= 0.0:
+			return
+		var width: float = rect.size.x * minf(ratio, 1.0)
+		var x: float = rect.position.x if is_left else rect.end.x - width
+		draw_colored_polygon(UI.slanted(Rect2(x, rect.position.y, width, rect.size.y)), color)
+
+	func _draw_round() -> void:
+		var center: float = get_viewport_rect().size.x / 2.0
+		UI.panel(self, Rect2(center - 118, 16, 210, 78), UI.SUN, Color(UI.INK, 0.9))
+		UI.title(self, Vector2(center - 100, 66), "%s %d/%d" % [LocaleManager.t("NOC_ROUND"), hud.round_number, hud.max_rounds],
+			32, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 190)
+		# Rounds won by each player, towards their side
+		for i in range(2):
+			for j in range(hud.max_rounds / 2 + 1):
+				var pos := Vector2(center + (34.0 + j * 36.0) * (-1.0 if i == 0 else 1.0), 116)
+				draw_circle(pos, 14, UI.INK)
+				draw_circle(pos, 10, COLORS[i] if j < hud.round_wins[i] else Color("#5C4A80"))
+
+	func _draw_noc_panel() -> void:
 		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-		var f1 = hud.fighter1
-		var f2 = hud.fighter2
-		var p1_sig: float = hud._get_signal(f1)
-		var p2_sig: float = hud._get_signal(f2)
+		var y: float = s.y - 226.0
+		UI.panel(self, Rect2(20, y, s.x - 90, 206), UI.CYAN)
+		UI.title(self, Vector2(90, y + 36), LocaleManager.t("NOC_DASHBOARD"), 26, UI.CYAN)
+		UI.text(self, Vector2(s.x - 620, y + 36), "%s %02d:%02d" % [LocaleManager.t("NOC_UPTIME"), int(hud._uptime) / 60, int(hud._uptime) % 60],
+			22, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 520)
 
-		# ═══════════ TOP BAR ═══════════
-		draw_rect(Rect2(0, 0, s.x, 60), BG)
-		# Title
-		draw_string(font, Vector2(20, 42), "SIGNAL SMASH // NOC DASHBOARD", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ACCENT)
-		# Uptime
-		draw_string(font, Vector2(s.x - 300, 42), "UPTIME: %s" % hud.format_uptime(hud._uptime), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, TEXT)
+		for i in range(2):
+			var x: float = 80.0 + i * 890.0
+			var signal_percent: float = hud._fighter(i).signal_percent
+			UI.text(self, Vector2(x, y + 70), "P%d   %d dBm   %s %.1f%%   %s %d Mbps" % [i + 1, roundi(-90.0 + signal_percent * 0.5),
+				LocaleManager.t("NOC_PKT_LOSS"), (100.0 - signal_percent) * 0.4, LocaleManager.t("NOC_THROUGHPUT"), roundi(signal_percent * 10.0)],
+				20, COLORS[i], HORIZONTAL_ALIGNMENT_LEFT, 850)
+			_draw_graph(Rect2(x, y + 82, 840, 66), hud._latency[i], COLORS[i])
+			UI.text(self, Vector2(x + 8, y + 104), "%s (ms)" % LocaleManager.t("NOC_LATENCY"), 16, UI.SOFT)
+		if hud._commentary_timer > 0.0:
+			UI.text(self, Vector2(60, y + 186), hud._commentary_text, 24, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, s.x - 170)
 
-		# ═══════════ PLAYER PANELS ═══════════
-		var p1_name: String = GameMgr.get_p1().get("name", "P1")
-		var p2_name: String = GameMgr.get_p2().get("name", "P2")
-		_draw_player_panel(Vector2(20, 75), p1_name, "P1", p1_sig, hud._get_damage(f1), hud._get_state(f1), P1_COLOR, s.x / 2.0 - 40)
-		_draw_player_panel(Vector2(s.x / 2.0 + 20, 75), p2_name, "P2", p2_sig, hud._get_damage(f2), hud._get_state(f2), P2_COLOR, s.x / 2.0 - 40)
-
-		# ═══════════ LATENCY GRAPH ═══════════
-		var graph_y: float = s.y - 180
-		draw_rect(Rect2(20, graph_y, s.x - 40, 100), Color(BG, 0.9))
-		draw_rect(Rect2(20, graph_y, s.x - 40, 100), ACCENT, false, 1.0)
-		draw_string(font, Vector2(30, graph_y + 18), "LATENCY (ms)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ACCENT)
-
-		_draw_graph(Vector2(30, graph_y + 25), Vector2(s.x / 2.0 - 50, 65), hud._latency_history_p1, P1_COLOR)
-		_draw_graph(Vector2(s.x / 2.0 + 10, graph_y + 25), Vector2(s.x / 2.0 - 50, 65), hud._latency_history_p2, P2_COLOR)
-
-		# ═══════════ BOTTOM BAR ═══════════
-		var bottom_y := s.y - 65
-		draw_rect(Rect2(0, bottom_y, s.x, 65), BG)
-
-		# Packet loss
-		var pkt1: float = (100.0 - p1_sig) * 0.4
-		var pkt2: float = (100.0 - p2_sig) * 0.4
-		draw_string(font, Vector2(20, bottom_y + 25), "P1 PKT LOSS: %.1f%%" % pkt1, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, hud.signal_color(100.0 - pkt1 * 2.5))
-		draw_string(font, Vector2(s.x - 250, bottom_y + 25), "P2 PKT LOSS: %.1f%%" % pkt2, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, hud.signal_color(100.0 - pkt2 * 2.5))
-
-		# Throughput
-		var tp1: float = p1_sig * 10.0  # Fake Mbps based on signal
-		var tp2: float = p2_sig * 10.0
-		draw_string(font, Vector2(20, bottom_y + 50), "THROUGHPUT: %.0f Mbps" % tp1, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, TEXT)
-		draw_string(font, Vector2(s.x - 250, bottom_y + 50), "THROUGHPUT: %.0f Mbps" % tp2, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, TEXT)
-
-		# Center stats
-		draw_string(font, Vector2(s.x / 2.0 - 60, bottom_y + 25), "ROUND 1", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, ACCENT)
-		draw_string(font, Vector2(s.x / 2.0 - 80, bottom_y + 50), "SIGNAL SMASH v0.1", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(TEXT, 0.5))
-
-		# ═══════════ COMMENTARY ═══════════
-		if hud._commentary_timer > 0.0 and hud._commentary_text != "":
-			var comment_y := s.y - 250
-			draw_rect(Rect2(40, comment_y, s.x - 80, 45), Color(BG, 0.9))
-			draw_rect(Rect2(40, comment_y, s.x - 80, 45), WARN, false, 1.0)
-			draw_string(font, Vector2(55, comment_y + 30), hud._commentary_text, HORIZONTAL_ALIGNMENT_LEFT, int(s.x - 110), 18, WARN)
-
-		# ═══════════ HYPE CALLOUT ═══════════
-		if hud._hype_timer > 0.0:
-			hud._hype_scale = lerpf(hud._hype_scale, 1.0, 0.1)
-			var hype_alpha: float = clampf(hud._hype_timer / 2.0, 0.0, 1.0)
-			var hype_size: int = int(72 * hud._hype_scale)
-			var hype_color: Color
-			if hud._hype_text == "LINK DOWN!":
-				var flash: float = absf(sin(hud._hype_timer * 8.0))
-				hype_color = Color(CRIT, flash)
-			else:
-				hype_color = Color(WARN, hype_alpha)
-			var hype_x: float = s.x / 2.0 - float(hype_size) * 2.0
-			draw_string(font, Vector2(hype_x, s.y / 2.0), hud._hype_text, HORIZONTAL_ALIGNMENT_LEFT, -1, hype_size, hype_color)
-
-		# ═══════════ ANNOUNCER OVERLAY ═══════════
-		if hud._announcer_timer > 0.0 and hud._announcer_text != "":
-			var ann_alpha: float = clampf(hud._announcer_timer / 2.5, 0.0, 1.0)
-			var ann_y: float = s.y * 0.3
-			# Background bar
-			draw_rect(Rect2(s.x * 0.15, ann_y - 5, s.x * 0.7, 40), Color(BG, 0.85 * ann_alpha))
-			draw_rect(Rect2(s.x * 0.15, ann_y - 5, s.x * 0.7, 40), Color(hud._announcer_color, 0.6 * ann_alpha), false, 2.0)
-			# Announcer text centered
-			draw_string(font, Vector2(s.x * 0.5 - 200, ann_y + 25), hud._announcer_text, HORIZONTAL_ALIGNMENT_CENTER, 400, 24, Color(hud._announcer_color, ann_alpha))
-
-	func _draw_player_panel(pos: Vector2, name: String, player_tag: String, signal_pct: float, damage: float, state: String, color: Color, width: float) -> void:
-		var font := ThemeDB.fallback_font
-		var h: float = 80.0
-
-		# Panel bg
-		draw_rect(Rect2(pos.x, pos.y, width, h), Color(BG, 0.9))
-		draw_rect(Rect2(pos.x, pos.y, width, h), color, false, 2.0)
-
-		# Player name + tag
-		draw_string(font, Vector2(pos.x + 15, pos.y + 28), "%s [%s]" % [name, player_tag], HORIZONTAL_ALIGNMENT_LEFT, -1, 22, color)
-
-		# Signal dBm
-		var dbm: float = -90.0 + signal_pct * 0.5
-		var sig_col: Color = hud.signal_color(signal_pct)
-		draw_string(font, Vector2(pos.x + width - 150, pos.y + 28), "%.0f dBm" % dbm, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, sig_col)
-
-		# Signal bar
-		var bar_x: float = pos.x + 15
-		var bar_y: float = pos.y + 40
-		var bar_w: float = width - 30
-		var bar_h: float = 16.0
-		draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color(0.15, 0.15, 0.15))
-		draw_rect(Rect2(bar_x, bar_y, bar_w * (signal_pct / 100.0), bar_h), sig_col)
-
-		# Signal percentage + state
-		draw_string(font, Vector2(pos.x + 15, pos.y + 73), "SIGNAL: %.0f%%" % signal_pct, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, sig_col)
-		draw_string(font, Vector2(pos.x + width - 150, pos.y + 73), "STATE: %s" % state.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, TEXT)
-
-	func _draw_graph(pos: Vector2, size: Vector2, data: Array, color: Color) -> void:
-		if data.size() < 2:
-			return
-		var max_val: float = 50.0
+	func _draw_graph(rect: Rect2, data: Array, color: Color) -> void:
+		draw_rect(rect, Color("#2B1650"))
 		var points: PackedVector2Array = []
 		for i in range(data.size()):
-			var x: float = pos.x + (float(i) / float(data.size() - 1)) * size.x
-			var y: float = pos.y + size.y - (clampf(data[i], 0, max_val) / max_val) * size.y
-			points.append(Vector2(x, y))
-		if points.size() >= 2:
-			draw_polyline(points, color, 1.5, true)
+			points.append(rect.position + Vector2(rect.size.x * i / (data.size() - 1), rect.size.y * (1.0 - clampf(data[i], 0.0, 30.0) / 30.0)))
+		draw_polyline(points, color, 2.0, true)

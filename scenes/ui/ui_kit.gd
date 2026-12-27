@@ -21,6 +21,14 @@ const PORTRAITS := {
 	"MORXEL": preload("res://assets/ui/crew_morxel.webp"),
 }
 
+## Circle around the head of each portrait: center and radius in its pixels
+const HEADS := {
+	"RICO": Vector3(253, 145, 122),
+	"ING. VERO": Vector3(215, 178, 108),
+	"DON AURELIO": Vector3(258, 150, 134),
+	"MORXEL": Vector3(235, 178, 108),
+}
+
 const SKEW: float = 0.22  ## Horizontal lean of panels and titles
 
 static var _display: FontVariation
@@ -116,6 +124,21 @@ static func portrait(ci: CanvasItem, character: String, feet: Vector2, height: f
 	ci.draw_set_transform(feet, 0.0, Vector2(-1.0 if mirror else 1.0, 1.0))
 	ci.draw_texture_rect(texture, Rect2(-width / 2.0, -height, width, height), false, tint)
 	ci.draw_set_transform(Vector2.ZERO)
+
+## Round badge with the head of a character
+static func head(ci: CanvasItem, character: String, center: Vector2, radius: float, color: Color, mirror: bool = false) -> void:
+	var texture: Texture2D = PORTRAITS[character]
+	var crop: Vector3 = HEADS[character]
+	var points: PackedVector2Array = []
+	var uvs: PackedVector2Array = []
+	for i in range(40):
+		var direction := Vector2.from_angle(i * TAU / 40.0)
+		points.append(center + direction * radius)
+		uvs.append((Vector2(crop.x, crop.y) + direction * Vector2(-crop.z if mirror else crop.z, crop.z)) / texture.get_size())
+	ci.draw_circle(center, radius + 4.0, INK)
+	ci.draw_circle(center, radius, color.darkened(0.45))
+	ci.draw_colored_polygon(points, Color.WHITE, uvs, texture)
+	ci.draw_arc(center, radius, 0, TAU, 64, color, 5.0, true)
 
 ## Style of the Label nodes the fight and the pause menu use
 static func style_label(label: Label, size: int, color: Color) -> void:

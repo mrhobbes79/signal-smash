@@ -1,16 +1,6 @@
 extends Node3D
 ## Fight test scene — two procedural fighters on a simple platform.
 ## Tests: movement, jumping, double jump, basic attack with knockback, KO, ring-out.
-##
-## Controls (Player 1 — Keyboard):
-##   WASD       — Move
-##   Space      — Jump / Double Jump
-##   J          — Attack
-##
-## Controls (Player 2 — second player on keyboard for testing):
-##   Arrow Keys — Move (mapped in this script)
-##   RShift     — Jump
-##   RCtrl      — Attack
 
 const FighterBaseScript = preload("res://scripts/fighters/fighter_base.gd")
 const StateMachineScript = preload("res://scripts/fighters/state_machine.gd")
@@ -31,9 +21,7 @@ const ATTACK_KNOCKBACK: float = 4.0
 var _fighter1: CharacterBody3D
 var _fighter2: CharacterBody3D
 var _camera: Camera3D
-var _hud_label: Label
 var _spectator_hud: CanvasLayer
-var _spectator_mode: bool = false
 var _fight_over: bool = false
 var _fight_over_timer: float = 0.0
 var _attack_effects: Array = []  # Array of {pos, timer, type, color}
@@ -69,7 +57,6 @@ func _ready() -> void:
 	_build_arena()
 	_build_fighters()
 	_build_camera()
-	_build_hud()
 	_build_lighting()
 	_build_spectator_hud()
 	_build_countdown_label()
@@ -1605,22 +1592,8 @@ func _build_spectator_hud() -> void:
 	_spectator_hud.set_script(SpectatorHUDScript)
 	_spectator_hud.fighter1 = _fighter1
 	_spectator_hud.fighter2 = _fighter2
-	_spectator_hud.visible = false
+	_spectator_hud.max_rounds = _max_rounds
 	add_child(_spectator_hud)
-
-func _build_hud() -> void:
-	var canvas := CanvasLayer.new()
-	canvas.layer = 10
-	add_child(canvas)
-
-	_hud_label = Label.new()
-	_hud_label.position = Vector2(20, 20)
-	_hud_label.add_theme_font_size_override("font_size", 18)
-	_hud_label.add_theme_color_override("font_color", Color("#06B6D4"))
-	_hud_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-	_hud_label.add_theme_constant_override("shadow_offset_x", 1)
-	_hud_label.add_theme_constant_override("shadow_offset_y", 1)
-	canvas.add_child(_hud_label)
 
 ## ═══════════ COMBO CINEMATIC STATE ═══════════
 var _combo_attacker: CharacterBody3D = null
@@ -1667,7 +1640,6 @@ func _process(delta: float) -> void:
 		return
 
 	_update_hazard(delta)
-	_update_hud()
 	_update_camera()
 	_apply_camera_shake(delta)
 	_check_fight_end(delta)
@@ -1908,31 +1880,8 @@ func _on_hazard_hit(body: Node3D) -> void:
 
 	print("[FIGHT] HAZARD hit P%d! Sector antenna sweep!" % pid)
 
-func _update_hud() -> void:
-	if _hud_label == null:
-		return
-
-	var sm1 = _fighter1.get("state_machine")
-	var sm2 = _fighter2.get("state_machine")
-	var state1: String = sm1.current_state.name if sm1 and sm1.current_state else "?"
-	var state2: String = sm2.current_state.name if sm2 and sm2.current_state else "?"
-
-	var p1_name: String = GameMgr.get_p1()["name"]
-	var p2_name: String = GameMgr.get_p2()["name"]
-	var arena_name: String = GameMgr.get_arena()["name"]
-	var p1_combo: String = "FULL SIGNAL READY! [E]" if _fighter1.can_activate_combo() else "Combo: %.0f%%" % _fighter1.combo_meter
-	var p2_combo: String = "FULL SIGNAL READY! [O]" if _fighter2.can_activate_combo() else "Combo: %.0f%%" % _fighter2.combo_meter
-	_hud_label.text = """SIGNAL SMASH — %s  |  Round %d/%d  [P1: %d - P2: %d]
-
-P1 %s:  Signal %.0f%%  |  Damage %.0f  |  %s  |  %s
-P2 %s:  Signal %.0f%%  |  Damage %.0f  |  %s  |  %s
-
-P1: WASD+SPACE+J+Q(special)+E(combo)  |  P2: Arrows+Shift+L+K(special)+O(combo)
-TAB = NOC Dashboard | R = Reset""" % [
-		arena_name, _round, _max_rounds, _p1_round_wins, _p2_round_wins,
-		p1_name, _fighter1.signal_percent, _fighter1.damage_accumulated, state1, p1_combo,
-		p2_name, _fighter2.signal_percent, _fighter2.damage_accumulated, state2, p2_combo
-	]
+## Rise per metre of the line of sight that passes just below the HUD bars (15° tilt, 55° fov)
+const CAMERA_TOP_SLOPE: float = 0.08
 
 func _update_camera() -> void:
 	# Simple dynamic camera — track center between fighters
@@ -1942,8 +1891,11 @@ func _update_camera() -> void:
 	var dist: float = _fighter1.global_position.distance_to(_fighter2.global_position)
 	var target_z: float = clampf(dist * 0.8 + 8.0, 10.0, 20.0)
 
-	_camera.position = _camera.position.lerp(
-		Vector3(center.x, center.y + 4.0, target_z), 0.12)
+	# High enough to keep the top fighter (2.2 with its name) below the HUD bars
+	var highest: float = maxf(_fighter1.global_position.y, _fighter2.global_position.y)
+	var target_y: float = maxf(center.y + 4.0, highest + 2.2 - target_z * CAMERA_TOP_SLOPE)
+
+	_camera.position = _camera.position.lerp(Vector3(center.x, target_y, target_z), 0.12)
 
 func _check_fight_end(delta: float) -> void:
 	_p1_signal_lost += maxf(_p1_last_signal - _fighter1.signal_percent, 0.0)
@@ -1986,6 +1938,8 @@ func _check_fight_end(delta: float) -> void:
 		# Double KO — no one gets a point
 		print("[FIGHT] Round %d: DOUBLE KO!" % _round)
 
+	_spectator_hud.round_wins = [_p1_round_wins, _p2_round_wins] as Array[int]
+
 	if AudioManager:
 		AudioManager.play_sfx("round_end")
 
@@ -1998,6 +1952,7 @@ func _check_fight_end(delta: float) -> void:
 
 func _start_next_round() -> void:
 	_round += 1
+	_spectator_hud.round_number = _round
 	_round_over = false
 	_round_over_timer = 0.0
 
@@ -2066,11 +2021,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_fighter2.position = Vector3(3.0, 1.0, 0.0)
 			_fighter2.reset_fighter()
 
-		# Toggle spectator mode
+		# NOC panel
 		if event.keycode == KEY_TAB:
-			_spectator_mode = not _spectator_mode
-			_spectator_hud.visible = _spectator_mode
-			_hud_label.visible = not _spectator_mode
+			_spectator_hud.noc_visible = not _spectator_hud.noc_visible
 
 		# P1 Special (Q key)
 		if event.keycode == KEY_Q:
