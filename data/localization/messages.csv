@@ -1,11 +1,9 @@
 keys,en,es,pt
 GAME_TITLE,SIGNAL SMASH,SIGNAL SMASH,SIGNAL SMASH
-GAME_SUBTITLE,The Connectathon // WISP Tournament,El Connectathon // Torneo WISP,O Connectathon // Torneio WISP
-MENU_TOURNAMENT,TOURNAMENT,TORNEO,TORNEIO
-MENU_CONFERENCE,CONFERENCE MODE,MODO CONFERENCIA,MODO CONFERÊNCIA
-MENU_MINIGAME,MINI-GAME,MINI-JUEGO,MINI-JOGO
-MENU_EDITOR,MINI-GAME EDITOR,EDITOR MINI-JUEGO,EDITOR MINI-JOGO
-MENU_ART_TEST,ART TEST,PRUEBA ARTE,TESTE ARTE
+GAME_SUBTITLE,Two crews. One signal.,Dos crews. Una señal.,Dois crews. Um sinal.
+MENU_CONFERENCE,CONFERENCE DEMO,DEMO DE CONFERENCIA,DEMO DE CONFERÊNCIA
+MENU_MINIGAME,MINI-GAMES,MINIJUEGOS,MINIJOGOS
+MENU_EDITOR,MINI-GAME EDITOR,EDITOR DE MINIJUEGOS,EDITOR DE MINIJOGOS
 MENU_NAV,Navigate,Navegar,Navegar
 MENU_SELECT,Select,Seleccionar,Selecionar
 MENU_QUIT,Quit,Salir,Sair
@@ -37,12 +35,11 @@ NOC_PKT_LOSS,PKT LOSS,PÉRDIDA PKT,PERDA PKT
 NOC_THROUGHPUT,THROUGHPUT,RENDIMIENTO,THROUGHPUT
 NOC_LATENCY,LATENCY,LATENCIA,LATÊNCIA
 NOC_ROUND,ROUND,RONDA,RODADA
-CONF_PRESS_START,PRESS ENTER TO START TOURNAMENT,PRESIONA ENTER PARA INICIAR TORNEO,PRESSIONE ENTER PARA INICIAR TORNEIO
-CONF_BRACKET,4-PLAYER BRACKET,BRACKET 4 JUGADORES,CHAVE 4 JOGADORES
+CONF_PRESS_START,PRESS ENTER TO START THE DEMO,PRESIONA ENTER PARA INICIAR LA DEMO,PRESSIONE ENTER PARA INICIAR A DEMO
+CONF_BRACKET,DEMO BRACKET,LLAVES DE LA DEMO,CHAVES DA DEMO
 CONF_SEMIFINAL,SEMIFINAL,SEMIFINAL,SEMIFINAL
 CONF_GRAND_FINAL,GRAND FINAL,GRAN FINAL,GRANDE FINAL
-CONF_CHAMPION,CONNECTATHON CHAMPION,CAMPEÓN DEL CONNECTATHON,CAMPEÃO DO CONNECTATHON
-CONF_NEW_TOURNAMENT,New Tournament,Nuevo Torneo,Novo Torneio
+CONF_CHAMPION,DEMO CHAMPION,CAMPEÓN DE LA DEMO,CAMPEÃO DA DEMO
 MINI_ANTENNA,ANTENNA ALIGN-OFF,ALINEACIÓN DE ANTENA,ALINHAMENTO DE ANTENA
 MINI_ANTENNA_DESC,Align your dish antenna to the target signal,Alinea tu antena al objetivo,Alinhe sua antena ao alvo
 MINI_SPECTRUM,SPECTRUM SNIPER,FRANCOTIRADOR DE ESPECTRO,SNIPER DE ESPECTRO
@@ -67,3 +64,27 @@ SETTINGS_LANGUAGE,Language,Idioma,Idioma
 SETTINGS_ENGLISH,English,Inglés,Inglês
 SETTINGS_SPANISH,Español,Español,Espanhol
 SETTINGS_PORTUGUESE,Português,Portugués,Português
+MENU_VERSUS,VERSUS (2 PLAYERS),VERSUS (2 JUGADORES),VERSUS (2 JOGADORES)
+MENU_VERSUS_DESC,"Pick a character, gear and arena, then fight a friend","Elige personaje, equipo y arena, y pelea contra un amigo","Escolha personagem, equipamento e arena, e lute contra um amigo"
+MENU_CONFERENCE_DESC,Simulated fights for a booth screen: nobody plays,Peleas simuladas para la pantalla de un stand: nadie juega,Lutas simuladas para a tela de um estande: ninguém joga
+MENU_ACADEMY,ACADEMY,ACADEMIA,ACADEMIA
+MENU_ACADEMY_DESC,Practice the mini-games and check your records,Practica los minijuegos y revisa tus récords,Pratique os minijogos e veja seus recordes
+MENU_CAMPAIGN,CAMPAIGN,CAMPAÑA,CAMPANHA
+MENU_CAMPAIGN_DESC,The story of Don Aurelio in seven chapters,La historia de Don Aurelio en siete capítulos,A história de Don Aurelio em sete capítulos
+MENU_MINIGAME_DESC,Twelve quick challenges for two,Doce retos rápidos para dos,Doze desafios rápidos para dois
+MENU_CREW,CREATE YOUR CREW,CREA TU CREW,CRIE SEU CREW
+MENU_CREW_DESC,"Name, color and emblem of your crew","Nombre, color y emblema de tu crew","Nome, cor e emblema do seu crew"
+MENU_EDITOR_DESC,Build your own grid and test it,Arma tu propia cuadrícula y pruébala,Monte sua própria grade e teste
+RANK,RANK,RANGO,NÍVEL
+RANK_1,Rookie,Novato,Novato
+RANK_2,Technician,Técnico,Técnico
+RANK_3,Senior,Sénior,Sênior
+RANK_4,Engineer,Ingeniero,Engenheiro
+RANK_5,Legend,Leyenda,Lenda
+RECORD,"%d wins, %d losses","%d ganadas, %d perdidas","%d vitórias, %d derrotas"
+CONF_NOTE,Simulated fights: the results are random,Peleas simuladas: los resultados son al azar,Lutas simuladas: os resultados são aleatórios
+CONF_AGAIN,ENTER Run again   |   ESC Back to menu,ENTER Repetir   |   ESC Volver al menú,ENTER Repetir   |   ESC Voltar ao menu
+CONF_START_HELP,ENTER Start   |   ESC Back to menu,ENTER Iniciar   |   ESC Volver al menú,ENTER Iniciar   |   ESC Voltar ao menu
+CONF_WINS,%s WINS!,¡GANA %s!,%s VENCE!
+CONF_NEXT,"Next: %s, %s vs %s","Sigue: %s, %s vs %s","A seguir: %s, %s vs %s"
+CONF_SCORE,Score: %d,Puntos: %d,Pontos: %d

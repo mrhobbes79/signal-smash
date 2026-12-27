@@ -1,0 +1,129 @@
+extends RefCounted
+## Shared look of the menus and the fight HUD: 2000s party fighter.
+## Static helpers called from the _draw() of each screen with itself as `ci`.
+
+const INK := Color("#14002B")    ## Panels and outlines
+const PINK := Color("#FF00AA")
+const CYAN := Color("#00FFFF")
+const SUN := Color("#FFD23F")
+const TEXT := Color.WHITE
+const SOFT := Color("#DCCFF7")   ## Secondary text
+const GOOD := Color("#3DF58C")
+const BAD := Color("#FF8A8A")
+const P1 := Color("#35E0FF")
+const P2 := Color("#FF86CF")
+
+const LOGO := preload("res://assets/ui/logo.webp")
+const PORTRAITS := {
+	"RICO": preload("res://assets/ui/crew_rico.webp"),
+	"ING. VERO": preload("res://assets/ui/crew_vero.webp"),
+	"DON AURELIO": preload("res://assets/ui/crew_aurelio.webp"),
+	"MORXEL": preload("res://assets/ui/crew_morxel.webp"),
+}
+
+const SKEW: float = 0.22  ## Horizontal lean of panels and titles
+
+static var _display: FontVariation
+
+## Heavy italic made from the engine font
+static func display_font() -> Font:
+	if _display == null:
+		_display = FontVariation.new()
+		_display.base_font = ThemeDB.fallback_font
+		_display.variation_embolden = 0.9
+		_display.variation_transform = Transform2D(Vector2(1.0, SKEW), Vector2(0.0, 1.0), Vector2.ZERO)
+	return _display
+
+## Text with an outline. `pos` is the baseline; with `width` it is aligned and shrunk to fit.
+static func text(ci: CanvasItem, pos: Vector2, string: String, size: int, color: Color = TEXT,
+		align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0, font: Font = null) -> void:
+	if font == null:
+		font = ThemeDB.fallback_font
+	size = fit(string, size, width, font)
+	ci.draw_string_outline(font, pos, string, align, width, size, maxi(size / 5, 6), Color(INK, color.a))
+	ci.draw_string(font, pos, string, align, width, size, color)
+
+static func title(ci: CanvasItem, pos: Vector2, string: String, size: int, color: Color = TEXT,
+		align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, width: float = -1.0) -> void:
+	text(ci, pos, string, size, color, align, width, display_font())
+
+## Largest size, up to `size`, at which the string fits in `width`
+static func fit(string: String, size: int, width: float, font: Font) -> int:
+	while width > 0.0 and size > 16 and font.get_string_size(string, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+		size -= 1
+	return size
+
+## Wrapped text: `pos` is the baseline of the first line
+static func paragraph(ci: CanvasItem, pos: Vector2, string: String, size: int, color: Color, width: float,
+		align: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	ci.draw_multiline_string(ThemeDB.fallback_font, pos, string, align, width, size, -1, color)
+
+static func slanted(rect: Rect2) -> PackedVector2Array:
+	var lean: float = rect.size.y * SKEW
+	return PackedVector2Array([rect.position + Vector2(lean, 0), rect.position + Vector2(rect.size.x + lean, 0),
+		rect.end, rect.position + Vector2(0, rect.size.y)])
+
+## Leaning panel with a hard shadow and a coloured edge
+static func panel(ci: CanvasItem, rect: Rect2, edge: Color, fill: Color = Color(INK, 0.92), border: float = 4.0) -> void:
+	ci.draw_colored_polygon(slanted(Rect2(rect.position + Vector2(8, 8), rect.size)), Color(0, 0, 0, 0.45))
+	var points := slanted(rect)
+	ci.draw_colored_polygon(points, fill)
+	points.append(points[0])
+	ci.draw_polyline(points, edge, border, true)
+
+static func bar(ci: CanvasItem, rect: Rect2, ratio: float, color: Color) -> void:
+	ci.draw_colored_polygon(slanted(rect), Color("#3A2A5C"))
+	if ratio > 0.0:
+		ci.draw_colored_polygon(slanted(Rect2(rect.position, Vector2(rect.size.x * minf(ratio, 1.0), rect.size.y))), color)
+
+## Animated background: gradient, sun rays, signal rings and halftone
+static func background(ci: CanvasItem, t: float, top: Color = Color("#3B0A8C"), bottom: Color = Color("#E0148C")) -> void:
+	var s := ci.get_viewport_rect().size
+	ci.draw_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), s, Vector2(0, s.y)]),
+		PackedColorArray([top, top, bottom, bottom]))
+	var center := Vector2(s.x / 2.0, s.y * 0.62)
+	for i in range(18):
+		var a: float = i * TAU / 18.0 + t * 0.04
+		ci.draw_colored_polygon(PackedVector2Array([center, center + Vector2.from_angle(a) * 1400.0,
+			center + Vector2.from_angle(a + TAU / 36.0) * 1400.0]), Color(1, 1, 1, 0.055))
+	for i in range(3):
+		ci.draw_arc(center, 330.0 + i * 170.0 + sin(t * 1.2 + i) * 10.0, 0, TAU, 96,
+			Color([CYAN, Color.WHITE, SUN][i], 0.16), 8.0, true)
+	for y in range(9):
+		for x in range(49):
+			ci.draw_circle(Vector2(x * 40.0 + (y % 2) * 20.0, s.y - y * 26.0), 9.0 - y, Color(INK, 0.35))
+
+## Title strip at the top of a screen
+static func header(ci: CanvasItem, string: String) -> void:
+	var s := ci.get_viewport_rect().size
+	ci.draw_colored_polygon(PackedVector2Array([Vector2.ZERO, Vector2(s.x, 0), Vector2(s.x, 78), Vector2(0, 104)]), INK)
+	ci.draw_line(Vector2(0, 106), Vector2(s.x, 80), PINK, 6.0, true)
+	title(ci, Vector2(48, 74), string, 56, SUN, HORIZONTAL_ALIGNMENT_LEFT, s.x - 96)
+
+## Controls strip at the bottom of a screen; one line per entry of `lines`: [text, color]
+static func footer(ci: CanvasItem, lines: Array) -> void:
+	var s := ci.get_viewport_rect().size
+	var h: float = 22.0 + lines.size() * 32.0
+	ci.draw_rect(Rect2(0, s.y - h, s.x, h), INK)
+	ci.draw_rect(Rect2(0, s.y - h, s.x, 4), CYAN)
+	for i in range(lines.size()):
+		text(ci, Vector2(48, s.y - h + 36 + i * 32), lines[i][0], 22, lines[i][1], HORIZONTAL_ALIGNMENT_LEFT, s.x - 96)
+
+## Character art with its feet at `feet`; `mirror` makes it look the other way
+static func portrait(ci: CanvasItem, character: String, feet: Vector2, height: float, mirror: bool = false, tint: Color = Color.WHITE) -> void:
+	var texture: Texture2D = PORTRAITS[character]
+	var width: float = height * texture.get_width() / texture.get_height()
+	ci.draw_set_transform(feet, 0.0, Vector2(-1.0 if mirror else 1.0, 1.0))
+	ci.draw_texture_rect(texture, Rect2(-width / 2.0, -height, width, height), false, tint)
+	ci.draw_set_transform(Vector2.ZERO)
+
+## Style of the Label nodes the fight and the pause menu use
+static func style_label(label: Label, size: int, color: Color) -> void:
+	label.add_theme_font_override("font", display_font())
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", INK)
+	label.add_theme_constant_override("outline_size", size / 5)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
