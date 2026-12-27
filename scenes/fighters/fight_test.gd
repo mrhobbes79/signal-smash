@@ -14,6 +14,7 @@ const HitStateScript = preload("res://scripts/fighters/states/hit_state.gd")
 const KOStateScript = preload("res://scripts/fighters/states/ko_state.gd")
 
 const SpectatorHUDScript = preload("res://scenes/ui/spectator_hud.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 const PauseMenuScript = preload("res://scenes/ui/pause_menu.gd")
 
 const ATTACK_DAMAGE: float = 8.0
@@ -36,6 +37,7 @@ var _p2_round_wins: int = 0
 var _round_over: bool = false
 var _round_over_timer: float = 0.0
 var _match_over: bool = false
+var _round_winner: CharacterBody3D = null  # The camera moves in on it; null while fighting and on a double KO
 var _p1_signal_lost: float = 0.0  # Whole match, counting ring-outs and damage healed later
 var _p1_last_signal: float = 100.0
 
@@ -76,24 +78,30 @@ var _countdown_active: bool = false
 var _countdown_step: int = 0  # 3, 2, 1, FIGHT
 var _countdown_timer: float = 0.0
 var _countdown_label_node: Label = null
-const _COUNTDOWN_STEPS: Array[String] = ["3", "2", "1", "FIGHT!"]
+const _COUNTDOWN_STEPS: Array[String] = ["3", "2", "1", "COUNTDOWN_FIGHT"]
 
+## Label for the countdown and the KO announcements
 func _build_countdown_label() -> void:
-	var canvas := get_node_or_null("CanvasLayer")
-	if canvas == null:
-		canvas = CanvasLayer.new()
-		canvas.name = "CanvasLayer"
-		add_child(canvas)
+	var canvas := CanvasLayer.new()
+	canvas.layer = 16  # Over the HUD
+	add_child(canvas)
 	_countdown_label_node = Label.new()
-	_countdown_label_node.set_anchors_preset(Control.PRESET_CENTER)
-	_countdown_label_node.add_theme_font_size_override("font_size", 220)
-	_countdown_label_node.add_theme_color_override("font_color", Color(1, 0.95, 0.2))
-	_countdown_label_node.add_theme_color_override("font_outline_color", Color(0, 0, 0))
-	_countdown_label_node.add_theme_constant_override("outline_size", 12)
-	_countdown_label_node.text = ""
-	_countdown_label_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_countdown_label_node.position = Vector2(-180, -180)
+	UI.style_label(_countdown_label_node, 260, UI.SUN)
 	canvas.add_child(_countdown_label_node)
+
+## Shows a text that pops in, centered at `center_y`. An empty text hides it.
+func _announce(text: String, size: int, color: Color, center_y: float) -> void:
+	var label := _countdown_label_node
+	var screen: Vector2 = get_viewport().get_visible_rect().size
+	size = UI.fit(text.get_slice("\n", 0), size, screen.x - 200.0, UI.display_font())
+	UI.style_label(label, size, color)
+	label.text = text
+	# The italic leans the letters to the right of their box
+	label.position = Vector2(-0.45 * UI.SKEW * size, center_y - screen.y / 2.0)
+	label.size = screen
+	label.pivot_offset = screen / 2.0
+	label.scale = Vector2.ONE * 1.5
+	create_tween().tween_property(label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _start_countdown() -> void:
 	_countdown_active = true
@@ -111,8 +119,8 @@ func _show_countdown_step() -> void:
 	if _countdown_step >= _COUNTDOWN_STEPS.size():
 		_end_countdown()
 		return
-	if _countdown_label_node:
-		_countdown_label_node.text = _COUNTDOWN_STEPS[_countdown_step]
+	_announce(LocaleManager.t(_COUNTDOWN_STEPS[_countdown_step]), 260, UI.TEXT if _countdown_step < 3 else UI.SUN,
+		get_viewport().get_visible_rect().size.y / 2.0)
 	if AudioManager:
 		if _countdown_step < 3:
 			AudioManager.play_sfx("countdown")
@@ -121,8 +129,7 @@ func _show_countdown_step() -> void:
 
 func _end_countdown() -> void:
 	_countdown_active = false
-	if _countdown_label_node:
-		_countdown_label_node.text = ""
+	_countdown_label_node.text = ""
 	if _fighter1:
 		_fighter1.is_invincible = false
 	if _fighter2:
@@ -1892,6 +1899,11 @@ func _update_camera() -> void:
 	# Simple dynamic camera — track center between fighters
 	if _fighter1 == null or _fighter2 == null:
 		return
+	if _round_over:
+		# A double KO leaves the camera where it is
+		if _round_winner:
+			_camera.position = _camera.position.lerp(_round_winner.global_position + Vector3(0, 2.7, 5.5), 0.08)
+		return
 	var center: Vector3 = (_fighter1.global_position + _fighter2.global_position) / 2.0
 	var dist: float = _fighter1.global_position.distance_to(_fighter2.global_position)
 	var target_z: float = clampf(dist * 0.8 + 8.0, 10.0, 20.0)
@@ -1932,6 +1944,14 @@ func _check_fight_end(delta: float) -> void:
 
 	# Someone got KO'd — determine round winner
 	_round_over = true
+	_set_controls_locked(true)
+	# KOState would revive the loser after 3 s, in the middle of the announcement after a combo
+	for fighter in [_fighter1, _fighter2]:
+		if fighter.signal_percent <= 0.0:
+			fighter.state_machine.set_physics_process(false)
+		else:
+			fighter.is_invincible = true
+			_round_winner = fighter
 
 	if p2_ko and not p1_ko:
 		_p1_round_wins += 1
@@ -1952,14 +1972,29 @@ func _check_fight_end(delta: float) -> void:
 	var wins_needed: int = (_max_rounds / 2) + 1
 	if _p1_round_wins >= wins_needed or _p2_round_wins >= wins_needed or _round >= _max_rounds:
 		_end_match()
+		_announce_result("KO_WINS_MATCH", _p1_round_wins, _p2_round_wins, "KO_DRAW_MATCH")
 	else:
 		_round_over_timer = 2.5  # Pause before next round
+		_announce_result("KO_WINS_ROUND", int(p2_ko), int(p1_ko), "KO_DOUBLE")
+
+## Says which player won, or `draw_key` if both have the same score
+func _announce_result(win_key: String, p1_score: int, p2_score: int, draw_key: String) -> void:
+	var text: String = LocaleManager.t(draw_key)
+	var color: Color = UI.SUN
+	if p1_score != p2_score:
+		var winner: Dictionary = GameMgr.get_p1() if p1_score > p2_score else GameMgr.get_p2()
+		text = LocaleManager.t(win_key) % winner["name"]
+		color = UI.P1 if p1_score > p2_score else UI.P2
+	_announce(text, 120, color, get_viewport().get_visible_rect().size.y * 0.27)
 
 func _start_next_round() -> void:
 	_round += 1
 	_spectator_hud.round_number = _round
 	_round_over = false
 	_round_over_timer = 0.0
+	_round_winner = null
+	for fighter in [_fighter1, _fighter2]:
+		fighter.state_machine.set_physics_process(true)
 
 	# Reset both fighters
 	_fighter1.position = Vector3(-3.0, 1.0, 0.0)
