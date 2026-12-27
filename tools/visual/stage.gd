@@ -40,6 +40,7 @@ func _ready() -> void:
 		"check": await check()
 		"read": await read()
 		"special": await special()
+		"equip": await equip()
 	print("DONE"); get_tree().quit()
 
 var _last := 0
@@ -115,6 +116,12 @@ func special() -> void:
 	f._fighter1.combo_meter = 100.0; f._trigger_combo(f._fighter1, f._fighter2)
 	while f._combo_phase == 0: await fr(1)
 	for i in 8: await fr(10); await shot("s%d" % i)
+
+func equip() -> void:
+	# Special of the equipment (Q) of both fighters
+	place(Vector3(-1.6, 0.05, 0.6), Vector3(1.6, 0.05, 0.6)); await fr(60)
+	for x in [f._fighter1, f._fighter2]: x.activate_special()
+	await fr(20); await shot("q")
 
 func perf() -> void:
 	# scripted brawl: both fighters move and hit each other so effects are included
