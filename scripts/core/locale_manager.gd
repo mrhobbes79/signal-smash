@@ -1,68 +1,43 @@
 extends Node
 ## LocaleManager — Autoload singleton for trilingual support (EN/ES/PT).
-## Loads translations from CSV and provides tr() function.
+## Loads the .translation files Godot generates from messages.csv: the raw CSV
+## is not included in exported builds. Reimport after editing the CSV.
 ## Change language at runtime with set_language().
 
-var _translations: Dictionary = {}  # { key: { "en": val, "es": val, "pt": val } }
+const SETTINGS_PATH := "user://language.cfg"
+
+var _translations: Dictionary = {}  # { lang: Translation }
 var _current_language: String = "es"  # Default Spanish for WISP LATAM
 var _available_languages: Array[String] = ["en", "es", "pt"]
 
 signal language_changed(lang: String)
 
 func _ready() -> void:
-	_load_csv("res://data/localization/messages.csv")
-	print("[LOCALE] Loaded %d keys, language: %s" % [_translations.size(), _current_language])
-
-func _load_csv(path: String) -> void:
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		push_warning("[LOCALE] Cannot open: %s" % path)
-		return
-
-	# First line = headers (keys,en,es,pt)
-	var headers_line: String = file.get_line()
-	var headers: PackedStringArray = headers_line.split(",")
-
-	# Map column indices to language codes
-	var lang_columns: Dictionary = {}
-	for i in range(1, headers.size()):
-		lang_columns[i] = headers[i].strip_edges()
-
-	# Read data lines
-	while not file.eof_reached():
-		var line: String = file.get_line().strip_edges()
-		if line == "":
-			continue
-
-		# CSV parse that handles quoted values containing commas
-		var parts: Array[String] = _parse_csv_line(line)
-		if parts.size() < 2:
-			continue
-
-		var key: String = parts[0].strip_edges()
-		var entry: Dictionary = {}
-		for i in range(1, mini(parts.size(), headers.size())):
-			var lang: String = lang_columns.get(i, "")
-			if lang != "":
-				entry[lang] = parts[i].strip_edges()
-
-		_translations[key] = entry
+	for lang in _available_languages:
+		_translations[lang] = load("res://data/localization/messages.%s.translation" % lang)
+	var settings := ConfigFile.new()
+	if settings.load(SETTINGS_PATH) == OK:
+		var saved: String = str(settings.get_value("locale", "language", ""))
+		if saved in _available_languages:
+			_current_language = saved
+	print("[LOCALE] Loaded %d keys, language: %s" % [
+		_translations[_current_language].get_translated_message_list().size(), _current_language])
 
 ## Get translated string for current language
 func t(key: String) -> String:
-	if key not in _translations:
-		return key  # Fallback: return key itself
-	var entry: Dictionary = _translations[key]
-	if _current_language in entry:
-		return entry[_current_language]
-	if "en" in entry:
-		return entry["en"]  # Fallback to English
+	for lang in [_current_language, "en"]:  # Fallback to English, then to the key itself
+		var text: String = _translations[lang].get_message(key)
+		if text != "":
+			return text
 	return key
 
 ## Set language and emit signal
 func set_language(lang: String) -> void:
 	if lang in _available_languages:
 		_current_language = lang
+		var settings := ConfigFile.new()
+		settings.set_value("locale", "language", lang)
+		settings.save(SETTINGS_PATH)
 		language_changed.emit(lang)
 		print("[LOCALE] Language changed to: %s" % lang)
 
@@ -75,25 +50,6 @@ func cycle_language() -> void:
 ## Get current language code
 func get_language() -> String:
 	return _current_language
-
-## Parse a CSV line handling quoted values that may contain commas
-func _parse_csv_line(line: String) -> Array[String]:
-	var result: Array[String] = []
-	var current := ""
-	var in_quotes := false
-	var i := 0
-	while i < line.length():
-		var c := line[i]
-		if c == '"':
-			in_quotes = not in_quotes
-		elif c == ',' and not in_quotes:
-			result.append(current)
-			current = ""
-		else:
-			current += c
-		i += 1
-	result.append(current)
-	return result
 
 ## Get display name for current language
 func get_language_name() -> String:
