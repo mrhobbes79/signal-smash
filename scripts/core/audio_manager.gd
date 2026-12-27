@@ -11,7 +11,10 @@ var _sfx_bus: int = -1
 
 ## Music state
 var _music_player: AudioStreamPlayer
-var _is_music_playing: bool = false
+var _is_music_playing: bool = false  # Also true while the track is still being generated
+var _music_cache: Dictionary = {}  # { generator name: AudioStreamWAV }
+var _music_tasks: Dictionary = {}  # { generator name: WorkerThreadPool task id }
+var _music_wanted: String = ""     # The generator whose track should be playing
 
 ## SFX cache
 var _sfx_cache: Dictionary = {}
@@ -133,74 +136,76 @@ func play_sfx_3d(sfx_name: String, position: Vector3, volume_db: float = 0.0) ->
 func play_music_monterrey() -> void:
 	if _is_music_playing:
 		return
-	_music_player.stream = _gen_monterrey_beat()
-	_music_player.play()
-	_is_music_playing = true
+	_play_music("_gen_monterrey_beat")
 
 func play_music_menu() -> void:
-	if _is_music_playing:
-		stop_music()
-	_music_player.stream = _gen_menu_ambient()
-	_music_player.play()
-	_is_music_playing = true
+	_play_music("_gen_menu_ambient")
 
 func play_music_select() -> void:
-	if _is_music_playing:
-		stop_music()
-	_music_player.stream = _gen_select_theme()
-	_music_player.play()
-	_is_music_playing = true
+	_play_music("_gen_select_theme")
 
 func play_music_loadout() -> void:
-	if _is_music_playing:
-		stop_music()
-	_music_player.stream = _gen_loadout_theme()
-	_music_player.play()
-	_is_music_playing = true
+	_play_music("_gen_loadout_theme")
 
 func play_music_fight(arena_key: String = "monterrey") -> void:
-	if _is_music_playing:
-		stop_music()
 	match arena_key:
-		"monterrey":
-			_music_player.stream = _gen_monterrey_beat()
 		"cdmx":
-			_music_player.stream = _gen_fight_cdmx()
+			_play_music("_gen_fight_cdmx")
 		"rio":
-			_music_player.stream = _gen_fight_rio()
+			_play_music("_gen_fight_rio")
 		"dallas":
-			_music_player.stream = _gen_fight_dallas()
+			_play_music("_gen_fight_dallas")
 		"bogota":
-			_music_player.stream = _gen_fight_bogota()
+			_play_music("_gen_fight_bogota")
 		"buenos_aires":
-			_music_player.stream = _gen_fight_buenos_aires()
+			_play_music("_gen_fight_buenos_aires")
 		"miami":
-			_music_player.stream = _gen_fight_miami()
+			_play_music("_gen_fight_miami")
 		"wispa":
-			_music_player.stream = _gen_fight_wispa()
+			_play_music("_gen_fight_wispa")
 		_:
-			_music_player.stream = _gen_monterrey_beat()
-	_music_player.play()
-	_is_music_playing = true
+			_play_music("_gen_monterrey_beat")
 
 func play_music_minigame(minigame_index: int = 0) -> void:
-	if _is_music_playing:
-		stop_music()
 	match minigame_index:
-		0:
-			_music_player.stream = _gen_classical_vivaldi()
 		1:
-			_music_player.stream = _gen_classical_bach()
+			_play_music("_gen_classical_bach")
 		2:
-			_music_player.stream = _gen_classical_mozart()
+			_play_music("_gen_classical_mozart")
 		_:
-			_music_player.stream = _gen_classical_vivaldi()
-	_music_player.play()
-	_is_music_playing = true
+			_play_music("_gen_classical_vivaldi")
 
 func stop_music() -> void:
+	_music_wanted = ""
 	_music_player.stop()
 	_is_music_playing = false
+
+## Generating a track takes a few hundred ms, so it runs on a worker thread, once per track
+func _play_music(generator: String) -> void:
+	stop_music()
+	_music_wanted = generator
+	_is_music_playing = true
+	if generator in _music_cache:
+		_start_wanted_music()
+	elif generator not in _music_tasks:
+		_music_tasks[generator] = WorkerThreadPool.add_task(func() -> void:
+			_on_music_generated.call_deferred(generator, call(generator)))
+
+func _on_music_generated(generator: String, stream: AudioStreamWAV) -> void:
+	WorkerThreadPool.wait_for_task_completion(_music_tasks[generator])
+	_music_tasks.erase(generator)
+	_music_cache[generator] = stream
+	if generator == _music_wanted:
+		_start_wanted_music()
+
+func _start_wanted_music() -> void:
+	_music_player.stream = _music_cache[_music_wanted]
+	_music_player.play()
+
+func _exit_tree() -> void:
+	# The tasks run on this node: let them end before it is freed
+	for task_id in _music_tasks.values():
+		WorkerThreadPool.wait_for_task_completion(task_id)
 
 ## ═══════════ GENERATORS ═══════════
 
