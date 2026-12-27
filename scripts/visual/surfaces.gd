@@ -24,6 +24,10 @@ static func plain_material() -> ShaderMaterial:
 			"#define PLAIN\nrender_mode diffuse_lambert, specular_disabled, shadows_disabled")
 	return _plain
 
+## Color for the copies of a MultiMesh. The Compatibility renderer converts it by itself, the others do not
+static func copy_color(color: Color) -> Color:
+	return color if RenderingServer.get_current_rendering_method() == "gl_compatibility" else color.srgb_to_linear()
+
 static func dress(mi: GeometryInstance3D, color: Color, layer := 0, metallic := 0.0, tiles := 0.4, emission := 0.0,
 	sway := 0.0) -> void:
 	mi.material_override = material()

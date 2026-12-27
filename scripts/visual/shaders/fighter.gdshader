@@ -28,7 +28,12 @@ void fragment() {
 	vec3 nn = normalize(T * k * b.x + B * k * b.y + n);
 	NORMAL = nn;
 	float edge = 1.0 - COLOR.a;
-	vec3 c = pow(COLOR.rgb, vec3(2.2)) * mix(1.0, m.a * 2.0, 0.55 * detail);
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+	vec3 c = COLOR.rgb;   // already linear there
+#else
+	vec3 c = pow(COLOR.rgb, vec3(2.2));
+#endif
+	c *= mix(1.0, m.a * 2.0, 0.55 * detail);
 	c = mix(c, c * 1.35 + 0.05, edge);
 	ALBEDO = c;
 	ROUGHNESS = m.b;

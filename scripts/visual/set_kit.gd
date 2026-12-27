@@ -166,7 +166,7 @@ func add_buildings(boxes: Array[Array], tones: Array, lit: float, rng: RandomNum
 	for i in boxes.size():
 		places.append(Transform3D(Basis.from_scale(boxes[i][1]), boxes[i][0]))
 		mesh.set_instance_transform(i, places[i])
-		mesh.set_instance_color(i, Color(tones[rng.randi() % tones.size()]).srgb_to_linear())
+		mesh.set_instance_color(i, Surfaces.copy_color(Color(tones[rng.randi() % tones.size()])))
 		mesh.set_instance_custom_data(i, Color(rng.randf(), rng.randf(), rng.randf(), 0))
 	_add_skyline(mesh, places, lit, warm, cool, energy)
 
@@ -214,7 +214,7 @@ func add_crowd(mesh: Mesh, places: Array[Transform3D], colors: Array[Color], mat
 	multimesh.instance_count = places.size()
 	for i in places.size():
 		multimesh.set_instance_transform(i, places[i])
-		multimesh.set_instance_color(i, colors[i % colors.size()].srgb_to_linear())
+		multimesh.set_instance_color(i, Surfaces.copy_color(colors[i % colors.size()]))
 	var crowd := MultiMeshInstance3D.new()
 	crowd.multimesh = multimesh
 	crowd.set_meta("places", places)

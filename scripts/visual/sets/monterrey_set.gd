@@ -70,7 +70,7 @@ func _city() -> void:
 	mm.instance_count = xf.size()
 	for k in xf.size():
 		mm.set_instance_transform(k, xf[k])
-		mm.set_instance_color(k, co[k].srgb_to_linear())
+		mm.set_instance_color(k, Surfaces.copy_color(co[k]))
 		mm.set_instance_custom_data(k, cu[k])
 	_add_skyline(mm, xf, by_weather(0.40, 0.62, 0.5), Color("#FFB859"), Color("#73D9FF"), 0.75)
 	# the plaza monument, a tall slab with a laser, and two smokestacks
@@ -103,7 +103,7 @@ func _building() -> void:
 	# The building you are standing on: the lower fifth of the screen used to be an empty void
 	var k := MeshKit.new().use(Color("#6E4B45"), MeshKit.BRICK)
 	k.box(Vector3(15.7, 11.0, 7.7), Transform3D(Basis(), Vector3(0, -6.1, 0)), 0.0)
-	k.use(Color("#B08E7C"), MeshKit.CONCRETE)
+	k.use(Color("#A6958B"), MeshKit.CONCRETE)
 	k.box(Vector3(16.06, 0.52, 0.10), Transform3D(Basis(), Vector3(0, -0.27, 3.98)), 0.02)  # Band over the edge of the roof
 	k.box(Vector3(16.3, 0.34, 8.3), Transform3D(Basis(), Vector3(0, -0.70, 0)), 0.07)
 	k.box(Vector3(16.0, 0.16, 8.0), Transform3D(Basis(), Vector3(0, -4.05, 0)), 0.04)

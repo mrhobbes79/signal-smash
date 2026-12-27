@@ -10,7 +10,9 @@ instance uniform float sway = 0.0;                     // metres of wind at the 
 varying vec3 op;
 
 void vertex() {
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY   // that one already gives linear vertex colors
 	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));   // here and not in each pixel
+#endif
 	vec3 s = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	op = VERTEX * s + fract(NODE_POSITION_WORLD.zxy * 0.37) * 3.0;
 	if (sway > 0.0) {
