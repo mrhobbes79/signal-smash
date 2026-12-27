@@ -4,6 +4,21 @@ Spec de implementación. Capturas y mediciones hechas sobre `4f0d0a1` (rama `fix
 Al cerrar, el repo tenía cambios sin commit en `fight_test.gd`, `fighter_base.gd` y `ko_state.gd` que chocan con el parche (fallan 8 de 18 bloques). Ver "Choque con el trabajo en curso", al final de la sección 5.
 Las herramientas de captura y medición están en `tools/visual/`.
 
+## Estado: etapa uno construida (V-01 a V-09)
+
+Las secciones siguientes son la spec original. Esto es lo que quedó distinto:
+
+- **Contorno:** tinta, color del jugador y otra línea fina de tinta, en lugar de tinta y blanco.
+- **Rico** está en `crew_models.gd` con los otros tres; `rico_model.gd` no existe. Los especiales están en `special_fx.gd`.
+- **Cámara:** la del juego actual, que ya era más cercana. No se usó la fórmula de V-09.
+- **Selección automática:** el límite es 15 ms o 1.25 cuadros de la pantalla, lo que sea mayor. Con 15 ms fijos, una pantalla de 60 Hz bajaría de nivel siempre.
+- **Destellos:** golpes, KO, cuerpo, relámpago y pantalla blanca comparten un límite de tres por segundo (`FxPool.claim_flash`).
+- **Movimiento reducido** también deja quietos el empujón de los golpes fuertes y el acercamiento del especial.
+- **Opciones:** `options_panel.gd`, guardadas en `user://visual.cfg`, con contador de cuadros.
+- **Pruebas:** `parity.sh` (mismas teclas, misma pelea) y `checks.sh` (opciones, movimiento reducido, destellos).
+
+Falta: V-10 a V-19.
+
 ## 1. Dirección
 
 **El set vive en la luz, los peleadores viven en el contorno.** Todo lo que no pelea recibe atmósfera: sol bajo, bruma, nubes, materiales gastados. Los dos peleadores no reciben bruma, tienen su propia luz y llevan un borde de calcomanía (tinta por dentro, blanco por fuera), igual que el arte clave del sitio.

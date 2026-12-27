@@ -135,6 +135,7 @@ func _build_player_dish(pid: int) -> void:
 	dish.position = Vector3(x_offset, 2.2, 0.0)
 
 	var dish_mesh := ProceduralMesh.create_cone(0.6, 0.4, 8, Color("#E2E8F0"))
+	Surfaces.dress(dish_mesh, Color("#E2E8F0"), MeshKit.PLASTIC, 0.0, 0.4, 0.6)  # Self-lit: its color tells how good the signal is
 	dish_mesh.rotation_degrees.x = -90.0
 	dish.add_child(dish_mesh)
 
