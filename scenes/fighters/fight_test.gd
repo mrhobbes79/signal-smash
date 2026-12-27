@@ -56,6 +56,12 @@ var _storm_flash_duration: float = 0.0
 var _storm_wind_dir: float = 1.0
 var _world_env: WorldEnvironment = null
 
+func _enter_tree() -> void:
+	InputManager.menu_input_enabled = false  # Fighters read gamepads directly
+
+func _exit_tree() -> void:
+	InputManager.menu_input_enabled = true
+
 func _ready() -> void:
 	_build_arena()
 	_build_fighters()
@@ -103,6 +109,7 @@ func _start_countdown() -> void:
 		_fighter1.is_invincible = true
 	if _fighter2:
 		_fighter2.is_invincible = true
+	_set_controls_locked(true)
 	_show_countdown_step()
 
 func _show_countdown_step() -> void:
@@ -125,6 +132,7 @@ func _end_countdown() -> void:
 		_fighter1.is_invincible = false
 	if _fighter2:
 		_fighter2.is_invincible = false
+	_set_controls_locked(false)
 
 var _hazard_antenna: Node3D
 var _hazard_area: Area3D
@@ -1259,8 +1267,12 @@ func _build_fighters() -> void:
 	_apply_equipment(_fighter2, GameMgr.p2_equipment)
 	_fighter2.add_to_group("fighters")
 
-	# Assign controllers from InputManager
+	# P2 shares the keyboard: arrows to move, its own keys for the rest
+	_fighter2.uses_arrow_keys = true
+	_fighter2.state_machine.process_input = false
 	_assign_controllers()
+	InputManager.controller_connected.connect(_assign_controllers.unbind(2))
+	InputManager.controller_disconnected.connect(_assign_controllers.unbind(2))
 
 ## Apply equipment modifiers to a fighter
 func _apply_equipment(fighter: CharacterBody3D, equipment: Dictionary) -> void:
@@ -1286,34 +1298,13 @@ func _apply_equipment(fighter: CharacterBody3D, equipment: Dictionary) -> void:
 	if fighter.equip_specials.size() > 0:
 		print("[FIGHT] P%d equipment specials: %s" % [fighter.player_id, ", ".join(fighter.equip_specials)])
 
+## Runs at the start and whenever a gamepad connects or disconnects
 func _assign_controllers() -> void:
-	if InputManager == null:
-		# Fallback: P1 keyboard, P2 manual keyboard
-		_fighter2.set("use_manual_input", true)
-		var f2_sm = _fighter2.get_node_or_null("StateMachine")
-		if f2_sm:
-			f2_sm.process_input = false
-		return
-
-	var p1_device: int = InputManager.get_device(0)
-	var p2_device: int = InputManager.get_device(1)
-
-	# P1: keyboard (-1) or gamepad
-	_fighter1.set("device_id", p1_device)
-
-	# P2: if gamepad assigned, use it directly; otherwise manual keyboard
-	if p2_device >= 0:
-		# P2 has a gamepad — use device-based input
-		_fighter2.set("device_id", p2_device)
-		_fighter2.set("use_manual_input", false)
-		print("[FIGHT] P2 using gamepad: %s" % InputManager.get_controller_name(p2_device))
-	else:
-		# P2 on keyboard (arrows) — manual input
-		_fighter2.set("use_manual_input", true)
-		var f2_sm = _fighter2.get_node_or_null("StateMachine")
-		if f2_sm:
-			f2_sm.process_input = false
-		print("[FIGHT] P2 using keyboard (arrows)")
+	_fighter1.device_id = InputManager.get_device(0)
+	_fighter2.device_id = InputManager.get_device(1)
+	print("[FIGHT] P1: %s | P2: %s" % [
+		InputManager.get_controller_name(_fighter1.device_id),
+		InputManager.get_controller_name(_fighter2.device_id)])
 
 func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, accent: Color, fighter_name: String) -> CharacterBody3D:
 	var fighter: CharacterBody3D = CharacterBody3D.new()
@@ -1678,7 +1669,6 @@ func _process(delta: float) -> void:
 		_update_combo_cinematic(delta)
 		return
 
-	_update_p2_movement()
 	_update_hazard(delta)
 	_update_hud()
 	_update_camera()
@@ -1792,6 +1782,7 @@ func _trigger_combo(attacker: CharacterBody3D, target: CharacterBody3D) -> void:
 	attacker.activate_combo()
 	attacker.velocity = Vector3.ZERO
 	target.velocity = Vector3.ZERO
+	_set_controls_locked(true)
 
 	# Create flash overlay
 	if _combo_flash_rect == null:
@@ -1882,6 +1873,7 @@ func _update_combo_cinematic(delta: float) -> void:
 				_combo_attacker.is_invincible = false
 				_combo_attacker = null
 				_combo_target = null
+				_set_controls_locked(false)
 
 func _get_combo_name(char_name: String) -> String:
 	match char_name:
@@ -1919,31 +1911,6 @@ func _on_hazard_hit(body: Node3D) -> void:
 		AudioManager.play_sfx("hit_heavy")
 
 	print("[FIGHT] HAZARD hit P%d! Sector antenna sweep!" % pid)
-
-func _update_p2_movement() -> void:
-	if _fighter2 == null:
-		return
-	var p2_dir := Vector3.ZERO
-	if Input.is_key_pressed(KEY_LEFT):
-		p2_dir.x -= 1.0
-	if Input.is_key_pressed(KEY_RIGHT):
-		p2_dir.x += 1.0
-	if Input.is_key_pressed(KEY_UP):
-		p2_dir.z -= 1.0
-	if Input.is_key_pressed(KEY_DOWN):
-		p2_dir.z += 1.0
-
-	_fighter2.set("input_direction", p2_dir)
-
-	var f2_model = _fighter2.get_node_or_null("Model")
-	if p2_dir.x > 0.1:
-		_fighter2.set("facing_right", true)
-		if f2_model:
-			f2_model.rotation_degrees.y = 0.0
-	elif p2_dir.x < -0.1:
-		_fighter2.set("facing_right", false)
-		if f2_model:
-			f2_model.rotation_degrees.y = 180.0
 
 func _update_hud() -> void:
 	if _hud_label == null:
@@ -2111,13 +2078,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			_fighter1.activate_special()
 
 		# P1 drop through (S key)
-		if event.keycode == KEY_S and _fighter1.is_on_floor():
-			_fighter1.drop_through_timer = 0.3
+		if event.keycode == KEY_S:
+			_drop_through(_fighter1)
 
 		# P1 FULL SIGNAL COMBO (E key)
-		if event.keycode == KEY_E and _combo_attacker == null:
-			if _fighter1.can_activate_combo():
-				_trigger_combo(_fighter1, _fighter2)
+		if event.keycode == KEY_E:
+			_try_combo(_fighter1, _fighter2)
 
 		# Back to menu
 		if event.keycode == KEY_ESCAPE:
@@ -2125,43 +2091,51 @@ func _unhandled_input(event: InputEvent) -> void:
 				AudioManager.stop_music()
 			get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
 
+	# Gamepad FULL SIGNAL COMBO (B); the states read the other buttons
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
+		if event.device == _fighter1.device_id:
+			_try_combo(_fighter1, _fighter2)
+		elif event.device == _fighter2.device_id:
+			_try_combo(_fighter2, _fighter1)
+
 	# Player 2 controls (arrow keys + shift/ctrl)
 	if event is InputEventKey:
 		_handle_p2_input(event)
 
 func _handle_p2_input(event: InputEventKey) -> void:
-	if _fighter2 == null:
+	if _fighter2 == null or not event.pressed or event.echo:
 		return
 
-	var f2_sm = _fighter2.get_node_or_null("StateMachine")
-	if f2_sm == null:
-		return
+	match event.keycode:
+		KEY_DOWN:
+			_drop_through(_fighter2)
+		KEY_SHIFT:
+			_send_p2_action("jump")
+		KEY_CTRL, KEY_L:
+			_send_p2_action("attack")
+		KEY_K:
+			_fighter2.activate_special()
+		KEY_O:
+			_try_combo(_fighter2, _fighter1)
 
-	# P2 drop through (Down arrow)
-	if event.pressed and event.keycode == KEY_DOWN and _fighter2.is_on_floor():
-		_fighter2.drop_through_timer = 0.3
+## P2 keys go through the same states as P1, so both follow the same rules
+func _send_p2_action(action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	_fighter2.state_machine.send_input(event)
 
-	# P2 jump (Right Shift)
-	if event.pressed and event.keycode == KEY_SHIFT:
-		if _fighter2.is_on_floor():
-			f2_sm._on_state_transition("jump")
-		elif _fighter2.get("can_double_jump"):
-			_fighter2.set("can_double_jump", false)
-			_fighter2.velocity.y = _fighter2.DOUBLE_JUMP_FORCE
-			f2_sm._on_state_transition("jump")
+func _drop_through(fighter: CharacterBody3D) -> void:
+	if fighter.can_act() and fighter.is_on_floor():
+		fighter.drop_through_timer = 0.3
 
-	# P2 attack (Right Ctrl or L key for easier testing)
-	if event.pressed and (event.keycode == KEY_CTRL or event.keycode == KEY_L):
-		f2_sm._on_state_transition("attack")
+func _try_combo(attacker: CharacterBody3D, target: CharacterBody3D) -> void:
+	if _combo_attacker == null and attacker.can_activate_combo():
+		_trigger_combo(attacker, target)
 
-	# P2 Special (K key)
-	if event.pressed and event.keycode == KEY_K:
-		_fighter2.activate_special()
-
-	# P2 FULL SIGNAL COMBO (O key)
-	if event.pressed and event.keycode == KEY_O and _combo_attacker == null:
-		if _fighter2.can_activate_combo():
-			_trigger_combo(_fighter2, _fighter1)
+func _set_controls_locked(locked: bool) -> void:
+	_fighter1.controls_locked = locked
+	_fighter2.controls_locked = locked
 
 ## ═══════════ CHARACTER MODELS ═══════════
 

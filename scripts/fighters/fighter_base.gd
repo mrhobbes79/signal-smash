@@ -52,8 +52,11 @@ const COMBO_MAX: float = 100.0
 
 ## Input
 var input_direction: Vector3 = Vector3.ZERO
-var use_manual_input: bool = false  ## If true, skip read_input() — input set externally
+var uses_arrow_keys: bool = false  ## Keyboard movement with the arrows (P2) instead of WASD
 var device_id: int = -1  ## Gamepad device index (-1 = keyboard)
+var controls_locked: bool = false  ## True during the countdown and the combo cinematic
+var _buttons_queued: Dictionary = {}  ## Gamepad presses since the last physics frame
+var _buttons_just_pressed: Dictionary = {}  ## Presses visible to the states this frame
 
 ## References
 @onready var state_machine: StateMachine = $StateMachine
@@ -64,7 +67,15 @@ func _ready() -> void:
 	# States resolve their fighter reference lazily via tree traversal
 	pass
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed and event.device == device_id:
+		_buttons_queued[event.button_index] = true
+
 func _physics_process(delta: float) -> void:
+	# Runs before the StateMachine child, so states see each press exactly once
+	_buttons_just_pressed = {} if controls_locked else _buttons_queued
+	_buttons_queued = {}
+
 	# Apply gravity
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
@@ -111,10 +122,9 @@ func _physics_process(delta: float) -> void:
 
 ## Read movement input for this player's device
 func read_input() -> void:
-	if use_manual_input:
-		return  # Input is set externally
-
 	input_direction = Vector3.ZERO
+	if controls_locked:
+		return
 
 	if device_id >= 0:
 		# Gamepad input — read directly from device
@@ -124,6 +134,9 @@ func read_input() -> void:
 			input_direction.x = lx
 		if absf(ly) > 0.2:
 			input_direction.z = ly
+	elif uses_arrow_keys:
+		input_direction.x = int(Input.is_key_pressed(KEY_RIGHT)) - int(Input.is_key_pressed(KEY_LEFT))
+		input_direction.z = int(Input.is_key_pressed(KEY_DOWN)) - int(Input.is_key_pressed(KEY_UP))
 	else:
 		# Keyboard input (P1 default)
 		input_direction.x = Input.get_axis("move_left", "move_right")
@@ -141,9 +154,11 @@ func read_input() -> void:
 
 ## Check if a gamepad button was just pressed for this fighter's device
 func is_device_button_pressed(button: int) -> bool:
-	if device_id >= 0:
-		return Input.is_joy_button_pressed(device_id, button)
-	return false
+	return button in _buttons_just_pressed
+
+## False while locked, stunned or KO'd
+func can_act() -> bool:
+	return not controls_locked and hitstun_timer <= 0.0 and signal_percent > 0.0
 
 ## Get effective move speed (base + equipment)
 func get_move_speed() -> float:
@@ -236,7 +251,7 @@ func reset_fighter() -> void:
 ## ═══════════ FULL SIGNAL COMBO ═══════════
 
 func can_activate_combo() -> bool:
-	return combo_meter >= COMBO_MAX and not combo_active and signal_percent > 0.0
+	return combo_meter >= COMBO_MAX and not combo_active and can_act()
 
 func activate_combo() -> void:
 	if not can_activate_combo():
@@ -251,7 +266,7 @@ func activate_combo() -> void:
 
 ## Activate Q special — uses equipment special, or character default if none equipped
 func activate_special() -> void:
-	if special_cooldown > 0.0:
+	if special_cooldown > 0.0 or not can_act():
 		return
 
 	var sp: String
