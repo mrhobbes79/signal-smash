@@ -319,7 +319,7 @@ class _CBRSOverlay extends Control:
 
 		# Spectrum visualization (top center)
 		var spec_x: float = s.x / 2.0 - (SPECTRUM_BLOCKS * 50.0) / 2.0
-		var spec_y: float = 20.0
+		var spec_y: float = 230.0  # Below the title, concept and timer
 		var block_w: float = 45.0
 		var block_h: float = 40.0
 

@@ -175,7 +175,7 @@ func _build_common_ui() -> void:
 	_title_label = Label3D.new()
 	_title_label.text = game_name.to_upper()
 	_title_label.font_size = 64
-	_title_label.position = Vector3(0, 5.0, 0)
+	_title_label.position = Vector3(0, 4.75, 0)  # The camera sees up to about y = 5
 	_title_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_title_label.modulate = Color("#06B6D4")
 	_title_label.outline_size = 6
@@ -196,7 +196,7 @@ func _build_common_ui() -> void:
 	# Timer
 	_timer_label = Label3D.new()
 	_timer_label.font_size = 48
-	_timer_label.position = Vector3(0, 6.0, 0)
+	_timer_label.position = Vector3(0, 3.85, 0)
 	_timer_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_timer_label.modulate = Color("#22C55E")
 	_timer_label.outline_size = 5

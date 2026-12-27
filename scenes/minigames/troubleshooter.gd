@@ -217,7 +217,7 @@ func _process_inputs(delta: float) -> void:
 				_player_nav_cooldown[1] = NAV_COOLDOWN
 				if AudioManager:
 					AudioManager.play_sfx("align_beep")
-		if Input.is_action_just_pressed("attack"):
+		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump"):
 			_player_answered[1] = true
 			if AudioManager:
 				AudioManager.play_sfx("signal_lock")

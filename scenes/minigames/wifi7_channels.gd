@@ -236,7 +236,7 @@ class _WiFi7Overlay extends Control:
 		# Draw per-player band meters
 		for p_idx in range(game._base.player_ids.size()):
 			var pid: int = game._base.player_ids[p_idx]
-			var base_x: float = 30.0 if p_idx == 0 else s.x - 260.0
+			var base_x: float = 30.0 if p_idx == 0 else s.x - 340.0
 			var base_y: float = s.y * 0.3
 
 			var name_str: String = "P%d %s" % [pid, "RICO" if pid == 1 else "VERO"]

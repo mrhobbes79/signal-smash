@@ -101,7 +101,7 @@ func _process_inputs(delta: float) -> void:
 			_player_lock_timer[1] = 0.0
 			if AudioManager:
 				AudioManager.play_sfx("align_beep")
-		if Input.is_action_pressed("attack"):
+		if Input.is_action_pressed("attack") or Input.is_action_pressed("jump"):
 			_try_lock(1, delta)
 
 	# P2

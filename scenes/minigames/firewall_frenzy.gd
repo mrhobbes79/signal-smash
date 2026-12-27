@@ -113,7 +113,7 @@ func _process_inputs(_delta: float) -> void:
 			_player_selected_lane[2] = mini(_player_selected_lane[2] + 1, LANES_PER_PLAYER - 1)
 			if AudioManager:
 				AudioManager.play_sfx("align_beep")
-		if _p2_just_pressed(KEY_L):
+		if _p2_just_pressed(KEY_L) or _p2_just_pressed(KEY_SHIFT):
 			var lane: int = LANES_PER_PLAYER + _player_selected_lane[2]
 			_firewall_state[lane] = not _firewall_state[lane]
 			if AudioManager:

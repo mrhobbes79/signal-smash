@@ -139,6 +139,9 @@ func _start_minigame() -> void:
 	# con call_deferred (cable_run, firewall_frenzy) pueden insertar un CanvasLayer
 	# como primer hijo, lo que rompía la conexión y dejaba colgado el flujo.
 	await get_tree().process_frame
+	# The confirm button that opened the mini-game must not count as its first press
+	while Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_SHIFT):
+		await get_tree().process_frame
 	if not is_instance_valid(minigame) or minigame != _minigame:
 		return  # Player left with ESC/R before it started
 	var base = null
@@ -288,7 +291,7 @@ class _MiniGameSelectDraw extends Control:
 		var bottom_y := s.y - 50
 		draw_rect(Rect2(0, bottom_y, s.x, 50), Color(PANEL, 0.9))
 		draw_rect(Rect2(0, bottom_y, s.x, 1), Color(ACCENT, 0.3))
-		var nav_text: String = "Arrow Keys / WASD  Navigate  |  ENTER  Start Game  |  ESC  Back to Menu"
+		var nav_text: String = "Arrow Keys / WASD  Navigate  |  ENTER  Start Game  |  ESC  Back to Menu  |  Gamepad: A confirm, X action, B exit"
 		draw_string(font, Vector2(30, bottom_y + 32), nav_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.4))
 
 		# Selected game info on right side of nav bar

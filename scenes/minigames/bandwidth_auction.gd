@@ -188,7 +188,7 @@ func _process_inputs(delta: float) -> void:
 		var p1_v: float = Input.get_axis("move_back", "move_forward")
 		_player_bid[1] += p1_v * BID_ADJUST_SPEED * delta
 		_player_bid[1] = clampf(_player_bid[1], 0.0, _player_budget.get(1, 0.0))
-		if Input.is_action_just_pressed("attack"):
+		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump"):
 			_player_bid_locked[1] = true
 			if AudioManager:
 				AudioManager.play_sfx("signal_lock")

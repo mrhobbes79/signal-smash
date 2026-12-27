@@ -129,6 +129,7 @@ func _get_menu_keys(device_id: int, button: int) -> Array:
 		JOY_BUTTON_DPAD_RIGHT: return [KEY_D] if is_p1 else [KEY_RIGHT]
 		# ENTER before SHIFT: SHIFT can be the one that leaves the screen
 		JOY_BUTTON_A: return [KEY_SPACE] if is_p1 else [KEY_ENTER, KEY_SHIFT]
+		JOY_BUTTON_X: return [KEY_J] if is_p1 else [KEY_L]  # Mini-game action
 		JOY_BUTTON_B: return [KEY_ESCAPE]
 		# With a single gamepad, Start confirms for P1 so the pad alone can reach the fight
 		JOY_BUTTON_START: return [KEY_SPACE] if player_devices[0] == -1 else [KEY_ENTER]
