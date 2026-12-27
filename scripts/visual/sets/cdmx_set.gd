@@ -283,7 +283,7 @@ func _below() -> void:
 func _scaffold() -> void:
 	# One steel frame behind carries the four levels, with diagonals and couplings
 	for deck: Array in [[Vector3(-3.0, 2.0, 0), Vector2(4.0, 3.0)], [Vector3(3.0, 3.5, 0), Vector2(4.0, 3.0)], [Vector3(-1.0, 5.0, 0), Vector2(3.5, 3.0)], [Vector3(4.0, 6.5, 0), Vector2(3.0, 2.5)]]:
-		add_deck(deck[0], deck[1], Color("#4F7FA8"), 0.09)
+		add_deck(deck[0], deck[1], Color("#4F7FA8"), 0.09, Color("#FFE9A8"))
 	var k := MeshKit.new().use(Color("#4F7FA8"), MeshKit.METAL)
 	for x: float in [-4.9, -2.7, 0.7, 2.5, 4.9]:
 		k.cyl(0.05, 7.9, at(Vector3(x, 3.95, -1.95)), 6)

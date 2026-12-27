@@ -217,7 +217,7 @@ func _plants() -> void:
 func _lookouts() -> void:
 	# Trunks with a fork behind each platform, tied with rope
 	for deck: Array in [[Vector3(-5.0, 2.5, 0), Vector2(3.0, 2.5)], [Vector3(5.0, 3.0, 0), Vector2(3.0, 2.5)], [Vector3(0.0, 4.5, 0), Vector2(2.5, 2.0)]]:
-		add_deck(deck[0], deck[1], Color("#6A4A34"), 0.15, Color.TRANSPARENT, 0.0, MeshKit.WOOD, _ropes_and_moss.bind(deck[0], deck[1]))
+		add_deck(deck[0], deck[1], Color("#6A4A34"), 0.15, Color("#F2E6BC"), 0.45, MeshKit.WOOD, _ropes_and_moss.bind(deck[0], deck[1]))
 	add_tower(Vector3(1.6, -0.6, -11.0), 9.5, 0.42, 0.6)
 
 func _ropes_and_moss(k: MeshKit, center: Vector3, size: Vector2) -> void:

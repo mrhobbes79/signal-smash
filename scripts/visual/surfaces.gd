@@ -6,6 +6,7 @@ const MAPS := preload("res://assets/visual/surfaces.res")
 const SHADER := preload("res://scripts/visual/shaders/surface.gdshader")
 static var _mat: ShaderMaterial
 static var _plain: ShaderMaterial
+static var _see_through: ShaderMaterial
 static var palette := {}  ## arena override: Color html -> surface layer
 
 static func material() -> ShaderMaterial:
@@ -23,6 +24,25 @@ static func plain_material() -> ShaderMaterial:
 		_plain.shader.code = SHADER.code.replace("render_mode diffuse_burley, specular_schlick_ggx",
 			"#define PLAIN\nrender_mode diffuse_lambert, specular_disabled, shadows_disabled")
 	return _plain
+
+## Fades a piece that covers a fighter. amount: 0 solid, 1 invisible. dull: also takes away its shine
+static func fade(node: MeshInstance3D, amount: float, dull: float) -> void:
+	node.transparency = amount
+	node.set_instance_shader_parameter("faded", dull)
+	if RenderingServer.get_current_rendering_method() != "gl_compatibility":
+		return
+	# The Compatibility renderer ignores `transparency`: there the piece changes to a material with its own opacity
+	if _see_through == null:
+		_see_through = ShaderMaterial.new()
+		_see_through.shader = Shader.new()
+		_see_through.shader.code = SHADER.code.replace("render_mode", "#define SEE_THROUGH\nrender_mode")
+		_see_through.set_shader_parameter("maps", MAPS)
+	if amount > 0.0 and node.material_override != _see_through:
+		node.set_meta("solid", node.material_override)
+		node.material_override = _see_through
+	elif amount == 0.0 and node.has_meta("solid"):
+		node.material_override = node.get_meta("solid")
+	node.set_instance_shader_parameter("opacity", 1.0 - amount)
 
 ## Color for the copies of a MultiMesh. The Compatibility renderer converts it by itself, the others do not
 static func copy_color(color: Color) -> Color:

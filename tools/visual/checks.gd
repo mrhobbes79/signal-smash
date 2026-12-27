@@ -2,6 +2,7 @@ extends Node
 ## Checks of the options panel, the settings file, the automatic quality and the flash limit. Run by checks.sh; needs no window.
 
 var failed := 0
+var edges_lost: PackedStringArray = []
 
 func ok(condition: bool, what: String) -> void:
 	print("PASS " if condition else "FAIL ", what)
@@ -224,7 +225,9 @@ func check_sets() -> void:
 			var wrong := covering_points(scenery, stage)
 			ok(wrong.is_empty(), "arena %d, weather %d: nothing tall in front of the fight %s" % [arena, weather, wrong.slice(0, 4)])
 			if weather == 0:
+				edges_lost.clear()
 				var covered := await covered_spots(stage)
+				ok(edges_lost.is_empty(), "arena %d: every platform keeps its edge over a fighter %s" % [arena, edges_lost])
 				ok(covered.is_empty(), "arena %d: nothing opaque over a fighter at the start and on each platform %s" % [arena, covered])
 	GameMgr.selected_arena = 0
 	GameMgr.selected_weather = 0
@@ -250,6 +253,11 @@ func covered_spots(stage: Node) -> PackedStringArray:
 			stage._fighter2.velocity = Vector3.ZERO
 			await get_tree().physics_frame
 		var eye: Vector3 = stage._camera.global_position
+		if spot.begins_with("under"):
+			var edges := stage.find_children("*", "MeshInstance3D", true, false).filter(func(mesh: MeshInstance3D) -> bool:
+				return mesh.has_meta("edge") and mesh.get_meta("deck").x == spots[spot].x and mesh.is_visible_in_tree() and mesh.transparency < 0.6)
+			if edges.is_empty():
+				edges_lost.append(spot)
 		for node: MeshInstance3D in stage.find_children("*", "MeshInstance3D", true, false):
 			if not node.is_visible_in_tree() or node.transparency > 0.5 or node.mesh == null or stage._hazard_antenna.is_ancestor_of(node) \
 					or stage._fighter1.is_ancestor_of(node) or stage._fighter2.is_ancestor_of(node) or stage._visual.is_ancestor_of(node):

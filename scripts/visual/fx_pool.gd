@@ -195,7 +195,8 @@ func finish(kind: String, at: Vector3, dir: Vector3) -> void:
 		"RICO":  # The cable discharges
 			_card(at, Color("#FFE066"), 5.4, 0.45, 11.0, 1.0, claim_flash(true))
 			for i in 3:
-				_spark(at, dir.rotated(Vector3.BACK, (i - 1) * 0.9), Color("#7FE3FF") if i == 1 else Color("#FFE066"), 1.0)
+				# Past the body and away from the camera: the rival stays clear
+				_spark(at + dir * 0.9 + Vector3(0, 0, -0.5), dir.rotated(Vector3.BACK, (i - 1) * 0.9) + Vector3(0, 0, -1.3), Color("#7FE3FF") if i == 1 else Color("#FFE066"), 1.0)
 		"ING. VERO":  # The waves close on the rival
 			rings(at, Color("#35F0FF"), Color("#8E5BFF"), 7.6)
 		"DON AURELIO":  # Everything shakes

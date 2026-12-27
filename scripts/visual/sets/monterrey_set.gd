@@ -202,7 +202,7 @@ func _roof() -> void:
 		add(t, 0.6)
 	# steel legs and braces under the side platforms, so they stop floating
 	for px: float in [-5.0, 5.0]:
-		add_deck(Vector3(px, 2.0, 0), Vector2(3.5, 3.0), Color("#7A4A38"))
+		add_deck(Vector3(px, 2.0, 0), Vector2(3.5, 3.0), Color("#7A4A38"), 0.12, Color("#FFDCA0"))
 
 func _towers() -> void:
 	add_tower(Vector3(-6.0, 0, -3.3), 6.4)

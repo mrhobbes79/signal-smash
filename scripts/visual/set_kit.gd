@@ -105,24 +105,26 @@ func add_cloth(kit: MeshKit, sway: float, tiles := 0.8) -> MeshInstance3D:
 
 ## What holds a platform: legs, beams and the trim of its four edges. One mesh each per platform, so they fade with it
 ## when it covers a fighter (see _find_occluders in fight_test.gd). The only thing allowed in front of FRONT.
-## With `energy` the trim is a light. `more` adds pieces to the support.
-func add_deck(center: Vector3, size: Vector2, frame: Color, thickness := 0.12, trim := Color.TRANSPARENT, energy := 0.0,
+## The trim is light and never fades away: it says where to land. `energy` keeps it visible at night, or makes it neon.
+## `more` adds pieces to the support.
+func add_deck(center: Vector3, size: Vector2, frame: Color, thickness: float, trim: Color, energy := 0.45,
 		surface := MeshKit.METAL, more := Callable()) -> void:
 	var kit := MeshKit.new().use(frame, surface)
 	legs(kit, center, size, thickness)
 	if more.is_valid():
 		more.call(kit)
 	add(kit, 0.5).set_meta("deck", center)
-	if trim.a == 0.0:
-		return
 	var x := size.x / 2.0 + 0.02
 	var z := size.y / 2.0 + 0.02
-	var edge := MeshKit.new().use(trim, MeshKit.PLASTIC)
-	for side: float in [-1.0, 1.0]:  # A hair over the top, or it would hide the two far edges
-		edge.box(Vector3(size.x, 0.06, 0.04), at(center + Vector3(0, 0.14, side * z)), 0.0)
-		edge.box(Vector3(0.04, 0.06, size.y), at(center + Vector3(side * x, 0.14, 0)), 0.0)
-	var node := add_glow(edge, energy) if energy > 0.0 else add(edge)
+	var edge := MeshKit.new()
+	for line: Array in [[trim, 0.14, 0.06], [Color("#1C1420"), 0.09, 0.04]]:  # A dark line below: one of them shows on any background
+		edge.use(line[0], MeshKit.PLASTIC)
+		for side: float in [-1.0, 1.0]:  # A hair over the top, or it would hide the two far edges
+			edge.box(Vector3(size.x, line[2], 0.04), at(center + Vector3(0, line[1], side * z)), 0.0)
+			edge.box(Vector3(0.04, line[2], size.y), at(center + Vector3(side * x, line[1], 0)), 0.0)
+	var node := add_glow(edge, energy)
 	node.set_meta("deck", center)
+	node.set_meta("edge", true)
 
 func spin(node: Node3D, axis: Vector3, speed: float) -> void:
 	_spinners.append([node, axis, speed])

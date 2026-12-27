@@ -8,6 +8,9 @@ instance uniform vec4 tint : source_color = vec4(1.0);
 instance uniform vec4 surf = vec4(0.0, 0.0, 0.4, 0.0); // layer, metallic, tiles per metre, emission
 instance uniform float sway = 0.0;                     // metres of wind at the free end (cloth, plants)
 instance uniform float faded = 0.0;                    // 1 while it is translucent over a fighter: no shine and hardly any light
+#ifdef SEE_THROUGH
+instance uniform float opacity = 1.0;
+#endif
 varying vec3 op;
 
 void vertex() {
@@ -48,6 +51,9 @@ void fragment() {
 	c *= mix(1.0, m.a * 2.0, detail);
 	ALBEDO = mix(c, c * 1.5 + 0.03, edge);   // worn, lighter chamfers: reads as hand-made at any distance
 	ROUGHNESS = clamp(m.b - edge * 0.12, 0.05, 1.0);
+#ifdef SEE_THROUGH
+	ALPHA = opacity;
+#endif
 	ROUGHNESS = mix(ROUGHNESS, 1.0, faded);
 	SPECULAR = 0.5 * (1.0 - faded);
 	METALLIC = surf.y * (1.0 - faded);

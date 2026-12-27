@@ -44,6 +44,8 @@ func _ready() -> void:
 		"special": await special()
 		"equip": await equip()
 		"wide": await wide()
+		"under": await under()
+		"edges": await edges()
 	print("DONE"); get_tree().quit()
 
 var _last := 0
@@ -84,7 +86,7 @@ func shots() -> void:
 	for i in 40:
 		await fr(1)
 		if f._fighter2.damage_accumulated > 25.0: break
-	await fr(2); await shot("02_contact")
+	await fr(1); await shot("02_plate"); await fr(1); await shot("02_contact")
 	await fr(9); await shot("03_knockback")
 	# jump in, land
 	place(Vector3(-1.6, 3.6, 0.6), Vector3(2.4, 0.05, 0.4)); f._fighter1.velocity = Vector3(3.0, -6, 0); state(f._fighter1, "fall")
@@ -119,9 +121,44 @@ func special() -> void:
 	place(Vector3(-2.0, 0.05, 0.6), Vector3(2.0, 0.05, 0.6)); await fr(80); await shot("s_idle")
 	f._fighter1.combo_meter = 100.0; f._trigger_combo(f._fighter1, f._fighter2)
 	while f._combo_phase == 0: await fr(1)
+	await fr(2); await shot("plate")   # the name on its way in
 	for i in 5: await fr(10); await shot("s%d" % i)
 	while f._combo_phase == 1: await fr(1)
+	await fr(1); await shot("blow")
 	for i in 8: await fr(3 if i < 4 else 6); await shot("e%d" % i)   # the ending
+
+func under() -> void:
+	# Both fighters under the two lowest platforms, once these faded
+	var decks: Array = get_tree().get_nodes_in_group("one_way_platforms").filter(func(b): return f.is_ancestor_of(b))
+	decks.sort_custom(func(m, n): return m.position.y < n.position.y)
+	var xs := [decks[0].position.x, decks[1].position.x]; xs.sort()
+	place(Vector3(xs[0], 0.05, 0.3), Vector3(xs[1], 0.05, 0.3)); await fr(110); await shot("under")
+
+func edges() -> void:
+	f._spectator_hud.visible = false
+	# How much the edge of each platform differs from what is behind it, with a fighter under it. RGB distance, 0 to 100
+	for body in get_tree().get_nodes_in_group("one_way_platforms"):
+		if not f.is_ancestor_of(body): continue
+		var c: Vector3 = body.position; var size: Vector3 = body.get_child(0).mesh.get_aabb().size
+		place(Vector3(c.x, 0.05, 0.3), Vector3(c.x + (2.5 if c.x < 0.0 else -2.5), 0.05, 0.3)); await fr(80)
+		var mine := f.find_children("*", "MeshInstance3D", true, false).filter(func(m): return m.has_meta("edge") and m.get_meta("deck").is_equal_approx(c))
+		Engine.time_scale = 0.0; await RenderingServer.frame_post_draw
+		var with := vp.get_texture().get_image()
+		for m in mine: m.visible = false
+		await fr(2); await RenderingServer.frame_post_draw
+		var without := vp.get_texture().get_image()
+		for m in mine: m.visible = true
+		var total := 0.0; var n := 0   # the best of its two lines; a platform out of the picture has no edge to see
+		for i in 60:   # the front edge
+			var p: Vector2 = f._camera.unproject_position(c + Vector3(lerpf(-0.47, 0.47, i / 59.0) * size.x, 0.14, size.z / 2.0 + 0.04)); var q := Vector2i(p)
+			if q.x < 0 or q.y < 0 or q.x >= with.get_width() or q.y >= with.get_height(): continue
+			var best := 0.0
+			for row in range(-3, 8):
+				var u := with.get_pixel(q.x, clampi(q.y + row, 0, 1079)); var v := without.get_pixel(q.x, clampi(q.y + row, 0, 1079))
+				best = maxf(best, Vector3(u.r - v.r, u.g - v.g, u.b - v.b).length() / sqrt(3.0) * 100.0)
+			total += best; n += 1
+		print("EDGE arena=%s weather=%s x=%.1f y=%.1f pieces=%d difference=%.0f %s" % [a.arena, a.weather, c.x, c.y, mine.size(), total / maxi(n, 1), "out of the picture" if n == 0 else ("" if total / n >= 10.0 and mine.size() == 1 else "LOST")])
+		Engine.time_scale = 1.0
 
 func wide() -> void:
 	# The farthest the camera goes in play: gaps in the scenery show here

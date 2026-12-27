@@ -19,14 +19,16 @@ const PauseMenuScript = preload("res://scenes/ui/pause_menu.gd")
 
 const ATTACK_DAMAGE: float = 8.0
 const ATTACK_KNOCKBACK: float = 4.0
-const OCCLUDER_FADE: float = 0.7  ## Transparency of what covers a fighter
+const OCCLUDER_FADE: float = 0.7  ## Transparency of what covers a fighter...
+const DECK_FADE: float = 0.85     ## ...of the boards and legs of a platform with an edge...
+const EDGE_FADE: float = 0.55     ## ...and of that edge, that stays to say where to land
 const HEAVY_HIT: float = 9.0          ## Damage that makes the camera push in...
 const HEAVY_HIT_SIGNAL: float = 30.0  ## ...as any hit on a fighter with this signal or less
 
 var _fighter1: CharacterBody3D
 var _fighter2: CharacterBody3D
 var _camera: Camera3D
-var _occluders: Array[Array] = []  # [meshes that fade together, boxes that cover]
+var _occluders: Array[Array] = []  # [meshes that fade together, boxes that cover, how faded from 0 to 1]
 var _spectator_hud: CanvasLayer
 var _pause_menu: CanvasLayer
 var _fight_over: bool = false
@@ -689,14 +691,14 @@ func _find_occluders() -> void:
 		var box: AABB = deck.global_transform * deck.get_aabb()
 		var top := AABB(box.position - Vector3(0, 0.3, 0), box.size + Vector3(0, 0.3, 0)).grow(0.1)  # With the beam under it
 		var legs := AABB(Vector3(box.position.x, 0, box.position.z), Vector3(box.size.x, box.position.y, 0.3)) if group.size() > 1 else top
-		_occluders.append([group, [top, legs]])
+		_occluders.append([group, [top, legs], 0.0])
 		meshes = meshes.filter(func(mesh: MeshInstance3D) -> bool: return mesh not in group)
 	for mesh: MeshInstance3D in meshes:
 		var box: AABB = mesh.global_transform * mesh.get_aabb()
 		if box.end.z > -1.5 and box.end.y > 0.3 and box.size.x < 9.0 and not _hazard_antenna.is_ancestor_of(mesh):
-			_occluders.append([[mesh], [box.grow(0.1)]])
+			_occluders.append([[mesh], [box.grow(0.1)], 0.0])
 
-## Turns translucent whatever covers a fighter
+## Turns translucent whatever covers a fighter. A platform keeps its edge: players land on it
 func _update_visibility(delta: float) -> void:
 	var points: Array[Vector3] = []
 	for fighter in [_fighter1, _fighter2]:
@@ -705,12 +707,16 @@ func _update_visibility(delta: float) -> void:
 	for occluder in _occluders:
 		var is_covering: bool = occluder[1].any(func(box: AABB) -> bool:
 			return points.any(func(point: Vector3) -> bool: return point.z < box.end.z and box.intersects_segment(_camera.position, point)))
-		var before: float = occluder[0][0].transparency
-		var now: float = move_toward(before, OCCLUDER_FADE if is_covering else 0.0, delta * 4.0)
-		if now != before:
-			for mesh in occluder[0]:
-				mesh.transparency = now
-				mesh.set_instance_shader_parameter("faded", now / OCCLUDER_FADE)
+		var before: float = occluder[2]
+		occluder[2] = move_toward(before, 1.0 if is_covering else 0.0, delta * 6.0)
+		if occluder[2] == before:
+			continue
+		var has_edge: bool = occluder[0].any(func(mesh: MeshInstance3D) -> bool: return mesh.has_meta("edge"))
+		for mesh: MeshInstance3D in occluder[0]:
+			if mesh.has_meta("edge"):
+				Surfaces.fade(mesh, occluder[2] * EDGE_FADE, 0.0)
+			else:
+				Surfaces.fade(mesh, occluder[2] * (DECK_FADE if has_edge else OCCLUDER_FADE), occluder[2])
 
 ## Crescent in front of the body (+Z), widest in the middle and fading at the tail
 func _create_slash(color: Color) -> MeshInstance3D:

@@ -197,7 +197,7 @@ func _yard() -> void:
 func _carts() -> void:
 	# The side platforms are carts: big wheels behind, shafts and a beam
 	for x: float in [-7.0, 7.0]:
-		add_deck(Vector3(x, 1.5, 0), Vector2(3.0, 3.0), Color("#6E4528"), 0.16, Color.TRANSPARENT, 0.0, MeshKit.WOOD, _rails.bind(x))
+		add_deck(Vector3(x, 1.5, 0), Vector2(3.0, 3.0), Color("#6E4528"), 0.16, Color("#F0D9A0"), 0.45, MeshKit.WOOD, _rails.bind(x))
 	var k := MeshKit.new()
 	for x: float in [-7.0, 7.0]:
 		for wheel: float in [-0.95, 0.95]:
