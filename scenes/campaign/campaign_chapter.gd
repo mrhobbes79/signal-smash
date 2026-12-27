@@ -11,6 +11,8 @@ var _state: int = State.INTRO
 var _time: float = 0.0
 var _chapter: int = 1
 var _draw_node: Control
+var _input_from: float = 0.0  ## Second from which the keys count again
+const NEW_SCREEN_PAUSE: float = 0.6  ## So that the last key of the game does not skip the ending
 
 ## Dialog
 var _dialog_lines: Array[String] = []
@@ -179,6 +181,7 @@ func _init_chapter_gameplay() -> void:
 
 func _start_outro() -> void:
 	_state = State.OUTRO
+	_input_from = _time + NEW_SCREEN_PAUSE
 	_game_active = false
 	_dialog_lines = _get_story("OUTRO", OUTRO_LINES)
 	_dialog_index = 0
@@ -187,6 +190,7 @@ func _start_outro() -> void:
 
 func _show_results() -> void:
 	_state = State.RESULTS
+	_input_from = _time + NEW_SCREEN_PAUSE
 	if _boss_lost:
 		return
 	# Mark chapter complete and award rewards (only on first completion)
@@ -339,7 +343,7 @@ func _update_ch7_boss(delta: float) -> void:
 ## ═══════════ INPUT ═══════════
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed):
+	if not (event is InputEventKey and event.pressed) or _time < _input_from:
 		return
 
 	match _state:

@@ -33,7 +33,7 @@ const MINIGAMES := [
 	{"key": "cbrs_deploy", "scene": "res://scenes/minigames/cbrs_deploy.tscn"},
 ]
 
-var _minigame_index: int = 0
+static var _minigame_index: int = 0  ## Kept while a mini-game is played
 
 ## ═══════════ CREW TAB STATE ═══════════
 

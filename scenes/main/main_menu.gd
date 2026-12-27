@@ -24,6 +24,8 @@ var _idle_time: float = 0.0
 const ATTRACT_AFTER: float = 45.0  ## Seconds without input before the demo starts by itself
 var _draw_node: Control
 var _options: Control
+var _is_asking_quit: bool = false
+var _quit_chosen: bool = false  ## Starts on "no"
 
 func _ready() -> void:
 	# Auto-redirect to tutorial on very first launch
@@ -59,6 +61,8 @@ func _input(_event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and _options.visible:
 		_options.handle_key(event.keycode)
+	elif event is InputEventKey and event.pressed and _is_asking_quit:
+		_handle_quit_key(event.keycode)
 	elif event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_UP, KEY_W:
@@ -74,7 +78,23 @@ func _unhandled_input(event: InputEvent) -> void:
 				LocaleManager.cycle_language()
 				AudioManager.play_sfx("equip")
 			KEY_ESCAPE:
+				_is_asking_quit = true
+				_quit_chosen = false
+				AudioManager.play_sfx("menu_move")
+
+func _handle_quit_key(keycode: Key) -> void:
+	match keycode:
+		KEY_LEFT, KEY_A, KEY_RIGHT, KEY_D, KEY_UP, KEY_W, KEY_DOWN, KEY_S:
+			_quit_chosen = not _quit_chosen
+			AudioManager.play_sfx("menu_move")
+		KEY_ENTER, KEY_SPACE:
+			if _quit_chosen:
 				get_tree().quit()
+			_is_asking_quit = false
+			AudioManager.play_sfx("menu_back")
+		KEY_ESCAPE:
+			_is_asking_quit = false
+			AudioManager.play_sfx("menu_back")
 
 func _select_item() -> void:
 	if OPTIONS[_selected_index][0] == "MENU_OPTIONS":
@@ -135,3 +155,8 @@ class _MenuDraw extends Control:
 				LocaleManager.t("MENU_QUIT"), LocaleManager.t("SETTINGS_LANGUAGE"), LocaleManager.get_language_name()], UI.TEXT],
 			["%s   |   Rigel Open Labs   |   v0.1" % LocaleManager.t("MENU_COMMUNITY"), UI.SOFT],
 		])
+		if menu._is_asking_quit:
+			draw_rect(Rect2(Vector2.ZERO, s), Color(UI.INK, 0.8))
+			UI.title(self, Vector2(160, 440), LocaleManager.t("QUIT_ASK"), 100, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
+			UI.button(self, Rect2(center - 480, 540, 440, 96), LocaleManager.t("QUIT_NO"), not menu._quit_chosen, t, 48)
+			UI.button(self, Rect2(center + 40, 540, 440, 96), LocaleManager.t("QUIT_YES"), menu._quit_chosen, t, 48)

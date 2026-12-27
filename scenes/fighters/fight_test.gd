@@ -1251,12 +1251,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
 		_pause_menu.open()
 
-	# Gamepad FULL SIGNAL COMBO (B); the states read the other buttons
+	# Gamepad FULL SIGNAL COMBO (B); the states read jump, attack and drop
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
 		if event.device == _fighter1.device_id:
 			_try_combo(_fighter1, _fighter2)
 		elif event.device == _fighter2.device_id:
 			_try_combo(_fighter2, _fighter1)
+
+	# Gamepad special (Y): here and not in the states, so it works in all of them, as Q and K do
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_Y:
+		for fighter in [_fighter1, _fighter2]:
+			if event.device == fighter.device_id:
+				fighter.activate_special()
 
 	# Player 2 controls (arrow keys + shift/ctrl)
 	if event is InputEventKey:

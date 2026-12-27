@@ -31,6 +31,8 @@ const GRID_COLS: int = 4
 
 ## Scene path of a mini-game to start right away (set by the Training Academy)
 static var autostart_scene: String = ""
+var _back_scene: String = "res://scenes/main/main_menu.tscn"
+var _input_from: float = 0.0  # Second from which the keys count again
 
 var _scenes: Array = []
 var _current_scene_idx: int = 0
@@ -56,6 +58,7 @@ func _ready() -> void:
 		if _scenes[i].resource_path == autostart_scene:
 			_current_scene_idx = i
 			_showing_goal = true
+			_back_scene = "res://scenes/main/training_academy.tscn"
 	autostart_scene = ""
 
 func _build_camera() -> void:
@@ -148,6 +151,7 @@ func _on_minigame_completed(results: Dictionary) -> void:
 	Progression.record_minigame_result(get_key(_current_scene_idx),
 		results[1]["score"], results[1]["is_winner"])
 	_unlock_text = Unlocks.check_unlocks_text()
+	_input_from = _time + 0.6  # The last key of the mini-game does not open another one
 	_return_to_grid()
 
 func _return_to_grid() -> void:
@@ -160,7 +164,7 @@ func _return_to_grid() -> void:
 		AudioManager.stop_music()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed):
+	if not (event is InputEventKey and event.pressed) or _time < _input_from:
 		return
 
 	if _showing_goal:
@@ -193,7 +197,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					AudioManager.play_sfx("menu_select")
 				_showing_goal = true
 			KEY_ESCAPE:
-				get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
+				get_tree().change_scene_to_file(_back_scene)
 	else:
 		match event.keycode:
 			KEY_ESCAPE, KEY_R:

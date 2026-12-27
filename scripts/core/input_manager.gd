@@ -15,6 +15,8 @@ var player_devices: Dictionary = {
 }
 
 var _connected_joypads: Array[int] = []
+var _identities: Dictionary = {}  # { device_id: what tells this gamepad from the others }
+var _owners: Dictionary = {}      # { slot: identity }. It stays when the gamepad leaves, to give it back its player
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # Gamepads must also drive menus while paused
@@ -27,6 +29,7 @@ func _scan_controllers() -> void:
 	_connected_joypads.clear()
 	for device_id in Input.get_connected_joypads():
 		_connected_joypads.append(device_id)
+		_identities[device_id] = _identify(device_id)
 		_auto_assign(device_id)
 	_print_assignments()
 
@@ -35,25 +38,57 @@ func _on_joy_connection_changed(device_id: int, connected: bool) -> void:
 		print("[INPUT] Controller connected: device %d — %s" % [device_id, Input.get_joy_name(device_id)])
 		if device_id not in _connected_joypads:
 			_connected_joypads.append(device_id)
+		_identities[device_id] = _identify(device_id)
 		_auto_assign(device_id)
 	else:
 		print("[INPUT] Controller disconnected: device %d" % device_id)
 		_connected_joypads.erase(device_id)
 		_release_menu_keys(device_id)
 		_unassign(device_id)
+		_seat_spares()
 	_print_assignments()
+
+## The device number is not enough: the gamepads that come back get the numbers in the order they arrive.
+## Two of the same model without a serial number cannot be told apart
+func _identify(device_id: int) -> String:
+	var guid: String = Input.get_joy_guid(device_id)
+	return guid + str(Input.get_joy_info(device_id).get("serial_number", "")) if guid else "device %d" % device_id
 
 func _auto_assign(device_id: int) -> void:
 	# Skip if this device is already assigned to a slot
 	if device_id in player_devices.values():
 		return
-	# First gamepad goes to P2, second to P1; P3/P4 do not exist in the fight yet
+	var slot: int = _find_slot(_identities[device_id])
+	if slot == -1:
+		return
+	var stand_in: int = player_devices[slot]
+	if stand_in != -1:
+		_release_menu_keys(stand_in)
+		_unassign(stand_in)
+	player_devices[slot] = device_id
+	if slot not in _owners:
+		_owners[slot] = _identities[device_id]
+	controller_connected.emit(device_id, slot)
+	print("[INPUT] Assigned device %d to P%d" % [device_id, slot + 1])
+	if stand_in != -1:
+		_seat_spares()
+
+## The player it had before, also if a gamepad that nobody has used took its place. Otherwise the first gamepad goes to P2
+## and the second to P1; P3/P4 do not exist in the fight yet. -1 if there is no place
+func _find_slot(identity: String) -> int:
+	for slot in [1, 0]:
+		var current: int = player_devices[slot]
+		if _owners.get(slot) == identity and (current == -1 or _identities.get(current) != identity):
+			return slot
 	for slot in [1, 0]:
 		if player_devices[slot] == -1:
-			player_devices[slot] = device_id
-			controller_connected.emit(device_id, slot)
-			print("[INPUT] Assigned device %d to P%d" % [device_id, slot + 1])
-			return
+			return slot
+	return -1
+
+## Gives the free places to the gamepads that were left without a player
+func _seat_spares() -> void:
+	for device_id in _connected_joypads:
+		_auto_assign(device_id)
 
 func _unassign(device_id: int) -> void:
 	for slot in range(4):
@@ -101,8 +136,15 @@ func has_lone_pad() -> bool:
 
 var _held_menu_keys: Dictionary = {}  # { device_id: { source: Array of keycodes } }
 
+## Keys that confirm or leave a screen. Held down, they would go through several screens
+const ONE_PRESS_KEYS: Array[Key] = [KEY_ENTER, KEY_KP_ENTER, KEY_SPACE, KEY_SHIFT, KEY_ESCAPE]
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.echo and event.keycode in ONE_PRESS_KEYS:
+		get_viewport().set_input_as_handled()
 	if event is InputEventJoypadButton:
+		if event.pressed and event.device in player_devices.values():
+			_owners[player_devices.find_key(event.device)] = _identities.get(event.device, "")  # Used: the slot is its own
 		_set_menu_source(event.device, "button%d" % event.button_index, event.pressed,
 			_get_menu_keys(event.device, event.button_index))
 	elif event is InputEventJoypadMotion and event.axis in [JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y]:
