@@ -2,8 +2,9 @@ extends CanvasLayer
 ## Pause menu of the fight. Works while the tree is paused, with the keys of both players or a gamepad.
 
 const UI = preload("res://scenes/ui/ui_kit.gd")
+const OptionsPanel = preload("res://scenes/ui/options_panel.gd")
 
-const OPTIONS: Array[String] = ["PAUSE_RESUME", "PAUSE_CONTROLS", "PAUSE_EXIT"]
+const OPTIONS: Array[String] = ["PAUSE_RESUME", "PAUSE_CONTROLS", "MENU_OPTIONS", "PAUSE_EXIT"]
 ## Action, P1 keys, P2 keys, gamepad. What is not a translation key is shown as it is
 const CONTROLS: Array[Array] = [
 	["ACTION_MOVE", "W A S D", "↑ ↓ ← →", "PAD_STICK"],
@@ -19,6 +20,7 @@ var _selected: int = 0
 var _showing_controls: bool = false
 var _time: float = 0.0
 var _draw_node: Control
+var _options := OptionsPanel.new()
 
 func _ready() -> void:
 	layer = 30
@@ -29,6 +31,7 @@ func _ready() -> void:
 	_draw_node.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_draw_node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_draw_node)
+	add_child(_options)
 
 func _exit_tree() -> void:
 	get_tree().paused = false
@@ -41,6 +44,7 @@ func _process(delta: float) -> void:
 func open() -> void:
 	_selected = 0
 	_showing_controls = false
+	_options.visible = false
 	visible = true
 	get_tree().paused = true
 	Engine.time_scale = 1.0  # A hit-stop would slow the menu down
@@ -68,6 +72,9 @@ func _input(event: InputEvent) -> void:
 			_handle_key(event.keycode)
 
 func _handle_key(keycode: Key) -> void:
+	if _options.visible:
+		_options.handle_key(keycode)
+		return
 	if _showing_controls:
 		if keycode in [KEY_ESCAPE, KEY_ENTER, KEY_SPACE]:
 			_showing_controls = false
@@ -89,6 +96,8 @@ func _handle_key(keycode: Key) -> void:
 					_close()
 				"PAUSE_CONTROLS":
 					_showing_controls = true
+				"MENU_OPTIONS":
+					_options.open()
 				"PAUSE_EXIT":
 					get_tree().paused = false
 					AudioManager.stop_music()
@@ -101,6 +110,8 @@ class _PauseDraw extends Control:
 	func _draw() -> void:
 		var s := get_viewport_rect().size
 		draw_rect(Rect2(Vector2.ZERO, s), Color(UI.INK, 0.72))
+		if menu._options.visible:
+			return
 		if menu._showing_controls:
 			_draw_controls(s)
 		else:
@@ -108,9 +119,9 @@ class _PauseDraw extends Control:
 
 	func _draw_options(s: Vector2) -> void:
 		var center: float = s.x / 2.0
-		UI.title(self, Vector2(center - 600, 350), LocaleManager.t("PAUSE_TITLE"), 130, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 1200)
+		UI.title(self, Vector2(center - 600, 320), LocaleManager.t("PAUSE_TITLE"), 130, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 1200)
 		for i in range(menu.OPTIONS.size()):
-			var y: float = 440.0 + i * 100.0
+			var y: float = 400.0 + i * 100.0
 			var label: String = LocaleManager.t(menu.OPTIONS[i])
 			if i == menu._selected:
 				var grow: float = 14.0 + sin(menu._time * 5.0) * 5.0

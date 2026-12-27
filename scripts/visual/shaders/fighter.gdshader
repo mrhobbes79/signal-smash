@@ -5,6 +5,7 @@ uniform sampler2DArray maps : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 rim_color : source_color = vec4(1.0, 0.7, 0.45, 1.0);
 uniform float rim_energy = 0.75;
 uniform float light_floor = 0.10;
+uniform float detail = 1.0;   // the menu art is large: it uses less, or the weave turns into dots
 instance uniform float flash = 0.0;
 varying vec3 op;
 
@@ -22,11 +23,11 @@ void fragment() {
 	vec3 p2 = cross(dy, n), p1 = cross(n, dx);
 	vec3 T = p2 * u1.x + p1 * u2.x, B = p2 * u1.y + p1 * u2.y;
 	float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
-	vec2 b = (m.rg * 2.0 - 1.0) * 0.7;
+	vec2 b = (m.rg * 2.0 - 1.0) * 0.7 * detail;
 	vec3 nn = normalize(T * k * b.x + B * k * b.y + n);
 	NORMAL = nn;
 	float edge = 1.0 - COLOR.a;
-	vec3 c = pow(COLOR.rgb, vec3(2.2)) * mix(1.0, m.a * 2.0, 0.55);
+	vec3 c = pow(COLOR.rgb, vec3(2.2)) * mix(1.0, m.a * 2.0, 0.55 * detail);
 	c = mix(c, c * 1.35 + 0.05, edge);
 	ALBEDO = c;
 	ROUGHNESS = m.b;

@@ -4,6 +4,7 @@ extends Control
 
 const UI = preload("res://scenes/ui/ui_kit.gd")
 
+const OptionsPanel = preload("res://scenes/ui/options_panel.gd")
 const ConferenceScript = preload("res://scenes/main/conference_mode.gd")
 
 const OPTIONS: Array[Array] = [
@@ -14,6 +15,7 @@ const OPTIONS: Array[Array] = [
 	["MENU_MINIGAME", "res://scenes/minigames/minigame_test.tscn"],
 	["MENU_CREW", "res://scenes/main/crew_creator.tscn"],
 	["MENU_EDITOR", "res://scenes/community/minigame_editor.tscn"],
+	["MENU_OPTIONS", ""],  # Opens over this screen
 ]
 
 var _selected_index: int = 0
@@ -21,6 +23,7 @@ var _time: float = 0.0
 var _idle_time: float = 0.0
 const ATTRACT_AFTER: float = 45.0  ## Seconds without input before the demo starts by itself
 var _draw_node: Control
+var _options: Control
 
 func _ready() -> void:
 	# Auto-redirect to tutorial on very first launch
@@ -37,6 +40,8 @@ func _ready() -> void:
 	_draw_node.set_anchors_preset(PRESET_FULL_RECT)
 	_draw_node.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_draw_node)
+	_options = OptionsPanel.new()
+	add_child(_options)
 
 	AudioManager.play_music_menu()
 
@@ -52,7 +57,9 @@ func _input(_event: InputEvent) -> void:
 	_idle_time = 0.0
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed:
+	if event is InputEventKey and event.pressed and _options.visible:
+		_options.handle_key(event.keycode)
+	elif event is InputEventKey and event.pressed:
 		match event.keycode:
 			KEY_UP, KEY_W:
 				_selected_index = (_selected_index - 1 + OPTIONS.size()) % OPTIONS.size()
@@ -70,6 +77,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_tree().quit()
 
 func _select_item() -> void:
+	if OPTIONS[_selected_index][0] == "MENU_OPTIONS":
+		_options.open()
+		return
 	AudioManager.stop_music()
 	get_tree().change_scene_to_file(OPTIONS[_selected_index][1])
 
@@ -82,6 +92,8 @@ class _MenuDraw extends Control:
 		var t: float = menu._time
 		var center: float = s.x / 2.0
 		UI.background(self, t)
+		if menu._options.visible:
+			return
 
 		# Crew at both sides of the menu
 		UI.pose(self, "MORXEL", "attack", Vector2(280, 330 + sin(t * 1.7) * 12.0), 500)
@@ -95,18 +107,18 @@ class _MenuDraw extends Control:
 		UI.title(self, Vector2(center - 400, 352), LocaleManager.t("GAME_SUBTITLE"), 34, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 800)
 
 		# Options
-		var row_h: float = 66.0
+		var row_h: float = 58.0
 		for i in range(OPTIONS.size()):
 			var y: float = 382.0 + i * row_h
 			var label: String = LocaleManager.t(OPTIONS[i][0])
 			if i == menu._selected_index:
 				var grow: float = 12.0 + sin(t * 5.0) * 5.0
 				UI.panel(self, Rect2(center - 330 - grow, y, 660 + grow * 2.0, row_h - 10), UI.INK, UI.SUN, 5.0)
-				draw_string(UI.display_font(), Vector2(center - 310, y + 43), label, HORIZONTAL_ALIGNMENT_CENTER, 620,
-					UI.fit(label, 38, 620, UI.display_font()), UI.INK)
+				draw_string(UI.display_font(), Vector2(center - 310, y + 38), label, HORIZONTAL_ALIGNMENT_CENTER, 620,
+					UI.fit(label, 36, 620, UI.display_font()), UI.INK)
 			else:
 				UI.panel(self, Rect2(center - 290, y, 580, row_h - 10), Color(UI.PINK, 0.9), Color(UI.INK, 0.85), 2.0)
-				UI.title(self, Vector2(center - 270, y + 40), label, 30, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 540)
+				UI.title(self, Vector2(center - 270, y + 35), label, 30, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 540)
 
 		# What the selected option does, and the rank and record of P1
 		UI.panel(self, Rect2(center - 470, 858, 940, 92), UI.CYAN, Color(UI.INK, 0.92), 2.0)

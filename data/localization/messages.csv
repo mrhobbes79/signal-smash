@@ -583,3 +583,19 @@ UNLOCK_UNIFORM_MIAMI,Miami uniform,Uniforme Miami,Uniforme Miami
 UNLOCK_EMOTE_GG,Good game signal,Señal de buen juego,Sinal de bom jogo
 UNLOCK_EMOTE_PING,Low ping,Ping bajo,Ping baixo
 ATTRACT_PLAY,PRESS ANY BUTTON TO PLAY,PRESIONA CUALQUIER BOTÓN,APERTE QUALQUER BOTÃO
+MENU_OPTIONS,OPTIONS,OPCIONES,OPÇÕES
+MENU_OPTIONS_DESC,Graphics quality and reduced motion,Calidad gráfica y movimiento reducido,Qualidade gráfica e movimento reduzido
+OPT_TITLE,OPTIONS,OPCIONES,OPÇÕES
+OPT_QUALITY,Quality,Calidad,Qualidade
+OPT_QUALITY_HELP,Low runs better on laptops. High adds soft shadows and motion blur,Baja corre mejor en laptops. Alta agrega sombras suaves y desenfoque,Baixa roda melhor em notebooks. Alta adiciona sombras suaves e desfoque
+OPT_QUALITY_AUTO,The game lowers it by itself if the fight runs slowly,El juego la baja solo si la pelea va lenta,O jogo a reduz sozinho se a luta ficar lenta
+QUALITY_0,Low,Baja,Baixa
+QUALITY_1,Medium,Media,Média
+QUALITY_2,High,Alta,Alta
+OPT_MOTION,Reduced motion,Movimiento reducido,Movimento reduzido
+OPT_MOTION_HELP,No blur or shake. The camera stays calm and impacts shine less,Sin desenfoque ni sacudidas. La cámara se queda tranquila y los golpes brillan menos,Sem desfoque nem tremores. A câmera fica calma e os golpes brilham menos
+OPT_COUNTER,Frame counter,Contador de cuadros,Contador de quadros
+OPT_COUNTER_HELP,Shows how fast the fight runs,Muestra qué tan rápido corre la pelea,Mostra a velocidade da luta
+OPT_ON,Yes,Sí,Sim
+OPT_OFF,No,No,Não
+OPT_FOOTER,↑↓ Navigate   |   ←→ Change   |   ESC / B  Back,↑↓ Navegar   |   ←→ Cambiar   |   ESC / B  Atrás,↑↓ Navegar   |   ←→ Mudar   |   ESC / B  Voltar

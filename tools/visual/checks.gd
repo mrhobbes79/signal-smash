@@ -1,0 +1,152 @@
+extends Node
+## Checks of the options panel, the settings file, the automatic quality and the flash limit. Run by checks.sh; needs no window.
+
+var failed := 0
+
+func ok(condition: bool, what: String) -> void:
+	print("PASS " if condition else "FAIL ", what)
+	failed += int(not condition)
+
+func frames(count := 4) -> void:
+	for i in count:
+		await get_tree().process_frame
+
+func tap(code: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.physical_keycode = code
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await frames(2)
+
+func pad(button: JoyButton) -> void:
+	for pressed in [true, false]:
+		var event := InputEventJoypadButton.new()
+		event.device = 0
+		event.button_index = button
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await frames(2)
+
+func saved(key: String) -> Variant:
+	var settings := ConfigFile.new()
+	settings.load(VisualQuality.SETTINGS_PATH)
+	return settings.get_value("visual", key)
+
+func go(path: String) -> Node:
+	get_tree().change_scene_to_file(path)
+	await frames(6)
+	return get_tree().current_scene
+
+func _ready() -> void:
+	await frames()
+	get_tree().current_scene = null  # Stays when the scene changes
+	process_mode = PROCESS_MODE_ALWAYS
+	Progression.tutorial_shown = true
+	DirAccess.remove_absolute(VisualQuality.SETTINGS_PATH)
+	VisualQuality._static_init()
+	ok(VisualQuality.level == VisualQuality.MEDIUM and VisualQuality.is_auto, "medium and automatic by default")
+
+	# Automatic quality
+	ok(not should_lower(17.0, 60.0), "60 Hz screen at 60 fps keeps the level")
+	ok(should_lower(22.0, 60.0) and should_lower(16.0, 120.0) and should_lower(22.0, -1.0), "slow frames lower it")
+	VisualQuality.is_auto = false
+	ok(not should_lower(40.0, 60.0), "a level chosen by the player stays")
+	VisualQuality.is_auto = true
+
+	# Main menu, keyboard
+	var menu := await go("res://scenes/main/main_menu.tscn")
+	await tap(KEY_UP)
+	await tap(KEY_UP)
+	await tap(KEY_DOWN)
+	ok(menu.OPTIONS[menu._selected_index][0] == "MENU_OPTIONS", "options is the last row of the main menu")
+	await tap(KEY_ENTER)
+	ok(menu._options.visible, "ENTER opens the options")
+	await tap(KEY_RIGHT)
+	ok(VisualQuality.level == VisualQuality.HIGH and not VisualQuality.is_auto and saved("level") == VisualQuality.HIGH, "right: high, saved")
+	await tap(KEY_RIGHT)
+	ok(VisualQuality.level == VisualQuality.HIGH, "right again stays on high")
+	await tap(KEY_DOWN)
+	await tap(KEY_SPACE)
+	ok(VisualQuality.reduced_motion and saved("reduced_motion") == true, "reduced motion on, saved")
+	await tap(KEY_ESCAPE)
+	ok(not menu._options.visible and get_tree().current_scene == menu, "ESC closes the panel, not the game")
+	VisualQuality.level = VisualQuality.LOW
+	VisualQuality.reduced_motion = false
+	VisualQuality._static_init()
+	ok(VisualQuality.level == VisualQuality.HIGH and VisualQuality.reduced_motion and not VisualQuality.is_auto, "the next session reads them back")
+
+	# Pause, gamepad
+	InputManager._on_joy_connection_changed(0, true)
+	var fight := await go("res://scenes/fighters/fight_test.tscn")
+	while fight._countdown_active:
+		await frames()
+	await pad(JOY_BUTTON_START)
+	var pause: Node = fight._pause_menu
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_A)
+	ok(pause._options.visible and get_tree().paused, "gamepad opens the options from the pause")
+	await pad(JOY_BUTTON_DPAD_LEFT)
+	await pad(JOY_BUTTON_DPAD_LEFT)
+	ok(VisualQuality.level == VisualQuality.LOW and not fight._look.env.glow_enabled, "low applies to the paused fight")
+	ok(is_equal_approx(get_viewport().scaling_3d_scale, 0.75), "3D resolution at 75%")
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_A)
+	ok(VisualQuality.frame_counter and fight._visual._counter.visible, "frame counter on")
+	await pad(JOY_BUTTON_DPAD_DOWN)
+	await pad(JOY_BUTTON_A)
+	ok(not pause._options.visible and pause.visible, "back returns to the pause menu")
+	await pad(JOY_BUTTON_START)
+	await frames(6)
+	ok(not get_tree().paused, "START resumes")
+
+	# Reduced motion
+	fight._camera_push = 0.0
+	fight._camera_shake_strength = 0.0
+	fight._trigger_push()
+	fight._trigger_shake(0.5)
+	ok(fight._camera_push == 0.0 and fight._camera_shake_strength == 0.0, "reduced motion: no push and no shake")
+	fight._fighter1.combo_meter = 100.0
+	var before: Vector3 = fight._camera.position
+	fight._trigger_combo(fight._fighter1, fight._fighter2)
+	var nearest: float = before.z
+	var white := 0.0
+	while fight._combo_attacker:
+		await frames(1)
+		if fight._combo_phase < 2:
+			nearest = minf(nearest, fight._camera.position.z)
+		white = maxf(white, fight._combo_flash_rect.color.a)
+	ok(nearest > 7.6 and white == 0.0, "reduced motion: the special does not move in (%.1f m) nor flash" % nearest)
+	fight._fighter2.trigger_ko()
+	await frames(3)
+	before = fight._camera.position
+	await get_tree().create_timer(1.0).timeout
+	ok(fight._camera.position.distance_to(before) < 0.01, "reduced motion: no move to the winner")
+	fight._visual.fx._card(Vector3.ZERO, Color.WHITE, 1.0, 1.0)
+	ok(is_equal_approx(fight._visual.fx._cards[posmod(fight._visual.fx._ci - 1, 6)].b, 0.4), "reduced motion: impacts at 40%")
+
+	# Flash limit: both fighters hitting as fast as they can, plus KOs, for three seconds
+	await get_tree().create_timer(0.5).timeout
+	var starts: Array[int] = []
+	var end := Time.get_ticks_msec() + 3000
+	var turn := 0
+	while Time.get_ticks_msec() < end:
+		await frames(1)
+		turn += 1
+		var wait: int = FxPool.claim_flash(turn % 40 == 0)
+		var at: int = Time.get_ticks_msec() + wait
+		if wait >= 0 and (starts.is_empty() or at - starts[-1] > 60):
+			starts.append(at)
+	var worst := 0
+	for start in starts:
+		worst = maxi(worst, starts.filter(func(other: int) -> bool: return other >= start and other < start + 1000).size())
+	ok(worst <= 3 and starts.size() >= 7, "at most %d flashes in any second" % worst)
+	InputManager._on_joy_connection_changed(0, false)
+	print("CHECKS failed=%d" % failed)
+	get_tree().quit(failed)
+
+func should_lower(p95: float, refresh: float) -> bool:
+	return VisualDirector.should_lower(p95, refresh)
