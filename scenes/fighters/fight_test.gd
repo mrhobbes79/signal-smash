@@ -14,6 +14,7 @@ const HitStateScript = preload("res://scripts/fighters/states/hit_state.gd")
 const KOStateScript = preload("res://scripts/fighters/states/ko_state.gd")
 
 const SpectatorHUDScript = preload("res://scenes/ui/spectator_hud.gd")
+const PauseMenuScript = preload("res://scenes/ui/pause_menu.gd")
 
 const ATTACK_DAMAGE: float = 8.0
 const ATTACK_KNOCKBACK: float = 4.0
@@ -22,6 +23,7 @@ var _fighter1: CharacterBody3D
 var _fighter2: CharacterBody3D
 var _camera: Camera3D
 var _spectator_hud: CanvasLayer
+var _pause_menu: CanvasLayer
 var _fight_over: bool = false
 var _fight_over_timer: float = 0.0
 var _attack_effects: Array = []  # Array of {pos, timer, type, color}
@@ -60,6 +62,9 @@ func _ready() -> void:
 	_build_lighting()
 	_build_spectator_hud()
 	_build_countdown_label()
+	_pause_menu = CanvasLayer.new()
+	_pause_menu.set_script(PauseMenuScript)
+	add_child(_pause_menu)
 	# Start fight music based on arena
 	if AudioManager:
 		var arena_music: String = GameMgr.get_arena().get("music", "monterrey")
@@ -2014,13 +2019,6 @@ func _end_match() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
-		# Reset fighters
-		if event.keycode == KEY_R:
-			_fighter1.position = Vector3(-3.0, 1.0, 0.0)
-			_fighter1.reset_fighter()
-			_fighter2.position = Vector3(3.0, 1.0, 0.0)
-			_fighter2.reset_fighter()
-
 		# NOC panel
 		if event.keycode == KEY_TAB:
 			_spectator_hud.noc_visible = not _spectator_hud.noc_visible
@@ -2037,11 +2035,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_E:
 			_try_combo(_fighter1, _fighter2)
 
-		# Back to menu
-		if event.keycode == KEY_ESCAPE:
-			if AudioManager:
-				AudioManager.stop_music()
-			get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
+		if event.keycode == KEY_ESCAPE and not event.echo:
+			_pause_menu.open()
+
+	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		_pause_menu.open()
 
 	# Gamepad FULL SIGNAL COMBO (B); the states read the other buttons
 	if event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:

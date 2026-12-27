@@ -67,7 +67,7 @@ static func paragraph(ci: CanvasItem, pos: Vector2, string: String, size: int, c
 	ci.draw_multiline_string(ThemeDB.fallback_font, pos, string, align, width, size, -1, color)
 
 static func slanted(rect: Rect2) -> PackedVector2Array:
-	var lean: float = rect.size.y * SKEW
+	var lean: float = minf(rect.size.y * SKEW, 26.0)
 	return PackedVector2Array([rect.position + Vector2(lean, 0), rect.position + Vector2(rect.size.x + lean, 0),
 		rect.end, rect.position + Vector2(0, rect.size.y)])
 

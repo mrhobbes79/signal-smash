@@ -35,6 +35,7 @@ func _setup_sfx_pool() -> void:
 	for i in range(SFX_POOL_SIZE):
 		var p := AudioStreamPlayer.new()
 		p.bus = "SFX"
+		p.process_mode = Node.PROCESS_MODE_ALWAYS  # The pause menu has sounds; the music does pause
 		add_child(p)
 		_sfx_pool.append(p)
 

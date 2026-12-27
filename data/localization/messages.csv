@@ -101,3 +101,20 @@ COMMENT_CRITICAL_1,{name} is hanging by one bar of signal!,¡A {name} le queda u
 COMMENT_CRITICAL_2,One more hit and {name} goes offline!,¡Un golpe más y {name} se desconecta!,Mais um golpe e {name} fica offline!
 COMMENT_KO_1,{name} is offline! {rival} takes the round!,¡{name} fuera de línea! ¡{rival} se lleva la ronda!,{name} offline! {rival} leva a rodada!
 COMMENT_KO_2,Zero bars for {name}! {rival} dominates!,¡Cero rayitas para {name}! ¡Domina {rival}!,Zero sinal para {name}! {rival} domina!
+PAUSE_TITLE,PAUSE,PAUSA,PAUSA
+PAUSE_RESUME,RESUME,CONTINUAR,CONTINUAR
+PAUSE_CONTROLS,CONTROLS,CONTROLES,CONTROLES
+PAUSE_EXIT,EXIT TO MENU,SALIR AL MENÚ,SAIR PARA O MENU
+PAUSE_HELP,↑↓ Navigate   |   ENTER / A  Select   |   ESC / START  Resume,↑↓ Navegar   |   ENTER / A  Elegir   |   ESC / START  Continuar,↑↓ Navegar   |   ENTER / A  Escolher   |   ESC / START  Continuar
+PAUSE_BACK,ESC / B  Back   |   START  Resume,ESC / B  Atrás   |   START  Continuar,ESC / B  Voltar   |   START  Continuar
+ACTION_MOVE,Move,Moverse,Mover
+ACTION_JUMP,Jump (twice: double),Saltar (dos veces: doble),Pular (duas vezes: duplo)
+ACTION_ATTACK,Attack,Atacar,Atacar
+ACTION_SPECIAL,Special,Especial,Especial
+ACTION_COMBO,Full signal combo,Combo señal completa,Combo sinal completo
+ACTION_DROP,Drop through platform,Bajar de la plataforma,Descer da plataforma
+ACTION_PAUSE,Pause,Pausa,Pausa
+KEY_SPACE_NAME,SPACE,ESPACIO,ESPAÇO
+PAD_NAME,GAMEPAD,MANDO,CONTROLE
+PAD_STICK,Left stick,Stick izquierdo,Analógico esq.
+PAD_DOWN,D-pad ↓,Cruceta ↓,Direcional ↓
