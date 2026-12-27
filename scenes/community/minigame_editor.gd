@@ -17,11 +17,10 @@ const GRID_W: int = 16
 const GRID_H: int = 12
 const CELL_SIZE: float = 40.0
 
-const GAME_TYPES := ["race", "collect", "survive"]
+const GAME_TYPES := ["race", "collect"]
 const GAME_TYPE_DESCS := [
-	"Reach the end position first!",
+	"Reach the end position!",
 	"Gather all items on the grid!",
-	"Avoid hazards for the duration!",
 ]
 
 var _time: float = 0.0
@@ -39,6 +38,10 @@ var _status_msg: String = ""
 var _status_timer: float = 0.0
 var _minigame_name: String = "CUSTOM_01"
 var _show_help: bool = true
+
+# Play test state: the grid itself is never modified
+var _play_pos: Vector2i
+var _play_items: Array[Vector2i] = []  # Items still to collect
 
 func _ready() -> void:
 	# Initialize grid
@@ -93,6 +96,8 @@ func _unhandled_input(event: InputEvent) -> void:
 					_handle_type_select_input(event)
 				elif _mode == 2:
 					_handle_file_list_input(event)
+				elif _mode == 3:
+					_handle_play_input(event)
 
 func _handle_edit_input(event: InputEventKey) -> void:
 	match event.keycode:
@@ -264,8 +269,57 @@ func _load_minigame(file_name: String) -> void:
 	_show_status("Loaded: %s" % file_name)
 
 func _play_test() -> void:
-	# Simple play test — just show a status for now (framework stub)
-	_show_status("PLAY TEST: %s mode — %s" % [GAME_TYPES[_game_type_index], GAME_TYPE_DESCS[_game_type_index]])
+	var starts := _find_cells(2)
+	_play_items = _find_cells(4)
+	if starts.is_empty():
+		_show_status("Set a start position first (1)")
+	elif GAME_TYPES[_game_type_index] == "race" and _find_cells(3).is_empty():
+		_show_status("Set an end position first (2)")
+	elif GAME_TYPES[_game_type_index] == "collect" and _play_items.is_empty():
+		_show_status("Place at least one item first (3)")
+	else:
+		_play_pos = starts[0]
+		_mode = 3
+		_show_status("PLAY TEST: %s" % GAME_TYPE_DESCS[_game_type_index])
+
+func _find_cells(cell_type: int) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for y in range(GRID_H):
+		for x in range(GRID_W):
+			if _grid[y][x] == cell_type:
+				cells.append(Vector2i(x, y))
+	return cells
+
+func _handle_play_input(event: InputEventKey) -> void:
+	var target: Vector2i = _play_pos
+	match event.keycode:
+		KEY_UP, KEY_W:
+			target.y -= 1
+		KEY_DOWN, KEY_S:
+			target.y += 1
+		KEY_LEFT, KEY_A:
+			target.x -= 1
+		KEY_RIGHT, KEY_D:
+			target.x += 1
+		_:
+			return
+	if not Rect2i(0, 0, GRID_W, GRID_H).has_point(target) or _grid[target.y][target.x] == 1:
+		if AudioManager:
+			AudioManager.play_sfx("hit_light")
+		return
+	_play_pos = target
+	_play_items.erase(target)
+	if AudioManager:
+		AudioManager.play_sfx("menu_move")
+
+	var won: bool = _play_items.is_empty()
+	if GAME_TYPES[_game_type_index] == "race":
+		won = _grid[target.y][target.x] == 3
+	if won:
+		_mode = 0
+		_show_status("YOU WIN! Back to editing")
+		if AudioManager:
+			AudioManager.play_sfx("victory")
 
 func _show_status(msg: String) -> void:
 	_status_msg = msg
@@ -317,13 +371,20 @@ class _EditorDraw extends Control:
 						draw_rect(Rect2(cell_x + 2, cell_y + 2, CELL_SIZE - 5, CELL_SIZE - 5), END_COLOR)
 						draw_string(font, Vector2(cell_x + 10, cell_y + 26), "E", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color.WHITE)
 					4:  # item
-						draw_rect(Rect2(cell_x + 6, cell_y + 6, CELL_SIZE - 13, CELL_SIZE - 13), ITEM_COLOR)
+						if editor._mode != 3 or Vector2i(x, y) in editor._play_items:
+							draw_rect(Rect2(cell_x + 6, cell_y + 6, CELL_SIZE - 13, CELL_SIZE - 13), ITEM_COLOR)
+
+		if editor._mode == 3:
+			var player := Vector2(grid_offset_x, grid_offset_y) + (Vector2(editor._play_pos) + Vector2(0.5, 0.5)) * CELL_SIZE
+			draw_circle(player, CELL_SIZE * 0.3, Color.WHITE)
+			draw_string(font, Vector2(grid_offset_x, grid_offset_y + GRID_H * CELL_SIZE + 30), "PLAY TEST: Arrows / WASD move  |  ESC back to editing", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, WARN)
 
 		# Cursor
 		var cursor_x: float = grid_offset_x + editor._cursor_x * CELL_SIZE
 		var cursor_y: float = grid_offset_y + editor._cursor_y * CELL_SIZE
 		var cursor_pulse: float = (sin(t * 6.0) + 1.0) / 2.0
-		draw_rect(Rect2(cursor_x - 1, cursor_y - 1, CELL_SIZE + 1, CELL_SIZE + 1), Color(Color.WHITE, 0.5 + cursor_pulse * 0.5), false, 2.0)
+		if editor._mode != 3:
+			draw_rect(Rect2(cursor_x - 1, cursor_y - 1, CELL_SIZE + 1, CELL_SIZE + 1), Color(Color.WHITE, 0.5 + cursor_pulse * 0.5), false, 2.0)
 
 		# ═══════════ SIDEBAR ═══════════
 		var sidebar_x: float = grid_offset_x + GRID_W * CELL_SIZE + 20
@@ -390,7 +451,7 @@ class _EditorDraw extends Control:
 				"  1 ............ Set start position",
 				"  2 ............ Set end position",
 				"  3 ............ Place collectible item",
-				"  T ............ Cycle game type (Race/Collect/Survive)",
+				"  T ............ Cycle game type (Race/Collect)",
 				"  F5 ........... Save to file",
 				"  F6 ........... Load from file",
 				"  F7 ........... Play test",
@@ -406,8 +467,7 @@ class _EditorDraw extends Control:
 			hy += line_h
 			var tips: Array[String] = [
 				"  Race: player must reach END from START",
-				"  Collect: gather all items before time runs out",
-				"  Survive: avoid obstacles for the duration",
+				"  Collect: gather all items",
 			]
 			for line in tips:
 				draw_string(font, Vector2(hx, hy), line, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.7))
