@@ -19,6 +19,7 @@ func _ready() -> void:
 	GameMgr.p1_char_index = int(a.p1); GameMgr.p2_char_index = int(a.p2)
 	vp = SubViewport.new()
 	vp.size = Vector2i(int(a.w), int(a.h)); vp.own_world_3d = true
+	vp.size_2d_override = Vector2i(1920, 1080); vp.size_2d_override_stretch = true   # as the window of the game: another size, same coordinates
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	vp.msaa_3d = Viewport.MSAA_2X   # same as project.godot (anti_aliasing/quality/msaa_3d=1)
 	add_child(vp)
@@ -115,7 +116,9 @@ func special() -> void:
 	place(Vector3(-2.0, 0.05, 0.6), Vector3(2.0, 0.05, 0.6)); await fr(80); await shot("s_idle")
 	f._fighter1.combo_meter = 100.0; f._trigger_combo(f._fighter1, f._fighter2)
 	while f._combo_phase == 0: await fr(1)
-	for i in 8: await fr(10); await shot("s%d" % i)
+	for i in 5: await fr(10); await shot("s%d" % i)
+	while f._combo_phase == 1: await fr(1)
+	for i in 8: await fr(3 if i < 4 else 6); await shot("e%d" % i)   # the ending
 
 func equip() -> void:
 	# Special of the equipment (Q) of both fighters
