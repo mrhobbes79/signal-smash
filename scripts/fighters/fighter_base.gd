@@ -34,13 +34,19 @@ var hitstun_timer: float = 0.0
 var equip_speed_mod: float = 0.0     ## Adds to MOVE_SPEED
 var equip_power_mod: float = 0.0     ## Multiplier on attack damage (0.0 = no bonus)
 var equip_defense_mod: float = 0.0   ## Reduces incoming damage
-var equip_range_mod: float = 0.0     ## Scales hitbox size
+var equip_range_mod: float = 0.0:    ## Scales hitbox size
+	set(value):
+		equip_range_mod = value
+		var hitbox: Area3D = get_node_or_null("Model/Hitbox")
+		if hitbox:
+			hitbox.scale = Vector3.ONE * get_hitbox_scale()
 var equip_specials: Array[String] = []  ## Active special passives from equipment
 
 ## Special ability state
 var special_cooldown: float = 0.0
 var special_active_timer: float = 0.0
 var special_shield_active: bool = false
+var special_invincible: bool = false  ## Kept apart from is_invincible (countdown, combo, KO)
 
 ## FULL SIGNAL COMBO meter (0.0 to 100.0)
 var combo_meter: float = 0.0
@@ -194,9 +200,12 @@ func apply_knockback(direction: Vector3, base_force: float) -> void:
 	velocity.y = max(velocity.y, maxf(force * 0.5, 3.0))
 	hitstun_timer = HITSTUN_BASE * knockback_multiplier * defense_factor
 
+func is_invulnerable() -> bool:
+	return is_invincible or special_invincible
+
 ## Take damage — increases damage_accumulated (Smash-style) and reduces signal
 func take_damage(amount: float, attacker_position: Vector3, knockback_force: float) -> void:
-	if is_invincible:
+	if is_invulnerable():
 		return
 
 	# Shield blocks one hit completely
@@ -249,7 +258,7 @@ func reset_fighter() -> void:
 	drop_through_timer = 0.0
 	special_cooldown = 0.0
 	special_active_timer = 0.0
-	special_shield_active = false
+	_deactivate_special()
 	combo_meter = 0.0
 	combo_active = false
 	combo_timer = 0.0
@@ -329,7 +338,7 @@ func activate_special() -> void:
 			print("[FIGHT] P%d SPECIAL: Quick Link dash!" % player_id)
 		"fast_routing":
 			# Attack speed burst — reduces attack cooldown (via speed boost + brief invincibility)
-			is_invincible = true
+			special_invincible = true
 			equip_speed_mod += 5.0
 			equip_power_mod += 0.3
 			special_active_timer = 2.5
@@ -363,7 +372,7 @@ func _deactivate_special() -> void:
 	equip_speed_mod = base_mods["speed"]
 	equip_power_mod = base_mods["power"]
 	special_shield_active = false
-	is_invincible = false
+	special_invincible = false
 
 ## AoE burst — damages all fighters in range
 func _aoe_burst(damage: float, radius: float) -> void:

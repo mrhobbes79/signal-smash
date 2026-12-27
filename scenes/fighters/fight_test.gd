@@ -1292,13 +1292,6 @@ func _apply_equipment(fighter: CharacterBody3D, equipment: Dictionary) -> void:
 	# Special passives
 	fighter.equip_specials = GameMgr.get_equipment_specials(equipment)
 
-	# Scale hitbox based on range modifier
-	var hitbox_scale: float = fighter.get_hitbox_scale()
-	if hitbox_scale != 1.0:
-		var hitbox: Area3D = fighter.get_node_or_null("Model/Hitbox")
-		if hitbox:
-			hitbox.scale = Vector3(hitbox_scale, hitbox_scale, hitbox_scale)
-
 	if fighter.equip_specials.size() > 0:
 		print("[FIGHT] P%d equipment specials: %s" % [fighter.player_id, ", ".join(fighter.equip_specials)])
 
@@ -1400,7 +1393,7 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 			var targets_hit: Array = hitbox.get_meta("hit_targets", [])
 			if target in targets_hit:
 				return
-			if target and target.has_method("take_damage") and not target.is_invincible:
+			if target and target.has_method("take_damage") and not target.is_invulnerable():
 				targets_hit.append(target)
 				hitbox.set_meta("hit_targets", targets_hit)
 				var dmg: float = ATTACK_DAMAGE * fighter.get_damage_multiplier()
