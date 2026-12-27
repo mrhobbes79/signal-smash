@@ -1252,6 +1252,7 @@ func _add_one_way_platform(pos: Vector3, size: Vector3, color: Color) -> void:
 	shape.size = Vector3(size.x, 0.1, size.z)  # Very thin
 	col.shape = shape
 	col.position.y = size.y / 2.0  # At the top
+	body.set_meta("top_y", pos.y + col.position.y + shape.size.y / 2.0)
 	body.add_child(col)
 
 	add_child(body)

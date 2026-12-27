@@ -109,6 +109,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		set_collision_mask_value(9, true)   # Re-enable one-way platform collision
 
+	# One-way: a platform is only solid while the feet are above its top surface.
+	# Per platform, not by mask: with stacked platforms one can be solid and the next not.
+	for platform in get_tree().get_nodes_in_group("one_way_platforms"):
+		if global_position.y < platform.get_meta("top_y") - 0.05:
+			add_collision_exception_with(platform)
+		else:
+			remove_collision_exception_with(platform)
+
 	move_and_slide()
 
 	# Check ring-out (fell below arena)
