@@ -66,6 +66,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				AudioManager.play_sfx("menu_move")
 		KEY_ENTER, KEY_SPACE:
 			GameMgr.selected_arena = _selected
+			Unlocks.record_arena_visit(GameMgr.get_arena()["city"])
 			if AudioManager:
 				AudioManager.play_sfx("menu_select")
 				AudioManager.stop_music()

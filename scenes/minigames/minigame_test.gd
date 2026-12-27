@@ -68,6 +68,7 @@ var _current_scene_idx: int = 0
 var _minigame: Node3D
 var _camera: Camera3D
 var _selecting: bool = true
+var _unlock_text: String = ""  # New unlocks from the last mini-game
 var _time: float = 0.0
 var _draw_node: Control
 var _select_layer: CanvasLayer  # Grid + opaque background; hidden while playing
@@ -120,6 +121,7 @@ func _process(delta: float) -> void:
 
 func _start_minigame() -> void:
 	_selecting = false
+	_unlock_text = ""
 	_select_layer.visible = false
 
 	# Remove old mini-game if exists
@@ -156,7 +158,11 @@ func _start_minigame() -> void:
 	var pids: Array[int] = [1, 2]
 	_minigame.start(pids)
 
-func _on_minigame_completed(_results: Dictionary) -> void:
+func _on_minigame_completed(results: Dictionary) -> void:
+	# The saved profile is P1's, as in the fights. The file name is the academy's key.
+	Progression.record_minigame_result(_scenes[_current_scene_idx].resource_path.get_file().get_basename(),
+		results[1]["score"], results[1]["is_winner"])
+	_unlock_text = Unlocks.check_unlocks_text()
 	_return_to_grid()
 
 func _return_to_grid() -> void:
@@ -220,6 +226,8 @@ class _MiniGameSelectDraw extends Control:
 
 		draw_string(font, Vector2(30, 35), "SIGNAL SMASH", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(ACCENT, 0.6))
 		draw_string(font, Vector2(30, 62), "MINI-GAME SELECT", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, ACCENT)
+
+		draw_string(font, Vector2(420, 60), host._unlock_text, HORIZONTAL_ALIGNMENT_LEFT, int(s.x - 720), 24, WARN)
 
 		# Game count
 		var count_text: String = "%d GAMES AVAILABLE" % host._scenes.size()

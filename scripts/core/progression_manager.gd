@@ -78,7 +78,6 @@ const SP_MINIGAME_LOSE: int = 30
 ## KT rewards (mini-games only)
 const KT_MINIGAME_WIN: int = 15
 const KT_MINIGAME_LOSE: int = 5
-const KT_MINIGAME_PERFECT: int = 30  ## Top score threshold
 
 ## ═══════════ STATE ═══════════
 
@@ -195,15 +194,8 @@ func record_fight_loss(damage_dealt: float) -> Dictionary:
 
 func record_minigame_result(minigame_name: String, score: float, is_winner: bool) -> Dictionary:
 	total_minigames += 1
-	var perfect: bool = score >= 95.0
 	var sp: int = SP_MINIGAME_WIN if is_winner else SP_MINIGAME_LOSE
-	var kt: int
-	if perfect:
-		kt = KT_MINIGAME_PERFECT
-	elif is_winner:
-		kt = KT_MINIGAME_WIN
-	else:
-		kt = KT_MINIGAME_LOSE
+	var kt: int = KT_MINIGAME_WIN if is_winner else KT_MINIGAME_LOSE
 
 	signal_points += sp
 	knowledge_tokens += kt
@@ -214,7 +206,6 @@ func record_minigame_result(minigame_name: String, score: float, is_winner: bool
 
 	var result := {
 		"won": is_winner,
-		"perfect": perfect,
 		"sp_earned": sp,
 		"kt_earned": kt,
 		"score": score,

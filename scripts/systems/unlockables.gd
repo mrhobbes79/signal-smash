@@ -91,6 +91,13 @@ func check_unlocks() -> Array[String]:
 
 	return newly_unlocked
 
+## Same check, as a line of text with the names. Empty if there is nothing new.
+func check_unlocks_text() -> String:
+	var new_ids := check_unlocks()
+	var names: Array = UNLOCKABLES.filter(func(item: Dictionary) -> bool: return item["id"] in new_ids) \
+		.map(func(item: Dictionary) -> String: return item["name"])
+	return "UNLOCKED: %s" % ", ".join(names) if names else ""
+
 func _evaluate_condition(condition: String) -> bool:
 	# Get progression reference (autoload)
 	var prog: Node = get_node_or_null("/root/Progression")

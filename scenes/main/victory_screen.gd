@@ -15,6 +15,7 @@ var _result: Dictionary = {}
 var _phase_before: int = 0
 var _phase_after: int = 0
 var _leveled_up: bool = false
+var _unlock_text: String = ""
 
 func _ready() -> void:
 	var bg_rect := ColorRect.new()
@@ -34,6 +35,7 @@ func _ready() -> void:
 		_phase_before = _result.get("phase_before", Progression.current_phase)
 		_phase_after = Progression.current_phase
 		_leveled_up = _phase_after > _phase_before
+		_unlock_text = Unlocks.check_unlocks_text()
 
 	if AudioManager:
 		if _result.get("won", false):
@@ -168,6 +170,9 @@ class _VictoryDraw extends Control:
 			], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(TEXT, 0.35))
 		else:
 			draw_string(font, Vector2(s.x * 0.15, ry), "MAX RANK — LEYENDA", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(WARN, 0.7 + pulse * 0.3))
+
+		# New unlocks
+		draw_string(font, Vector2(s.x * 0.15, s.y - 130), screen._unlock_text, HORIZONTAL_ALIGNMENT_LEFT, int(s.x * 0.7), 26, WARN)
 
 		# ═══════════ BOTTOM CONTROLS ═══════════
 		var bottom_y: float = s.y - 80
