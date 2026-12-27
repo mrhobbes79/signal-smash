@@ -92,7 +92,7 @@ const ARENA_DATA := [
 		"accent": Color("#3B82F6"),
 		"sky_top": Color("#94A3B8"),
 		"sky_bot": Color("#CBD5E1"),
-		"hazard": "swinging_cables",
+		"hazard": "rotating_antenna",
 		"music": "cdmx",
 	},
 	{
@@ -102,7 +102,7 @@ const ARENA_DATA := [
 		"accent": Color("#FDE047"),
 		"sky_top": Color("#38BDF8"),
 		"sky_bot": Color("#86EFAC"),
-		"hazard": "rain_fade",
+		"hazard": "rotating_antenna",
 		"music": "rio",
 	},
 	{
@@ -112,7 +112,7 @@ const ARENA_DATA := [
 		"accent": Color("#06B6D4"),
 		"sky_top": Color("#0F172A"),
 		"sky_bot": Color("#1E293B"),
-		"hazard": "cooling_vents",
+		"hazard": "rotating_antenna",
 		"music": "dallas",
 	},
 	{
@@ -122,7 +122,7 @@ const ARENA_DATA := [
 		"accent": Color("#A3E635"),
 		"sky_top": Color("#6B7280"),
 		"sky_bot": Color("#D1FAE5"),
-		"hazard": "foliage_block",
+		"hazard": "rotating_antenna",
 		"music": "bogota",
 	},
 	{
@@ -132,7 +132,7 @@ const ARENA_DATA := [
 		"accent": Color("#F59E0B"),
 		"sky_top": Color("#9CA3AF"),
 		"sky_bot": Color("#FDE68A"),
-		"hazard": "lightning",
+		"hazard": "rotating_antenna",
 		"music": "buenos_aires",
 	},
 	{
@@ -142,7 +142,7 @@ const ARENA_DATA := [
 		"accent": Color("#FB923C"),
 		"sky_top": Color("#F97316"),
 		"sky_bot": Color("#EC4899"),
-		"hazard": "interference_zones",
+		"hazard": "rotating_antenna",
 		"music": "miami",
 	},
 	{
@@ -152,7 +152,7 @@ const ARENA_DATA := [
 		"accent": Color("#FFFFFF"),
 		"sky_top": Color("#1E3A8A"),
 		"sky_bot": Color("#3B82F6"),
-		"hazard": "crowd_projectiles",
+		"hazard": "rotating_antenna",
 		"music": "wispa",
 	},
 	{
