@@ -39,7 +39,7 @@ const LOOKS := {
 	},
 	# indoor, blue screens
 	3: {
-		"set": "", "dust": "#6FA8C4",
+		"set": "dallas", "dust": "#6FA8C4", "surf": {"3a4a62": MeshKit.TILE, "2b3850": MeshKit.METAL},
 		"indoor": true, "sun": Vector2(-20, 20), "sc": "#38E1FF", "se": 1.1, "z": "#070B1C", "m": "#0E2242",
 		"h": "#16506E", "tur": 1.0, "scat": 0.0, "art": 0.8, "cl": [0.0, 1.0, 2.0, 0.17], "clit": "#335577",
 		"csh": "#0A1428", "key": "#E6F6FF", "ke": 1.9, "fill": 0.5, "amb": 1.1, "fog": "#0C2A44", "fd": 0.014, "air": 0.0,

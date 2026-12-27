@@ -202,107 +202,12 @@ func _build_arena_rio() -> void:
 	_build_hazard()
 
 func _build_arena_dallas() -> void:
-	## Data Center Dallas — Server room corridors, neon cyan LEDs
-	# Main platform (dark industrial floor)
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(16.0, 0.5, 8.0), Color("#1E293B"))
-	# Server rack platforms
-	_add_one_way_platform(Vector3(-5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#0F172A"))
-	_add_one_way_platform(Vector3(5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#0F172A"))
-	_add_one_way_platform(Vector3(0.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#0F172A"))
-	# Server racks — 16 racks in two rows (left and right)
-	for side in [-1, 1]:
-		for i in range(8):
-			var rack := ProceduralMesh.create_box(Vector3(0.9, 3.0, 0.7), Color("#0F172A"))
-			rack.position = Vector3(side * (2.0 + i * 1.1), 1.5, -2.8)
-			add_child(rack)
-			# Rack face panel
-			var face := ProceduralMesh.create_box(Vector3(0.85, 2.8, 0.05), Color("#1E293B"))
-			face.position = Vector3(side * (2.0 + i * 1.1), 1.5, -2.43)
-			add_child(face)
-			# Blinking LED lights (multiple rows)
-			for j in range(5):
-				var led_color: Color = Color("#06B6D4") if (i + j) % 3 != 0 else Color("#22C55E")
-				if (i + j) % 7 == 0:
-					led_color = Color("#F59E0B")
-				var led := ProceduralMesh.create_sphere(0.03, 4, led_color)
-				led.position = Vector3(side * (2.0 + i * 1.1) + 0.3, 0.5 + j * 0.55, -2.42)
-				add_child(led)
-				var led2 := ProceduralMesh.create_sphere(0.03, 4, Color("#06B6D4") if (i + j) % 2 == 0 else Color("#EF4444"))
-				led2.position = Vector3(side * (2.0 + i * 1.1) + 0.15, 0.5 + j * 0.55, -2.42)
-				add_child(led2)
-	# Cable trays overhead
-	for ct_i in range(4):
-		var tray := ProceduralMesh.create_box(Vector3(16.0, 0.08, 0.4), Color("#6B7280"))
-		tray.position = Vector3(0, 5.5, -2.0 + ct_i * 1.5)
-		add_child(tray)
-		for cb_i in range(3):
-			var cable_color: Color = [Color("#2563EB"), Color("#F97316"), Color("#22C55E")][cb_i]
-			var cable := ProceduralMesh.create_cylinder(0.025, 15.5, 4, cable_color)
-			cable.position = Vector3(0, 5.55, -2.15 + ct_i * 1.5 + cb_i * 0.12)
-			cable.rotation_degrees.z = 90.0
-			add_child(cable)
-	# Ceiling structure
-	var ceiling := ProceduralMesh.create_platform(18.0, 10.0, 0.1, Color("#1E293B"))
-	ceiling.position.y = 6.0
-	add_child(ceiling)
-	# Ceiling fluorescent lights
-	for fl_i in range(6):
-		var fl := ProceduralMesh.create_box(Vector3(0.15, 0.05, 2.0), Color("#F8FAFC"))
-		fl.position = Vector3(-6.0 + fl_i * 2.5, 5.9, -1.0)
-		add_child(fl)
-	# Raised floor tiles
-	for ft_x in range(8):
-		for ft_z in range(4):
-			var tile := ProceduralMesh.create_box(Vector3(1.8, 0.04, 1.8), Color("#334155"))
-			tile.position = Vector3(-7.0 + ft_x * 2.0, 0.02, -3.0 + ft_z * 2.0)
-			add_child(tile)
-	# Fire suppression pipes (red, overhead)
-	for fp_i in range(2):
-		var pipe := ProceduralMesh.create_cylinder(0.05, 17.0, 6, Color("#DC2626"))
-		pipe.position = Vector3(0, 5.2, -1.0 + fp_i * 3.0)
-		pipe.rotation_degrees.z = 90.0
-		add_child(pipe)
-		for sp_i in range(6):
-			var sprinkler := ProceduralMesh.create_sphere(0.06, 4, Color("#DC2626"))
-			sprinkler.position = Vector3(-6.0 + sp_i * 2.5, 5.12, -1.0 + fp_i * 3.0)
-			add_child(sprinkler)
-	# Cooling vents with grates
-	for cv_i in range(3):
-		var vent := ProceduralMesh.create_box(Vector3(1.5, 0.8, 0.1), Color("#4B5563"))
-		vent.position = Vector3(-5.0 + cv_i * 5.0, 1.0, -3.3)
-		add_child(vent)
-		for gl_i in range(4):
-			var grate := ProceduralMesh.create_box(Vector3(1.3, 0.03, 0.05), Color("#1E293B"))
-			grate.position = Vector3(-5.0 + cv_i * 5.0, 0.7 + gl_i * 0.2, -3.24)
-			add_child(grate)
-	# UPS battery cabinets
-	for ups_i in range(3):
-		var ups := ProceduralMesh.create_box(Vector3(1.5, 2.0, 1.0), Color("#1F2937"))
-		ups.position = Vector3(-4.0 + ups_i * 4.0, 1.0, 3.0)
-		add_child(ups)
-		var ups_panel := ProceduralMesh.create_box(Vector3(0.6, 0.4, 0.05), Color("#0F172A"))
-		ups_panel.position = Vector3(-4.0 + ups_i * 4.0, 1.5, 2.47)
-		add_child(ups_panel)
-		var ups_led := ProceduralMesh.create_sphere(0.04, 4, Color("#22C55E"))
-		ups_led.position = Vector3(-4.0 + ups_i * 4.0 + 0.2, 1.6, 2.46)
-		add_child(ups_led)
-	# Monitoring screens on walls
-	for ms_i in range(4):
-		var screen := ProceduralMesh.create_box(Vector3(1.2, 0.8, 0.05), Color("#0F172A"))
-		screen.position = Vector3(-5.0 + ms_i * 3.5, 3.5, -3.3)
-		add_child(screen)
-		var screen_glow := ProceduralMesh.create_box(Vector3(1.0, 0.6, 0.02), Color("#06B6D4").darkened(0.5))
-		screen_glow.position = Vector3(-5.0 + ms_i * 3.5, 3.5, -3.26)
-		add_child(screen_glow)
-		for sg_i in range(3):
-			var graph := ProceduralMesh.create_box(Vector3(0.8, 0.02, 0.01), Color("#06B6D4"))
-			graph.position = Vector3(-5.0 + ms_i * 3.5, 3.25 + sg_i * 0.2, -3.24)
-			add_child(graph)
-	# Neon floor strips
-	for i in range(5):
-		var strip := ProceduralMesh.create_box(Vector3(16.0, 0.02, 0.08), Color("#06B6D4"))
-		strip.position = Vector3(0, 0.01, -3.0 + i * 1.5)
-		add_child(strip)
+	# Raised floor of the machine hall
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(16.0, 0.5, 8.0), Color("#3A4A62"))
+	# Tops of three cabinets
+	_add_one_way_platform(Vector3(-5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#2B3850"))
+	_add_one_way_platform(Vector3(5.0, 1.5, 0), Vector3(2.5, 0.3, 3.0), Color("#2B3850"))
+	_add_one_way_platform(Vector3(0.0, 3.0, 0), Vector3(3.0, 0.3, 2.5), Color("#2B3850"))
 	_build_hazard()
 
 func _build_arena_bogota() -> void:
@@ -484,29 +389,6 @@ func _build_arena_wispa() -> void:
 		truss.position = Vector3(0, 8.5, -3.0 + tr_i * 2.5)
 		add_child(truss)
 	_build_hazard()
-
-func _build_tower(pos: Vector3, height: float, color: Color, accent: Color) -> void:
-	# Main pole
-	var pole := ProceduralMesh.create_cylinder(0.08, height, 6, color)
-	pole.position = pos + Vector3(0, height / 2.0, 0)
-	add_child(pole)
-
-	# Cross bars
-	for i in range(3):
-		var bar := ProceduralMesh.create_cylinder(0.03, 1.0, 4, color)
-		bar.position = pos + Vector3(0, height * 0.3 * (i + 1), 0)
-		bar.rotation_degrees.z = 90.0
-		add_child(bar)
-
-	# Antenna on top
-	var ant := ProceduralMesh.create_cone(0.2, 0.5, 6, accent)
-	ant.position = pos + Vector3(0, height + 0.25, 0)
-	add_child(ant)
-
-	# Blinking light on top (red sphere)
-	var light := ProceduralMesh.create_sphere(0.06, 6, Color("#EF4444"))
-	light.position = pos + Vector3(0, height + 0.55, 0)
-	add_child(light)
 
 func _build_hazard() -> void:
 	# Rotating sector antenna — mounted on a pole in the center-back area
