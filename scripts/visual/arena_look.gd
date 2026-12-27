@@ -77,10 +77,11 @@ const LOOKS := {
 	},
 	# indoor, gala night
 	8: {
-		"set": "", "dust": "#D8B8F0",
-		"indoor": true, "sun": Vector2(25, 40), "sc": "#FFC95A", "se": 1.5, "z": "#12062E", "m": "#35116E", "h": "#6A2AC0",
+		"set": "gala", "dust": "#D8B8F0",
+		"surf": {"46287a": MeshKit.TILE, "a8346e": MeshKit.FABRIC, "7446b4": MeshKit.TILE, "c9a2d8": MeshKit.TILE},
+		"indoor": true, "sun": Vector2(25, 40), "sc": "#FFC873", "se": 1.5, "z": "#1A0A3A", "m": "#4A2080", "h": "#8A4A9A",
 		"tur": 1.0, "scat": 0.0, "art": 0.8, "cl": [0.0, 1.0, 2.0, 0.17], "clit": "#7744AA", "csh": "#1A0C3C",
-		"key": "#FFF3D6", "ke": 1.9, "fill": 0.5, "amb": 1.0, "fog": "#3A1A7A", "fd": 0.012, "air": 0.0, "p": "confetti",
+		"key": "#FFF3D6", "ke": 1.9, "fill": 0.6, "amb": 1.2, "fog": "#3A1A6A", "fd": 0.009, "air": 0.0, "p": "confetti",
 		"pc": "#FFD24D",
 	},
 	# blue hour party

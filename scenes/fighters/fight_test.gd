@@ -1190,59 +1190,16 @@ func _set_controls_locked(locked: bool) -> void:
 	_fighter2.controls_locked = locked
 
 func _build_arena_wispa_2026() -> void:
-	## WISPA 2026 — Purple/Gold themed convention, larger stage, trophy display, year banner
-	# Main convention floor (larger than standard WISPA)
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(22.0, 0.5, 11.0), Color("#7C3AED"))
-	# Vendor booth platforms (more booths)
-	_add_one_way_platform(Vector3(-7.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#5B21B6"))
-	_add_one_way_platform(Vector3(7.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#5B21B6"))
-	_add_one_way_platform(Vector3(-3.0, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#6D28D9"))
-	_add_one_way_platform(Vector3(3.0, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#6D28D9"))
-	# Grand stage platform (center elevated, larger)
-	_add_one_way_platform(Vector3(0, 3.5, 0), Vector3(7.0, 0.5, 4.0), Color("#FBBF24"))
-	# Vendor booth walls with brand colors
-	var booth_colors := [Color("#5B21B6"), Color("#7C3AED"), Color("#FBBF24"), Color("#059669"), Color("#1E40AF"), Color("#EC4899")]
-	for i in range(6):
-		var booth := ProceduralMesh.create_box(Vector3(2.0, 2.5, 0.5), booth_colors[i])
-		booth.position = Vector3(-7.5 + i * 3.0, 1.25, -4.0)
-		add_child(booth)
-		var banner := ProceduralMesh.create_box(Vector3(2.2, 0.6, 0.1), Color("#FBBF24"))
-		banner.position = Vector3(-7.5 + i * 3.0, 2.8, -4.0)
-		add_child(banner)
-	# Big screen backdrop
-	var screen := ProceduralMesh.create_box(Vector3(12.0, 6.0, 0.2), Color("#0F172A"))
-	screen.position = Vector3(0, 5.5, -6.0)
-	add_child(screen)
-	# Year banner "2026" — gold bars
-	var year_bar := ProceduralMesh.create_box(Vector3(6.0, 1.2, 0.1), Color("#FBBF24"))
-	year_bar.position = Vector3(0, 8.0, -5.85)
-	add_child(year_bar)
-	var year_bg := ProceduralMesh.create_box(Vector3(5.5, 0.8, 0.1), Color("#4C1D95"))
-	year_bg.position = Vector3(0, 8.0, -5.8)
-	add_child(year_bg)
-	# SIGNAL SMASH accent bars on screen
-	var bar1 := ProceduralMesh.create_box(Vector3(5.0, 0.3, 0.1), Color("#06B6D4"))
-	bar1.position = Vector3(-1.5, 7.0, -5.85)
-	add_child(bar1)
-	var bar2 := ProceduralMesh.create_box(Vector3(4.5, 0.3, 0.1), Color("#FBBF24"))
-	bar2.position = Vector3(1.5, 6.5, -5.85)
-	add_child(bar2)
-	# Trophy display (center-left)
-	var trophy_base := ProceduralMesh.create_box(Vector3(1.0, 0.8, 1.0), Color("#292524"))
-	trophy_base.position = Vector3(-9.0, 0.4, 2.0)
-	add_child(trophy_base)
-	var trophy_cup := ProceduralMesh.create_cone(0.3, 0.8, 6, Color("#FBBF24"))
-	trophy_cup.position = Vector3(-9.0, 1.2, 2.0)
-	add_child(trophy_cup)
-	var trophy_star := ProceduralMesh.create_sphere(0.15, 6, Color("#FBBF24"))
-	trophy_star.position = Vector3(-9.0, 1.8, 2.0)
-	add_child(trophy_star)
-	# Spotlights (purple/gold alternating)
-	for i in range(7):
-		var spot_color: Color = Color("#FBBF24") if i % 2 == 0 else Color("#7C3AED")
-		var spot := ProceduralMesh.create_sphere(0.25, 6, spot_color)
-		spot.position = Vector3(-6.0 + i * 2.0, 9.5, -2.0)
-		add_child(spot)
+	# Dance floor of the gala
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(22.0, 0.5, 11.0), Color("#46287A"))
+	# Two opera boxes
+	_add_one_way_platform(Vector3(-7.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#A8346E"))
+	_add_one_way_platform(Vector3(7.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#A8346E"))
+	# Two bars
+	_add_one_way_platform(Vector3(-3.0, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#7446B4"))
+	_add_one_way_platform(Vector3(3.0, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#7446B4"))
+	# Balcony of honor
+	_add_one_way_platform(Vector3(0, 3.5, 0), Vector3(7.0, 0.5, 4.0), Color("#C9A2D8"))
 	_build_hazard()
 
 func _build_arena_wispmx() -> void:
