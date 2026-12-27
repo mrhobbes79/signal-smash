@@ -193,13 +193,7 @@ func _build_arena() -> void:
 		9: _build_arena_wispmx()
 		_: _build_arena_monterrey()
 
-	var scenery := ArenaLook.build_set(arena_id, GameMgr.selected_weather)
-	if scenery:
-		add_child(scenery)
-	else:  # An arena without a set of its own
-		var ground := ProceduralMesh.create_platform(60.0, 60.0, 0.1, Color("#1a1a1a"))
-		ground.position.y = -12.0
-		add_child(ground)
+	add_child(ArenaLook.build_set(arena_id, GameMgr.selected_weather))
 
 func _build_arena_monterrey() -> void:
 	# Main rooftop platform
@@ -737,8 +731,7 @@ func _trigger_hit_stop(duration: float = 0.05, time_scale: float = 0.05) -> void
 
 ## A heavy blow or a KO: short move towards the fighters, and the audience cheers
 func _trigger_push() -> void:
-	if _visual._set:
-		_visual._set.cheer(1.0 if _round_over else 0.6)
+	_visual.scenery.cheer(1.0 if _round_over else 0.6)
 	if not VisualQuality.reduced_motion:
 		_camera_push = 1.0
 
@@ -1203,68 +1196,13 @@ func _build_arena_wispa_2026() -> void:
 	_build_hazard()
 
 func _build_arena_wispmx() -> void:
-	## WISPMX Monterrey — Mexican flag colors, papel picado, Cerro de la Silla, mariachi stage
-	# Main floor (red base)
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(20.0, 0.5, 10.0), Color("#DC2626"))
-	# Side platforms (green)
-	_add_one_way_platform(Vector3(-6.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#16A34A"))
-	_add_one_way_platform(Vector3(6.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#16A34A"))
-	# Center white platform
-	_add_one_way_platform(Vector3(0, 2.2, 0), Vector3(5.0, 0.3, 3.0), Color("#F5F5F4"))
-	# Mariachi stage (elevated, right side)
-	_add_one_way_platform(Vector3(7.0, 3.0, -2.0), Vector3(4.0, 0.4, 3.0), Color("#7F1D1D"))
-	# Mariachi stage backdrop
-	var mariachi_bg := ProceduralMesh.create_box(Vector3(4.5, 3.0, 0.2), Color("#450A0A"))
-	mariachi_bg.position = Vector3(7.0, 4.5, -3.5)
-	add_child(mariachi_bg)
-	# Papel picado decorations (colored triangles hanging on strings)
-	var picado_colors := [Color("#DC2626"), Color("#16A34A"), Color("#FBBF24"), Color("#EC4899"), Color("#7C3AED"), Color("#06B6D4"), Color("#F97316"), Color("#F5F5F4")]
-	for row in range(3):
-		var row_y: float = 6.0 + row * 1.5
-		var row_z: float = -1.0 - row * 2.0
-		# String line
-		var string_line := ProceduralMesh.create_cylinder(0.02, 18.0, 4, Color("#92400E"))
-		string_line.position = Vector3(0, row_y, row_z)
-		string_line.rotation_degrees.z = 90.0
-		add_child(string_line)
-		# Hanging triangle flags
-		for i in range(10):
-			var flag_color: Color = picado_colors[(i + row) % picado_colors.size()]
-			var flag := ProceduralMesh.create_cone(0.3, 0.5, 3, flag_color)
-			flag.position = Vector3(-8.0 + i * 1.8, row_y - 0.4, row_z)
-			flag.rotation_degrees.x = 180.0  # Point downward
-			add_child(flag)
-	# Cerro de la Silla (larger version)
-	var mountain_color := Color("#78350F").lightened(0.15)
-	var peak1 := ProceduralMesh.create_cone(7.0, 12.0, 4, mountain_color)
-	peak1.position = Vector3(-12.0, 0.0, -35.0)
-	add_child(peak1)
-	var peak2 := ProceduralMesh.create_cone(6.0, 14.0, 4, mountain_color.darkened(0.1))
-	peak2.position = Vector3(-4.0, 0.0, -38.0)
-	add_child(peak2)
-	var ridge := ProceduralMesh.create_cone(4.0, 8.0, 4, mountain_color.darkened(0.05))
-	ridge.position = Vector3(-8.0, 0.0, -32.0)
-	add_child(ridge)
-	# Monterrey cityscape (background buildings)
-	var city_colors := [Color("#374151"), Color("#4B5563"), Color("#1F2937"), Color("#6B7280")]
-	for i in range(8):
-		var bldg_h: float = randf_range(4.0, 10.0)
-		var bldg := ProceduralMesh.create_box(Vector3(2.0, bldg_h, 1.5), city_colors[i % city_colors.size()])
-		bldg.position = Vector3(-14.0 + i * 4.0, bldg_h / 2.0 - 0.5, -20.0)
-		add_child(bldg)
-	# Mexican flag colors accent bars
-	var flag_g := ProceduralMesh.create_box(Vector3(3.0, 0.4, 0.1), Color("#16A34A"))
-	flag_g.position = Vector3(-3.5, 5.0, -5.0)
-	add_child(flag_g)
-	var flag_w := ProceduralMesh.create_box(Vector3(3.0, 0.4, 0.1), Color("#F5F5F4"))
-	flag_w.position = Vector3(0.0, 5.0, -5.0)
-	add_child(flag_w)
-	var flag_r := ProceduralMesh.create_box(Vector3(3.0, 0.4, 0.1), Color("#DC2626"))
-	flag_r.position = Vector3(3.5, 5.0, -5.0)
-	add_child(flag_r)
-	# Spotlights
-	for i in range(5):
-		var spot := ProceduralMesh.create_sphere(0.2, 6, Color("#FBBF24"))
-		spot.position = Vector3(-4.0 + i * 2.0, 9.0, -2.0)
-		add_child(spot)
+	# Square over the river
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(20.0, 0.5, 10.0), Color("#B0664E"))
+	# Two stalls
+	_add_one_way_platform(Vector3(-6.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#1E8C66"))
+	_add_one_way_platform(Vector3(6.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#C23A72"))
+	# Dance platform, high enough to leave clear the bodies of the fighters
+	_add_one_way_platform(Vector3(0, 2.2, 0), Vector3(5.0, 0.3, 3.0), Color("#C08A4E"))
+	# Stage of the band, at the back
+	_add_one_way_platform(Vector3(7.0, 3.0, -2.0), Vector3(4.0, 0.4, 3.0), Color("#5A3A7E"))
 	_build_hazard()

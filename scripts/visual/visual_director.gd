@@ -17,7 +17,7 @@ var fx: FxPool
 var specials: SpecialFx
 var rigs: Array[FighterRig] = []
 var blur: FighterMotionBlur
-var _set: SetKit
+var scenery: SetKit
 var _fighters: Array[CharacterBody3D] = []
 var _shadows: Array[MeshInstance3D] = []
 var _ambient: GPUParticles3D
@@ -42,7 +42,7 @@ static func attach(fight_scene: Node3D, loading: FightLoading = null) -> VisualD
 func _setup(loading: FightLoading) -> void:
 	add_to_group("visual_quality")
 	look = fight._look
-	_set = fight.get_node_or_null("Set")
+	scenery = fight.get_node("Set")
 	fx = FxPool.new()
 	add_child(fx)
 	await FightLoading.load_new_pieces(loading)
@@ -149,8 +149,7 @@ func _process(delta: float) -> void:
 	_measure()
 	var feet: Array[Vector3] = [rigs[0].feet(), rigs[1].feet()]  # Where they are drawn, also while a blow holds one
 	fx.bodies(feet[0], feet[1])
-	if _set:
-		_set.watch(feet)
+	scenery.watch(feet)
 	for i in 2:
 		_update_shadow(i)
 		_update_steps(_fighters[i], delta)
@@ -190,12 +189,10 @@ func _update_combo(delta: float) -> void:
 		for rig in rigs:
 			rig.hold = "" if phase != 1 else ("Cast" if attacker == rig.fighter else "Hit")
 		if phase == 1:
-			if _set:
-				_set.cheer(0.6)
+			scenery.cheer(0.6)
 			specials.play(_name_of(attacker), attacker, fight._combo_target, _rig_of(attacker).accent)
 		elif phase == 2:
-			if _set:
-				_set.cheer(1.0)
+			scenery.cheer(1.0)
 			# The rival is launched now; its body is drawn in place for an instant, so the blow is seen
 			var spot: Vector3 = fight._combo_target.global_position
 			_rig_of(fight._combo_target).hold_at(spot)

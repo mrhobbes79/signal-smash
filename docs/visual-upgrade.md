@@ -4,10 +4,11 @@ Spec de implementación. Capturas y mediciones hechas sobre `4f0d0a1` (rama `fix
 Al cerrar, el repo tenía cambios sin commit en `fight_test.gd`, `fighter_base.gd` y `ko_state.gd` que chocan con el parche (fallan 8 de 18 bloques). Ver "Choque con el trabajo en curso", al final de la sección 5.
 Las herramientas de captura y medición están en `tools/visual/`.
 
-## Estado: construido hasta V-16
+## Estado: construido hasta V-18
 
-Las secciones siguientes son la spec original. Hecho: V-01 a V-11 y V-13 a V-16. Falta: las arenas 9, 8 y 7 (V-12, V-17 y V-18), que
-esperan la decisión de nombres, y la prueba en laptop (V-19). Esto es lo que quedó distinto de la spec:
+Las secciones siguientes son la spec original. Hecho: V-01 a V-18, las diez arenas. Falta la prueba en laptop (V-19). Los nombres de las
+arenas 7, 8 y 9 siguen por decidir: sus sets solo llevan iconos y palabras genéricas ("EXPO", "DEMO").
+Esto es lo que quedó distinto de la spec:
 
 - **Contorno:** tinta, color del jugador (más saturado que el del HUD) y otra línea de tinta, en lugar de tinta y blanco.
 - **Peleadores y especiales:** `crew_models.gd` y `special_fx.gd`. Cada especial tiene su propio final.
@@ -24,6 +25,17 @@ esperan la decisión de nombres, y la prueba en laptop (V-19). Esto es lo que qu
 3. Revisar: `tools/visual/checks.sh after sets` (nada tapa a los peleadores), `parity.sh` (mismas reglas), `read_all.sh` con
    `readability.py` (contraste de 55 o más) y `bench.sh metal bench after:0:0 after:0:<arena>` (Bajo a 10% o menos de Monterrey).
 4. Miniatura: `tools/render_ui_art.tscn -- arenas <arena>`.
+
+### Público y luces que siguen la pelea (arenas 7, 8 y 9)
+
+- **Público:** `add_audience(lugares, ropa, ...)` en `set_kit.gd`. Un solo dibujo; se anima en `crowd.gdshader`. En BAJO se dibuja el 40%.
+- **Reacción:** `cheer(0.6)` en un golpe fuerte y al empezar el especial, `cheer(1.0)` en un KO y en el golpe final del especial. La llaman
+  `_trigger_push()` de `fight_test.gd` y `visual_director.gd`. Sirve en cualquier set; sin público no hace nada.
+- **Movimiento reducido:** el público levanta los brazos sin saltar, y menos personas; las luces lo siguen más lento y no suben de brillo.
+- **Luces:** `add_show_light(...)`. Dos siguen a P1 (cian) y dos a P2 (rosa). `watch()` las termina detrás del peleador más lejano, así
+  ningún haz cruza un cuerpo. Su subida de brillo pide permiso a `FxPool.claim_flash`, como todo destello.
+- **Plataforma sin patas:** `add_deck(..., thickness 0.0, ..., more)`. `more` agrega la pared, las columnas o la armadura en la misma malla.
+  Lo que sostiene va en los 0.3 m de atrás de la plataforma o en los 0.3 m bajo su canto: ahí lo busca `_find_occluders` para volverlo translúcido.
 
 ## 1. Dirección
 
@@ -167,9 +179,9 @@ Cielo, sol, bruma y nubes ya están escritos en `ArenaLook.LOOKS` y se ven en `s
 | 4 | Bogotá | Amanecer frío | Verde agua, muy densa | Mar de nubes bajo la plataforma | Roca con musgo, madera, follaje | Esporas | Árboles con raíces, orquídeas, cascada, santuario en la cresta, torre de enlace |
 | 5 | Buenos Aires | Luz de tormenta que se abre | Trigo, ligera | Yunque alto y oscuro | Tierra, madera, metal | Semillas de pasto | Pasto en `MultiMesh`, molino que gira, obelisco lejano, rancho, alambrada |
 | 6 | Miami | Anochecer neón | Rosa, ligera | Franjas rosas | Arena, estuco, plástico | Motas cian | Palmeras con hojas, hotel de curvas con tubos de neón, piso mojado, crucero con luces |
-| 7 | Convención | Interior; luces de show | Azul, media | No aplica | Alfombra, plástico, metal | Motas blancas | Trabes con focos, haces de luz como mallas, público en siluetas, pantallas animadas |
-| 8 | Convención 2026 | Interior; noche de gala | Violeta, media | No aplica | Alfombra, latón, tela | Confeti dorado | Trofeo giratorio, cortinas, escalinata, candiles geométricos |
-| 9 | Expo Monterrey | Hora azul; fiesta | Violeta, ligera | Bajas y rosadas | Loseta, madera, papel | Confeti multicolor | Papel picado con viento, kiosco, puestos con foco cálido, el mismo cerro de noche |
+| 7 | Convención | Interior de día; luz por tragaluces | Azul pálida, ligera | No aplica | Alfombra, plástico, metal | Motas blancas | **Hecho:** nave con pasillos de stands, armaduras blancas, anillo de letreros que gira, escenario sobre el piso inferior. Plataformas: techo de dos stands y armadura colgante |
+| 8 | Convención 2026 | Interior; noche de gala | Violeta, media | No aplica | Mármol, latón, terciopelo | Confeti dorado | **Hecho:** escalinata con trofeo giratorio, abanico de latón, palcos, candiles y mesas de la cena abajo. Plataformas: palcos, barras y balcón sobre columnas |
+| 9 | Expo Monterrey | Hora azul; fiesta | Azul violeta, ligera | Bajas y rosadas | Loseta, madera, papel | Confeti multicolor | **Hecho:** plaza sobre el río, papel picado, kiosco con banda, puestos, piñatas y el mismo cerro (`MonterreySet.silla`). Plataformas: puestos, tarima y escenario sobre bocinas |
 
 **Quitar o mover en cada arena** (defectos que ya existen hoy):
 
@@ -178,7 +190,7 @@ Cielo, sol, bruma y nubes ya están escritos en `ArenaLook.LOOKS` y se ven en `s
 - **5:** la cerca y los parches de pasto quedan delante de la pelea. Bajarlos a 0.5 m o moverlos.
 - **6:** borrar las franjas de atardecer.
 - **7 y 8:** mostradores y banquillos a los costados, fuera del plano de pelea.
-- **9:** la plataforma blanca central, a 1 m, tapa el torso de los dos. Es colisión, o sea regla de juego: **requiere decisión del dueño**. Recomendación: subirla a 2.2 m.
+- **9:** la plataforma blanca central, a 1 m, tapa el torso de los dos. Resuelto: está a 2.2 m.
 - **Todas las exteriores:** las plataformas flotan. Darles edificio, patas o roca debajo, y suelo hasta el horizonte.
 
 **Arranque sugerido para sierras y ciudades** (números de partida, sin probar). Las funciones `_ridge` y `_city` de Monterrey se mueven a `scripts/visual/set_kit.gd` cuando las use la segunda arena.

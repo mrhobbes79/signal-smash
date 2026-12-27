@@ -10,7 +10,7 @@ const AZ := Vector2(-0.95, 0.95)  # what the camera can ever see, with room for 
 const EL := Vector2(-0.02, 0.33)
 
 ## sun: azimuth (0 = straight behind the arena, + = right), elevation. z/m/h: zenith, middle, horizon.
-## set: file in scripts/visual/sets, empty while the arena keeps its old props. dust: under the feet.
+## set: file in scripts/visual/sets. dust: under the feet.
 ## surf: surface of a platform color, when Surfaces.guess() would choose another.
 ## spec: shine that the sun leaves on wet or polished floors. rain: color of the rain in a storm.
 ## cl: coverage, base, top, scale. clit/csh: cloud light and shade. key: light on the fighters only.
@@ -86,10 +86,11 @@ const LOOKS := {
 	},
 	# blue hour party
 	9: {
-		"set": "", "rain": "#F0B8CC", "dust": "#F0B8A0",
-		"sun": Vector2(-14, -3.0), "sc": "#FF9A6A", "se": 1.2, "z": "#10204F", "m": "#3F3A8C", "h": "#F0785A", "tur": 1.6,
-		"scat": 0.35, "art": 0.75, "cl": [0.40, 1.2, 2.2, 0.17], "clit": "#E88AA0", "csh": "#2C2A66", "key": "#FFF0DC",
-		"ke": 1.8, "fill": 0.6, "amb": 1.0, "fog": "#5A3A78", "fd": 0.006, "air": 0.5, "p": "confetti", "pc": "#FF5C8A",
+		"set": "feria", "rain": "#F0B8CC", "dust": "#F0B8A0",
+		"surf": {"b0664e": MeshKit.TILE, "1e8c66": MeshKit.WOOD, "c23a72": MeshKit.WOOD, "c08a4e": MeshKit.WOOD, "5a3a7e": MeshKit.PLASTIC},
+		"sun": Vector2(-14, -3.0), "sc": "#B9A6F0", "se": 1.0, "spec": 0.15, "z": "#0C1F5C", "m": "#3A4BAE", "h": "#F28E6E", "tur": 1.4,
+		"scat": 0.30, "art": 0.8, "cl": [0.36, 1.2, 2.2, 0.17], "clit": "#C68AC0", "csh": "#28347E", "key": "#FFF0DC",
+		"ke": 1.8, "fill": 0.6, "amb": 1.0, "fog": "#3F4390", "fd": 0.0032, "air": 0.4, "p": "confetti", "pc": "#FF5C8A",
 	},
 }
 ## Weather rewrites part of the row, so 10 arenas x 3 weathers need no extra art.
@@ -122,12 +123,9 @@ static func row(arena: int, weather: int) -> Dictionary:
 		r.cl = [0.82, 0.8, 3.0, 0.14]
 	return r
 
-## The scenery of an arena, or null while it has none of its own
+## The scenery of an arena
 static func build_set(arena: int, new_weather: int) -> SetKit:
-	var file: String = LOOKS[arena]["set"]
-	if file == "":
-		return null
-	return load("res://scripts/visual/sets/%s_set.gd" % file).new().setup(new_weather, dir_from(row(arena, new_weather).sun))
+	return load("res://scripts/visual/sets/%s_set.gd" % LOOKS[arena]["set"]).new().setup(new_weather, dir_from(row(arena, new_weather).sun))
 
 static func dir_from(a: Vector2) -> Vector3:
 	var az := deg_to_rad(a.x)

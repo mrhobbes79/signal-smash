@@ -3,4 +3,4 @@
 W=${SS_VISUAL_WORK:-${TMPDIR:-/tmp}/signal-smash-visual}; H=$(cd "$(dirname "$0")" && pwd)
 cp "$H"/checks.gd "$H"/checks.tscn "$W/$1/zz/"
 find "$W/home" -name visual.cfg -delete
-HOME="$W/home" "${GODOT:-/opt/homebrew/bin/godot}" --headless --path "$W/$1" res://zz/checks.tscn -- $2 2>&1 | grep -E "^PASS|^FAIL|^SKIP|^CHECKS|ERROR|at: .*res"
+HOME="$W/home" "${GODOT:-/opt/homebrew/bin/godot}" --headless --path "$W/$1" res://zz/checks.tscn -- $2 2>&1 | grep -E "^PASS|^FAIL|^CHECKS|ERROR|at: .*res"

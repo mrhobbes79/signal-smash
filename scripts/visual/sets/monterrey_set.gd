@@ -12,10 +12,13 @@ func _build() -> void:
 	_towers()
 	_washing()
 
+## Cerro de la Silla: two peaks and the saddle. Arena 9 sees it too, at another hour
+static func silla(t: float) -> float:
+	return 7.0 + hump(t, 0.345, 0.034, 15.5) + hump(t, 0.30, 0.05, 6.0) + hump(t, 0.425, 0.030, 13.0) + hump(t, 0.465, 0.05, 7.5) \
+		+ hump(t, 0.56, 0.06, 5.0) + hump(t, 0.22, 0.07, 3.5)
+
 func _far() -> void:
-	# Cerro de la Silla: two peaks and the saddle, sun setting in the dip
-	var silla := func(t: float) -> float: return 7.0 + hump(t, 0.345, 0.034, 15.5) + hump(t, 0.30, 0.05, 6.0) + hump(t, 0.425, 0.030,
-		13.0) + hump(t, 0.465, 0.05, 7.5) + hump(t, 0.56, 0.06, 5.0) + hump(t, 0.22, 0.07, 3.5)
+	# The sun sets in the dip of the saddle
 	var sierra := func(t: float) -> float: return 14.0 + 7.0 * sin(t * 9.0 + 0.6) + 4.0 * sin(t * 23.0) + hump(t, 0.80, 0.09,
 		13.0) + hump(t, 0.06, 0.09, 12.0)
 	add_ridge(-190.0, 420.0, 30.0, -8.0, sierra, "#4A2F66", "#6A3F74", 0.0, 5, 110)

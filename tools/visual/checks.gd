@@ -217,11 +217,7 @@ func check_sets() -> void:
 			GameMgr.selected_arena = arena
 			GameMgr.selected_weather = weather
 			var stage := await go("res://scenes/fighters/fight_test.tscn")
-			var scenery: Node = stage.get_node_or_null("Set")
-			if scenery == null:
-				if weather == 0:
-					print("SKIP arena %d has no set yet" % arena)
-				continue
+			var scenery: Node = stage.get_node("Set")
 			var wrong := covering_points(scenery, stage)
 			ok(wrong.is_empty(), "arena %d, weather %d: nothing tall in front of the fight %s" % [arena, weather, wrong.slice(0, 4)])
 			if weather == 0:
