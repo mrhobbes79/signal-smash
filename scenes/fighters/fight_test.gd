@@ -265,13 +265,6 @@ func _build_arena_monterrey() -> void:
 	var bus_windows := ProceduralMesh.create_box(Vector3(2.0, 0.3, 0.05), Color("#38BDF8"))
 	bus_windows.position = Vector3(2.0, -4.5, 6.86)
 	add_child(bus_windows)
-	# Sunset gradient sky plane
-	var sky_colors := [Color("#FDE68A"), Color("#F97316"), Color("#DC2626"), Color("#7C3AED")]
-	for si in range(4):
-		var sky_band := ProceduralMesh.create_platform(60.0, 0.1, 5.0, sky_colors[si])
-		sky_band.position = Vector3(0, 5.0 + si * 5.0, -45.0)
-		sky_band.rotation_degrees.x = 90.0
-		add_child(sky_band)
 	_build_mountains()
 	_build_hazard()
 
@@ -948,13 +941,6 @@ func _build_arena_miami() -> void:
 	var jetski_seat := ProceduralMesh.create_box(Vector3(0.3, 0.2, 0.2), Color("#1F2937"))
 	jetski_seat.position = Vector3(10.1, 0.0, -8.0)
 	add_child(jetski_seat)
-	# Sunset gradient layers
-	var sunset_colors := [Color("#FDE68A"), Color("#FDBA74"), Color("#F97316"), Color("#DC2626"), Color("#7C3AED")]
-	for si in range(5):
-		var sky_band := ProceduralMesh.create_platform(60.0, 0.1, 4.0, sunset_colors[si])
-		sky_band.position = Vector3(0, 3.0 + si * 4.0, -48.0)
-		sky_band.rotation_degrees.x = 90.0
-		add_child(sky_band)
 	_build_hazard()
 
 func _build_arena_wispa() -> void:
@@ -1341,6 +1327,8 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 		_:
 			_build_rico_model(body, primary, secondary, accent)
 
+	_add_outline(body)
+
 	var slash := _create_slash(accent)
 	slash.name = "Slash"
 	slash.position.y = 0.8  # The height of the hitbox
@@ -1350,12 +1338,13 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 	# Name label
 	var label := Label3D.new()
 	label.text = fighter_name
-	label.font_size = 36
+	label.font = UI.display_font()
+	label.font_size = 52
 	label.position.y = 2.0
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.modulate = accent
-	label.outline_size = 4
-	label.outline_modulate = Color.BLACK
+	label.modulate = UI.P1 if id == 1 else UI.P2
+	label.outline_size = 18
+	label.outline_modulate = UI.INK
 	model_node.add_child(label)
 
 	fighter.add_child(model_node)
@@ -1471,6 +1460,17 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 
 	return fighter
 
+## White edge around the fighter, so it stands out on any arena
+func _add_outline(body: Node3D) -> void:
+	var outline := StandardMaterial3D.new()
+	outline.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	outline.albedo_color = Color.WHITE
+	outline.cull_mode = BaseMaterial3D.CULL_FRONT
+	outline.grow = true
+	outline.grow_amount = 0.03
+	for part: MeshInstance3D in body.get_children():
+		part.material_override.next_pass = outline
+
 ## Crescent in front of the body (+Z), widest in the middle and fading at the tail
 func _create_slash(color: Color) -> MeshInstance3D:
 	const STEPS: int = 14
@@ -1508,9 +1508,7 @@ func _build_lighting() -> void:
 
 	match _weather:
 		0:  # Normal
-			env.background_color = Color("#FDE68A")
-			env.ambient_light_color = Color("#EA580C")
-			env.ambient_light_energy = 0.4
+			_build_sky(env)
 		1:  # Night — darker ambient, blue tint
 			env.background_color = Color("#0F172A")
 			env.ambient_light_color = Color("#1E3A8A")
@@ -1559,6 +1557,25 @@ func _build_lighting() -> void:
 	if _weather == 2:
 		_build_storm_rain()
 		_storm_flash_timer = randf_range(3.0, 7.0)
+
+## Daylight sky with the two colors of the arena. The camera sees from 42° below the horizon to 12° above.
+func _build_sky(env: Environment) -> void:
+	var arena: Dictionary = GameMgr.get_arena()
+	var shader := Shader.new()
+	shader.code = """shader_type sky;
+uniform vec3 top : source_color;
+uniform vec3 bottom : source_color;
+void sky() { COLOR = mix(bottom, top, smoothstep(-0.25, 0.2, EYEDIR.y)); }"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("top", arena["sky_top"])
+	material.set_shader_parameter("bottom", arena["sky_bot"])
+	env.sky = Sky.new()
+	env.sky.sky_material = material
+	env.background_mode = Environment.BG_SKY
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = arena["sky_top"].lerp(Color.WHITE, 0.6)
+	env.ambient_light_energy = 0.45
 
 func _build_storm_rain() -> void:
 	## Simple rain using GPUParticles3D with a basic ParticleProcessMaterial

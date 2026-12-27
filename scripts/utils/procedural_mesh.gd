@@ -87,6 +87,8 @@ static func create_effect(vertices: PackedVector3Array, colors: PackedColorArray
 static func _create_material(color: Color) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = color
+	if color.a < 1.0:
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA  # Fog and mist layers
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED if color.v > 0.9 else BaseMaterial3D.SHADING_MODE_PER_PIXEL
 	mat.roughness = 1.0
 	mat.metallic = 0.0
