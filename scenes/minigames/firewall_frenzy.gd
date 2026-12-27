@@ -207,7 +207,7 @@ class _FirewallDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Background
@@ -302,7 +302,3 @@ class _FirewallDraw extends Control:
 		draw_string(font, Vector2(s.x / 2.0 - 65, s.y - 25), "GOOD", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#22C55E"))
 		draw_rect(Rect2(s.x / 2.0 + 10, s.y - 35, 12, 12), Color("#EF4444"))
 		draw_string(font, Vector2(s.x / 2.0 + 25, s.y - 25), "BAD", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#EF4444"))
-
-		# Controls
-		draw_string(font, Vector2(40, s.y - 5), "P1: W/S select lane | J toggle", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 260, s.y - 5), "P2: Up/Down select lane | L toggle", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))

@@ -230,7 +230,7 @@ class _WiFi7Overlay extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Draw per-player band meters
@@ -281,6 +281,3 @@ class _WiFi7Overlay extends Control:
 
 			# Stats
 			draw_string(font, Vector2(base_x, pending_y + 25), "Routed: %d  Lost: %d" % [game._player_packets_routed[pid], game._player_packet_losses[pid]], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9CA3AF"))
-
-		# Instructions
-		draw_string(font, Vector2(s.x / 2.0 - 200, s.y - 30), "P1: A/D band, SPACE route  |  P2: ←/→ band, SHIFT route", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9CA3AF"))

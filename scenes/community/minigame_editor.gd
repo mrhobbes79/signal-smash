@@ -18,10 +18,7 @@ const GRID_H: int = 12
 const CELL_SIZE: float = 40.0
 
 const GAME_TYPES := ["race", "collect"]
-const GAME_TYPE_DESCS := [
-	"Reach the end position!",
-	"Gather all items on the grid!",
-]
+const GAME_TYPE_DESCS := ["EDITOR_RACE", "EDITOR_COLLECT"]  # Translation keys
 
 var _time: float = 0.0
 var _draw_node: Control
@@ -272,15 +269,15 @@ func _play_test() -> void:
 	var starts := _find_cells(2)
 	_play_items = _find_cells(4)
 	if starts.is_empty():
-		_show_status("Set a start position first (1)")
+		_show_status(LocaleManager.t("EDITOR_NO_START"))
 	elif GAME_TYPES[_game_type_index] == "race" and _find_cells(3).is_empty():
-		_show_status("Set an end position first (2)")
+		_show_status(LocaleManager.t("EDITOR_NO_END"))
 	elif GAME_TYPES[_game_type_index] == "collect" and _play_items.is_empty():
-		_show_status("Place at least one item first (3)")
+		_show_status(LocaleManager.t("EDITOR_NO_ITEMS"))
 	else:
 		_play_pos = starts[0]
 		_mode = 3
-		_show_status("PLAY TEST: %s" % GAME_TYPE_DESCS[_game_type_index])
+		_show_status(LocaleManager.t(GAME_TYPE_DESCS[_game_type_index]))
 
 func _find_cells(cell_type: int) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
@@ -317,7 +314,7 @@ func _handle_play_input(event: InputEventKey) -> void:
 		won = _grid[target.y][target.x] == 3
 	if won:
 		_mode = 0
-		_show_status("YOU WIN! Back to editing")
+		_show_status(LocaleManager.t("EDITOR_WIN"))
 		if AudioManager:
 			AudioManager.play_sfx("victory")
 
@@ -377,7 +374,7 @@ class _EditorDraw extends Control:
 		if editor._mode == 3:
 			var player := Vector2(grid_offset_x, grid_offset_y) + (Vector2(editor._play_pos) + Vector2(0.5, 0.5)) * CELL_SIZE
 			draw_circle(player, CELL_SIZE * 0.3, Color.WHITE)
-			draw_string(font, Vector2(grid_offset_x, grid_offset_y + GRID_H * CELL_SIZE + 30), "PLAY TEST: Arrows / WASD move  |  ESC back to editing", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, WARN)
+			draw_string(font, Vector2(grid_offset_x, grid_offset_y + GRID_H * CELL_SIZE + 30), LocaleManager.t("EDITOR_PLAY_KEYS"), HORIZONTAL_ALIGNMENT_LEFT, -1, 22, WARN)
 
 		# Cursor
 		var cursor_x: float = grid_offset_x + editor._cursor_x * CELL_SIZE
@@ -416,7 +413,7 @@ class _EditorDraw extends Control:
 				var ty: float = s.y / 2.0 + i * 40
 				var col: Color = WARN if i == editor._game_type_index else Color(TEXT, 0.5)
 				var prefix: String = "▶ " if i == editor._game_type_index else "  "
-				draw_string(font, Vector2(s.x / 2.0 - 100, ty), "%s%s — %s" % [prefix, GAME_TYPES[i].to_upper(), GAME_TYPE_DESCS[i]], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
+				draw_string(font, Vector2(s.x / 2.0 - 100, ty), "%s%s — %s" % [prefix, GAME_TYPES[i].to_upper(), LocaleManager.t(GAME_TYPE_DESCS[i])], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
 			draw_string(font, Vector2(s.x / 2.0 - 100, s.y / 2.0 + GAME_TYPES.size() * 40 + 20), "A/D Cycle  |  ENTER Confirm  |  ESC Cancel", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(TEXT, 0.4))
 
 		# ═══════════ FILE LIST OVERLAY ═══════════

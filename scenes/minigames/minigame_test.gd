@@ -17,6 +17,8 @@ const WiFi7ChannelsScene = preload("res://scenes/minigames/wifi7_channels.tscn")
 const CBRSDeployScene = preload("res://scenes/minigames/cbrs_deploy.tscn")
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
 
+const UI = preload("res://scenes/ui/ui_kit.gd")
+
 const BG := Color("#0F172A")
 const ACCENT := Color("#06B6D4")
 const WARN := Color("#F59E0B")
@@ -133,6 +135,7 @@ func _start_minigame() -> void:
 	var minigame: Node3D = _scenes[_current_scene_idx].instantiate()
 	_minigame = minigame
 	add_child(_minigame)
+	_build_controls(minigame)
 
 	# Get the MiniGameBase child and connect completion.
 	# Buscar por tipo en vez de get_child(0): los minijuegos que usan _enter_tree
@@ -160,6 +163,22 @@ func _start_minigame() -> void:
 	# Start
 	var pids: Array[int] = [1, 2]
 	_minigame.start(pids)
+
+## Strip with the controls of both players at the bottom of the mini-game
+func _build_controls(minigame: Node3D) -> void:
+	var canvas := CanvasLayer.new()
+	canvas.layer = 20
+	minigame.add_child(canvas)
+	var strip := Control.new()
+	strip.set_anchors_preset(Control.PRESET_FULL_RECT)
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(strip)
+	var key: String = "MINI_KEYS_" + minigame.scene_file_path.get_file().get_basename().to_upper()
+	strip.draw.connect(func() -> void:
+		var s := strip.get_viewport_rect().size
+		strip.draw_rect(Rect2(0, s.y - MiniGameBase.CONTROLS_HEIGHT, s.x, MiniGameBase.CONTROLS_HEIGHT), UI.INK)
+		UI.text(strip, Vector2(24, s.y - 14), "P1:  " + LocaleManager.t(key + "_P1"), 24, UI.P1, HORIZONTAL_ALIGNMENT_LEFT, s.x / 2.0 - 40)
+		UI.text(strip, Vector2(s.x / 2.0 + 16, s.y - 14), "P2:  " + LocaleManager.t(key + "_P2"), 24, UI.P2, HORIZONTAL_ALIGNMENT_RIGHT, s.x / 2.0 - 40))
 
 func _on_minigame_completed(results: Dictionary) -> void:
 	# The saved profile is P1's, as in the fights. The file name is the academy's key.
@@ -288,15 +307,7 @@ class _MiniGameSelectDraw extends Control:
 			draw_string(font, Vector2(cx + card_w - 24, cy + 20), idx_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(DIM, 0.5))
 
 		# ═══════════ BOTTOM NAV ═══════════
-		var bottom_y := s.y - 50
-		draw_rect(Rect2(0, bottom_y, s.x, 50), Color(PANEL, 0.9))
-		draw_rect(Rect2(0, bottom_y, s.x, 1), Color(ACCENT, 0.3))
-		var nav_text: String = "Arrow Keys / WASD  Navigate  |  ENTER  Start Game  |  ESC  Back to Menu  |  Gamepad: A confirm, X action, B exit"
-		draw_string(font, Vector2(30, bottom_y + 32), nav_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.4))
-
-		# Selected game info on right side of nav bar
-		var sel_name: String = MINI_NAMES[host._current_scene_idx] if host._current_scene_idx < MINI_NAMES.size() else ""
-		draw_string(font, Vector2(s.x - 280, bottom_y + 32), "Selected: %s" % sel_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(ACCENT, 0.7))
+		UI.footer(self, [[LocaleManager.t("MINI_GRID_KEYS"), UI.TEXT], [LocaleManager.t("MINI_GRID_PAD"), UI.SOFT]])
 
 		# ═══════════ DECORATIVE ═══════════
 		var scan_y: float = fmod(t * 80.0, s.y)

@@ -234,7 +234,7 @@ class _AuctionDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Background
@@ -351,9 +351,6 @@ class _AuctionDraw extends Control:
 				result_str = "No winner — bid tie or no bids!"
 			draw_string(font, Vector2(s.x / 2.0 - 100, s.y * 0.35), result_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#F59E0B"))
 
-		# Controls
-		draw_string(font, Vector2(40, s.y - 15), "P1: W/S bid | J lock bid", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 240, s.y - 15), "P2: Up/Down bid | L lock bid", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
 
 	func _draw_scores(s: Vector2, font: Font) -> void:
 		for pid in game._base.player_ids:

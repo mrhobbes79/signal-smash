@@ -150,20 +150,6 @@ func _build_player_dish(pid: int) -> void:
 	name_label.outline_modulate = Color.BLACK
 	add_child(name_label)
 
-	# Instructions
-	var instr := Label3D.new()
-	if pid == 1:
-		instr.text = "A/D = Azimuth\nW/S = Elevation"
-	else:
-		instr.text = "←/→ = Azimuth\n↑/↓ = Elevation"
-	instr.font_size = 18
-	instr.position = Vector3(x_offset, 0.0, 1.5)
-	instr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	instr.modulate = Color("#9CA3AF")
-	instr.outline_size = 2
-	instr.outline_modulate = Color.BLACK
-	add_child(instr)
-
 func _process(delta: float) -> void:
 	if not _base.is_running:
 		return

@@ -253,7 +253,7 @@ class _CableDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Background
@@ -344,7 +344,3 @@ class _CableDraw extends Control:
 			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
 			var sx2: float = 40 if pid == 1 else s.x - 200
 			draw_string(font, Vector2(sx2, s.y - 20), "%s: %.0f pts" % [name_str, score], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
-
-		# Controls
-		draw_string(font, Vector2(40, s.y - 5), "P1: WASD move | J select", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 220, s.y - 5), "P2: Arrows move | L select", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))

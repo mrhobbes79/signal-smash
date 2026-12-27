@@ -184,7 +184,7 @@ class _WeatherDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Background
@@ -277,7 +277,3 @@ class _WeatherDraw extends Control:
 			# Score
 			var score: float = game._base.scores.get(pid, 0.0)
 			draw_string(font, Vector2(bar_x, panel_y + s.y * 0.4 - 20), "SCORE: %.0f" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
-
-		# Controls
-		draw_string(font, Vector2(40, s.y - 15), "P1: W/S adjust power", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 220, s.y - 15), "P2: Up/Down adjust power", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))

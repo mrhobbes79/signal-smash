@@ -314,7 +314,7 @@ class _CBRSOverlay extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Spectrum visualization (top center)
@@ -405,6 +405,3 @@ class _CBRSOverlay extends Control:
 		var legend_y: float = s.y - 50
 		draw_string(font, Vector2(s.x / 2.0 - 250, legend_y), "GAA=Shared(bid<30)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, GAA_COLOR)
 		draw_string(font, Vector2(s.x / 2.0 - 100, legend_y), "PAL=Protected(bid>=30)", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, PAL_COLOR)
-
-		# Controls
-		draw_string(font, Vector2(s.x / 2.0 - 250, legend_y + 18), "P1: A/D block, W/S bid, SPACE act, J mode  |  P2: ←→ block, ↑↓ bid, SHIFT act, CTRL mode", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#9CA3AF"))

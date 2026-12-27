@@ -234,7 +234,7 @@ class _IPDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Background
@@ -333,7 +333,3 @@ class _IPDraw extends Control:
 
 		# Divider
 		draw_line(Vector2(s.x / 2.0, 50), Vector2(s.x / 2.0, s.y - 60), Color("#374151"), 1.0)
-
-		# Controls
-		draw_string(font, Vector2(40, s.y - 10), "P1: A/D select | W/S adjust | J submit", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 300, s.y - 10), "P2: Left/Right select | Up/Down adjust | L submit", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))

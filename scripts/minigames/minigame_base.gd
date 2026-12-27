@@ -3,6 +3,9 @@ extends Node3D
 ## Base class for all mini-games. Implement _on_start, _on_update, and _on_player_input.
 ## Emits game_completed with results dict when finished.
 
+## Strip with the controls that minigame_test draws at the bottom of the screen
+const CONTROLS_HEIGHT: float = 46.0
+
 signal game_completed(results: Dictionary)
 ## results format: { player_id: { "score": float, "buff_stat": String, "buff_value": int } }
 

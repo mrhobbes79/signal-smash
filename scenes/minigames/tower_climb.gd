@@ -164,7 +164,7 @@ class _TowerDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Background
@@ -229,9 +229,6 @@ class _TowerDraw extends Control:
 			var score: float = game._base.scores.get(pid, 0.0)
 			draw_string(font, Vector2(tower_x, tower_bottom + 50), "%.0f pts" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, player_color)
 
-		# Instructions
-		draw_string(font, Vector2(40, s.y - 15), "P1: J climb | Space secure harness", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 280, s.y - 15), "P2: L climb | Shift secure harness", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
 
 		# Rhythm hint
 		draw_string(font, Vector2(s.x / 2.0 - 120, 65), "Tap rhythmically! Too fast = SLIP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#F59E0B", 0.6))

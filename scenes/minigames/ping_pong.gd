@@ -177,7 +177,7 @@ class _PongDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 		var cx: float = s.x / 2.0
 		var cy: float = s.y / 2.0
@@ -257,7 +257,3 @@ class _PongDraw extends Control:
 		# Speed indicator
 		var speed_pct: float = game._ball_speed / game.BALL_MAX_SPEED * 100.0
 		draw_string(font, Vector2(cx - 30, field_y + field_h + 40), "Speed: %.0f%%" % speed_pct, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#F59E0B", 0.5))
-
-		# Controls
-		draw_string(font, Vector2(40, s.y - 5), "P1: W/S move paddle", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 200, s.y - 5), "P2: Up/Down move paddle", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))

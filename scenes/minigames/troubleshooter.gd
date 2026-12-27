@@ -264,7 +264,7 @@ class _TroubleshootDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 
 		# Background
@@ -377,9 +377,6 @@ class _TroubleshootDraw extends Control:
 				else:
 					draw_string(font, Vector2(panel_x + 10, ry), "WRONG +0", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#EF4444"))
 
-		# Controls
-		draw_string(font, Vector2(40, s.y - 15), "P1: W/S navigate | J submit", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 260, s.y - 15), "P2: Up/Down navigate | L submit", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
 
 	func _draw_final_scores(s: Vector2, font: Font) -> void:
 		for pid in game._base.player_ids:

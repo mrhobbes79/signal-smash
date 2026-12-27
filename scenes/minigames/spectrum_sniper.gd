@@ -163,7 +163,7 @@ class _SpectrumDraw extends Control:
 		if game == null or game._base == null or not game._base.is_running:
 			return
 
-		var s := get_viewport_rect().size
+		var s := get_viewport_rect().size - Vector2(0, MiniGameBase.CONTROLS_HEIGHT)
 		var font := ThemeDB.fallback_font
 		var ch_width: float = (s.x - 80) / game.NUM_CHANNELS
 		var graph_y: float = s.y * 0.25
@@ -241,7 +241,3 @@ class _SpectrumDraw extends Control:
 			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
 			var sx: float = 40 if pid == 1 else s.x - 200
 			draw_string(font, Vector2(sx, s.y - 40), "%s: %.0f pts" % [name_str, score], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
-
-		# Controls reminder
-		draw_string(font, Vector2(40, s.y - 15), "P1: A/D move | J lock", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 220, s.y - 15), "P2: ←/→ move | L lock", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))

@@ -10,6 +10,8 @@ const TEXT := Color("#E2E8F0")
 const SUCCESS := Color("#22C55E")
 const FAIL := Color("#EF4444")
 
+const UI = preload("res://scenes/ui/ui_kit.gd")
+
 enum State { INTRO, GAMEPLAY, OUTRO, RESULTS }
 
 var _state: int = State.INTRO
@@ -944,15 +946,13 @@ class _ChapterDraw extends Control:
 		var pulse: float = (sin(t * 2.0) + 1.0) / 2.0
 
 		# Title
-		var lost: bool = chapter._boss_lost
-		draw_string(font, Vector2(center_x - 120, s.y * 0.25), "LINK DOWN" if lost else "CHAPTER COMPLETE!", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, FAIL if lost else SUCCESS)
+		if chapter._boss_lost:
+			_draw_boss_lost(s, t)
+			return
+		draw_string(font, Vector2(center_x - 120, s.y * 0.25), "CHAPTER COMPLETE!", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, SUCCESS)
 
 		# Score
 		draw_string(font, Vector2(center_x - 80, s.y * 0.4), "Score: %.0f / %.0f" % [chapter._score, chapter._max_score], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, TEXT)
-
-		if lost:
-			draw_string(font, Vector2(center_x - 100, s.y * 0.75), "ENTER to retry  |  ESC to return to hub", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(ACCENT, 0.5 + pulse * 0.5))
-			return
 
 		# Rewards
 		draw_string(font, Vector2(center_x - 80, s.y * 0.5), "+%d SP" % chapter.CHAPTER_SP, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, ACCENT)
@@ -960,6 +960,15 @@ class _ChapterDraw extends Control:
 
 		# Continue
 		draw_string(font, Vector2(center_x - 100, s.y * 0.75), "ENTER to return to hub", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(ACCENT, 0.5 + pulse * 0.5))
+
+	func _draw_boss_lost(s: Vector2, t: float) -> void:
+		UI.background(self, t, Color("#2A0A5E"), Color("#7A0F3C"))
+		UI.title(self, Vector2(160, 420), LocaleManager.t("BOSS_LOST"), 150, UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
+		UI.title(self, Vector2(160, 540), LocaleManager.t("BOSS_LOST_NOTE") % roundi(chapter._boss_antenna_progress * 100.0), 48, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
+		UI.panel(self, Rect2(s.x / 2.0 - 480, 640, 930, 90), UI.INK, UI.SUN)
+		draw_string(UI.display_font(), Vector2(s.x / 2.0 - 440, 700), LocaleManager.t("BOSS_RETRY"), HORIZONTAL_ALIGNMENT_CENTER, 870,
+			UI.fit(LocaleManager.t("BOSS_RETRY"), 44, 870, UI.display_font()), UI.INK)
+		UI.footer(self, [[LocaleManager.t("BOSS_EXIT"), UI.TEXT]])
 
 ## Chapter info for dialog header display
 const CHAPTERS_INFO: Array[Dictionary] = [
