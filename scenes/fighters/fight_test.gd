@@ -61,6 +61,7 @@ func _enter_tree() -> void:
 
 func _exit_tree() -> void:
 	InputManager.menu_input_enabled = true
+	Engine.time_scale = 1.0  # Leaving mid hit-stop would slow every other screen
 
 func _ready() -> void:
 	_build_arena()
@@ -1634,24 +1635,22 @@ var _combo_flash_rect: ColorRect = null
 var _camera_original_pos: Vector3
 
 # Hit-stop + screen-shake persistente (sumado DESPUÉS del lerp del camera_update)
-var _hit_stop_timer: float = 0.0
+var _hit_stop_end_ms: int = 0  # Wall-clock time, not affected by Engine.time_scale (0 = inactive)
 var _camera_shake_strength: float = 0.0
 var _camera_shake_decay: float = 8.0  # cuán rápido decae por segundo
 
 func _trigger_hit_stop(duration: float = 0.05, time_scale: float = 0.05) -> void:
 	Engine.time_scale = time_scale
-	_hit_stop_timer = duration
+	_hit_stop_end_ms = Time.get_ticks_msec() + int(duration * 1000.0)
 
 func _trigger_shake(strength: float) -> void:
 	_camera_shake_strength = max(_camera_shake_strength, strength)
 
 func _process(delta: float) -> void:
 	# Hit-stop: restore normal time scale once the freeze window expires.
-	# Usar delta sin escalar (Engine.get_process_delta_time podría estar escalado en algunos build settings)
-	if _hit_stop_timer > 0.0:
-		_hit_stop_timer -= delta / max(Engine.time_scale, 0.0001)
-		if _hit_stop_timer <= 0.0:
-			Engine.time_scale = 1.0
+	if _hit_stop_end_ms > 0 and Time.get_ticks_msec() >= _hit_stop_end_ms:
+		_hit_stop_end_ms = 0
+		Engine.time_scale = 1.0
 
 	# Countdown gate — bloquea movement + ataques durante 3-2-1-FIGHT
 	if _countdown_active:
