@@ -10,7 +10,7 @@ Base: `main` en `fdeb222`. Los números de línea son de ese commit y se mueven 
 - El dueño autorizó arreglar el juego el 2026-12-26: commits locales sí, push no. Un commit por tarea, con rutas explícitas, sobre `main`.
 - Escribir solo los archivos listados en la tarea. Si hace falta otro, parar y reportarlo.
 - Reproducir antes de arreglar y repetir la misma reproducción después. Si algo no se reproduce, no se cambia y se dice.
-- Puerta mínima de cada tarea: `/Applications/Godot.app/Contents/MacOS/Godot --headless --path /Users/jmedina/developer/signal-smash --import` sin `Parse Error` ni `SCRIPT ERROR`.
+- Puerta mínima de cada tarea: `/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --import` sin `Parse Error` ni `SCRIPT ERROR`.
 - Correr el juego escribe la partida real del dueño. Antes de probar, copiar `signal_smash_save.json` y `signal_smash_unlockables.json` de `~/Library/Application Support/Godot/app_userdata/SIGNAL SMASH/`, y restaurarlos al terminar.
 - Lo visual se comprueba con captura a 1920x1080, no leyendo código.
 - Los pads sin hardware se simulan con eventos; el reporte dice qué no se probó con un pad físico.
