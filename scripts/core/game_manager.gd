@@ -9,7 +9,7 @@ enum GameState { MENU, CHARACTER_SELECT, FIGHTING, MINI_GAME, VICTORY, SPECTATOR
 const STAT_NEUTRAL: int = 5
 const STAT_STEP: float = 0.04
 
-## role and catchphrase are translation keys
+## role, catchphrase and combo are translation keys
 const CHARACTER_DATA := [
 	{
 		"name": "RICO",
@@ -19,6 +19,7 @@ const CHARACTER_DATA := [
 		"role": "CHAR_RICO_ROLE",
 		"stats": {"SPD": 7, "PWR": 6, "RNG": 7, "DEF": 5},
 		"catchphrase": "CHAR_RICO_PHRASE",
+		"combo": "COMBO_RICO",
 	},
 	{
 		"name": "ING. VERO",
@@ -28,6 +29,7 @@ const CHARACTER_DATA := [
 		"role": "CHAR_VERO_ROLE",
 		"stats": {"SPD": 5, "PWR": 5, "RNG": 8, "DEF": 7},
 		"catchphrase": "CHAR_VERO_PHRASE",
+		"combo": "COMBO_VERO",
 	},
 	{
 		"name": "DON AURELIO",
@@ -37,6 +39,7 @@ const CHARACTER_DATA := [
 		"role": "CHAR_AURELIO_ROLE",
 		"stats": {"SPD": 3, "PWR": 9, "RNG": 5, "DEF": 9},
 		"catchphrase": "CHAR_AURELIO_PHRASE",
+		"combo": "COMBO_AURELIO",
 	},
 	{
 		"name": "MORXEL",
@@ -46,6 +49,7 @@ const CHARACTER_DATA := [
 		"role": "CHAR_MORXEL_ROLE",
 		"stats": {"SPD": 9, "PWR": 8, "RNG": 6, "DEF": 2},
 		"catchphrase": "CHAR_MORXEL_PHRASE",
+		"combo": "COMBO_MORXEL",
 	},
 ]
 

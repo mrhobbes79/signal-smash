@@ -80,7 +80,7 @@ var _countdown_timer: float = 0.0
 var _countdown_label_node: Label = null
 const _COUNTDOWN_STEPS: Array[String] = ["3", "2", "1", "COUNTDOWN_FIGHT"]
 
-## Label for the countdown and the KO announcements
+## Label for the countdown, the combo and the KO announcements
 func _build_countdown_label() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 16  # Over the HUD
@@ -1654,8 +1654,8 @@ var _combo_target: CharacterBody3D = null
 var _combo_phase: int = 0  # 0=zoom, 1=attack, 2=flash, 3=damage, 4=done
 var _combo_phase_timer: float = 0.0
 var _combo_flash_alpha: float = 0.0
-var _combo_label: Label = null
 var _combo_flash_rect: ColorRect = null
+const COMBO_TEXT_Y: float = 290.0
 var _camera_original_pos: Vector3
 
 # Hit-stop + screen-shake persistente (sumado DESPUÉS del lerp del camera_update)
@@ -1812,18 +1812,6 @@ func _trigger_combo(attacker: CharacterBody3D, target: CharacterBody3D) -> void:
 		_combo_flash_rect.color = Color(1, 1, 1, 0)
 		_combo_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		canvas.add_child(_combo_flash_rect)
-		_combo_label = Label.new()
-		_combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_combo_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_combo_label.set_anchors_preset(Control.PRESET_FULL_RECT)
-		_combo_label.add_theme_font_size_override("font_size", 64)
-		_combo_label.add_theme_color_override("font_color", Color("#06B6D4"))
-		_combo_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-		_combo_label.add_theme_constant_override("shadow_offset_x", 3)
-		_combo_label.add_theme_constant_override("shadow_offset_y", 3)
-		_combo_label.text = ""
-		_combo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		canvas.add_child(_combo_label)
 
 	if AudioManager:
 		AudioManager.play_sfx("fight_start")
@@ -1836,18 +1824,11 @@ func _update_combo_cinematic(delta: float) -> void:
 			var progress := clampf(_combo_phase_timer / 0.8, 0.0, 1.0)
 			var center := (_combo_attacker.global_position + _combo_target.global_position) / 2.0
 			_camera.position = _camera.position.lerp(Vector3(center.x, center.y + 5.0, 18.0), 0.1)
-			_combo_label.text = ""
 			if _combo_phase_timer >= 0.8:
 				_combo_phase = 1
 				_combo_phase_timer = 0.0
-				# Get character-specific combo name
-				var char_name: String = ""
-				if _combo_attacker == _fighter1:
-					char_name = GameMgr.get_p1()["name"]
-				else:
-					char_name = GameMgr.get_p2()["name"]
-				var combo_name := _get_combo_name(char_name)
-				_combo_label.text = combo_name
+				var character: Dictionary = GameMgr.get_p1() if _combo_attacker == _fighter1 else GameMgr.get_p2()
+				_announce(LocaleManager.t(character["combo"]), 140, UI.P1 if _combo_attacker == _fighter1 else UI.P2, COMBO_TEXT_Y)
 				if AudioManager:
 					AudioManager.play_sfx("hit_heavy")
 
@@ -1861,8 +1842,7 @@ func _update_combo_cinematic(delta: float) -> void:
 			if _combo_phase_timer >= 1.0:
 				_combo_phase = 2
 				_combo_phase_timer = 0.0
-				_combo_label.text = "FULL SIGNAL\nACHIEVED"
-				_combo_label.add_theme_color_override("font_color", Color("#F59E0B"))
+				_announce(LocaleManager.t("FULL_SIGNAL"), 170, UI.SUN, COMBO_TEXT_Y)
 				_combo_flash_alpha = 1.0
 				if AudioManager:
 					AudioManager.play_sfx("victory")
@@ -1882,8 +1862,7 @@ func _update_combo_cinematic(delta: float) -> void:
 
 		3:  # Return to normal — 0.5s
 			_combo_flash_rect.color = Color(1, 1, 1, 0)
-			_combo_label.text = ""
-			_combo_label.add_theme_color_override("font_color", Color("#06B6D4"))
+			_countdown_label_node.text = ""
 			_camera.position = _camera.position.lerp(_camera_original_pos, 0.15)
 			if _combo_phase_timer >= 0.5:
 				_combo_attacker.combo_active = false
@@ -1891,14 +1870,6 @@ func _update_combo_cinematic(delta: float) -> void:
 				_combo_attacker = null
 				_combo_target = null
 				_set_controls_locked(false)
-
-func _get_combo_name(char_name: String) -> String:
-	match char_name:
-		"RICO": return "CABLE WHIP\nSURGE"
-		"ING. VERO": return "INTERFERENCE\nBLAST"
-		"DON AURELIO": return "TOWER\nSLAM"
-		"MORXEL": return "DDoS\nSWARM"
-		_: return "FULL\nSIGNAL"
 
 func _update_hazard(delta: float) -> void:
 	if _hazard_antenna:

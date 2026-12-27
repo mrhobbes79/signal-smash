@@ -17,7 +17,7 @@ LOADOUT_EMPTY,Empty,Vacío,Vazio
 LOADOUT_TOTAL,TOTAL,TOTAL,TOTAL
 FIGHT_SIGNAL,Signal,Señal,Sinal
 FIGHT_DAMAGE,Damage,Daño,Dano
-FULL_SIGNAL,FULL SIGNAL ACHIEVED,SEÑAL COMPLETA LOGRADA,SINAL COMPLETO ALCANÇADO
+FULL_SIGNAL,FULL SIGNAL!,¡SEÑAL COMPLETA!,SINAL COMPLETO!
 NOC_DASHBOARD,NOC DASHBOARD,PANEL NOC,PAINEL NOC
 NOC_UPTIME,UPTIME,TIEMPO ACTIVO,TEMPO ATIVO
 NOC_PKT_LOSS,PACKET LOSS,PAQUETES PERDIDOS,PACOTES PERDIDOS
@@ -203,3 +203,44 @@ TUTORIAL_7_TEXT,Choose %s in the menu and fight.,Elige %s en el menú y pelea.,E
 TUTORIAL_CONTINUE,ENTER / A  Continue,ENTER / A  Continuar,ENTER / A  Continuar
 TUTORIAL_TRY,Press any of these,Presiona cualquiera de estas,Aperte qualquer uma destas
 TUTORIAL_KEYS,ESC / B  Skip the training,ESC / B  Saltar el entrenamiento,ESC / B  Pular o treino
+COMBO_RICO,CABLE WHIP!,¡LATIGAZO DE CABLE!,CHICOTADA DE CABO!
+COMBO_VERO,INTERFERENCE BLAST!,¡ONDA DE INTERFERENCIA!,ONDA DE INTERFERÊNCIA!
+COMBO_AURELIO,TOWER SLAM!,¡TORRAZO!,TORRE NA CABEÇA!
+COMBO_MORXEL,PACKET SWARM!,¡ENJAMBRE DE PAQUETES!,ENXAME DE PACOTES!
+MINI_KEYS_ANTENNA_ALIGN_P1,A/D azimuth   |   W/S elevation,A/D azimut   |   W/S elevación,A/D azimute   |   W/S elevação
+MINI_KEYS_ANTENNA_ALIGN_P2,←/→ azimuth   |   ↑/↓ elevation,←/→ azimut   |   ↑/↓ elevación,←/→ azimute   |   ↑/↓ elevação
+MINI_KEYS_SPECTRUM_SNIPER_P1,A/D channel   |   hold J (X) to lock,A/D canal   |   mantén J (X) para fijar,A/D canal   |   segure J (X) para travar
+MINI_KEYS_SPECTRUM_SNIPER_P2,←/→ channel   |   hold L (X) to lock,←/→ canal   |   mantén L (X) para fijar,←/→ canal   |   segure L (X) para travar
+MINI_KEYS_CABLE_RUN_P1,WASD move   |   J (X) choose connector,WASD mover   |   J (X) elegir conector,WASD mover   |   J (X) escolher conector
+MINI_KEYS_CABLE_RUN_P2,↑↓←→ move   |   L (X) choose connector,↑↓←→ mover   |   L (X) elegir conector,↑↓←→ mover   |   L (X) escolher conector
+MINI_KEYS_TOWER_CLIMB_P1,J (X) climb   |   SPACE (A) secure,J (X) trepar   |   ESPACIO (A) asegurar,J (X) subir   |   ESPAÇO (A) prender
+MINI_KEYS_TOWER_CLIMB_P2,L (X) climb   |   SHIFT (A) secure,L (X) trepar   |   SHIFT (A) asegurar,L (X) subir   |   SHIFT (A) prender
+MINI_KEYS_PING_PONG_P1,W/S move the paddle,W/S mover la paleta,W/S mover a raquete
+MINI_KEYS_PING_PONG_P2,↑/↓ move the paddle,↑/↓ mover la paleta,↑/↓ mover a raquete
+MINI_KEYS_FIREWALL_FRENZY_P1,W/S lane   |   J (X) allow or block,W/S carril   |   J (X) permitir o bloquear,W/S faixa   |   J (X) permitir ou bloquear
+MINI_KEYS_FIREWALL_FRENZY_P2,↑/↓ lane   |   L (X) allow or block,↑/↓ carril   |   L (X) permitir o bloquear,↑/↓ faixa   |   L (X) permitir ou bloquear
+MINI_KEYS_IP_PUZZLE_P1,A/D number   |   W/S change   |   J (X) send,A/D número   |   W/S cambiar   |   J (X) enviar,A/D número   |   W/S mudar   |   J (X) enviar
+MINI_KEYS_IP_PUZZLE_P2,←/→ number   |   ↑/↓ change   |   L (X) send,←/→ número   |   ↑/↓ cambiar   |   L (X) enviar,←/→ número   |   ↑/↓ mudar   |   L (X) enviar
+MINI_KEYS_WEATHER_DODGE_P1,W/S transmit power,W/S potencia de transmisión,W/S potência de transmissão
+MINI_KEYS_WEATHER_DODGE_P2,↑/↓ transmit power,↑/↓ potencia de transmisión,↑/↓ potência de transmissão
+MINI_KEYS_BANDWIDTH_AUCTION_P1,W/S bid   |   J (X) lock the bid,W/S oferta   |   J (X) fijar la oferta,W/S oferta   |   J (X) fixar a oferta
+MINI_KEYS_BANDWIDTH_AUCTION_P2,↑/↓ bid   |   L (X) lock the bid,↑/↓ oferta   |   L (X) fijar la oferta,↑/↓ oferta   |   L (X) fixar a oferta
+MINI_KEYS_TROUBLESHOOTER_P1,W/S option   |   J (X) answer,W/S opción   |   J (X) responder,W/S opção   |   J (X) responder
+MINI_KEYS_TROUBLESHOOTER_P2,↑/↓ option   |   L (X) answer,↑/↓ opción   |   L (X) responder,↑/↓ opção   |   L (X) responder
+MINI_KEYS_WIFI7_CHANNELS_P1,A/D band   |   SPACE (A) route,A/D banda   |   ESPACIO (A) enrutar,A/D banda   |   ESPAÇO (A) rotear
+MINI_KEYS_WIFI7_CHANNELS_P2,←/→ band   |   SHIFT (A) route,←/→ banda   |   SHIFT (A) enrutar,←/→ banda   |   SHIFT (A) rotear
+MINI_KEYS_CBRS_DEPLOY_P1,A/D block   |   W/S bid   |   SPACE (A) act   |   J (X) mode,A/D bloque   |   W/S oferta   |   ESPACIO (A) actuar   |   J (X) modo,A/D bloco   |   W/S oferta   |   ESPAÇO (A) agir   |   J (X) modo
+MINI_KEYS_CBRS_DEPLOY_P2,←/→ block   |   ↑/↓ bid   |   SHIFT (A) act   |   L (X) mode,←/→ bloque   |   ↑/↓ oferta   |   SHIFT (A) actuar   |   L (X) modo,←/→ bloco   |   ↑/↓ oferta   |   SHIFT (A) agir   |   L (X) modo
+MINI_GRID_KEYS,Arrows / WASD  Navigate   |   ENTER  Play   |   ESC  Back,Flechas / WASD  Navegar   |   ENTER  Jugar   |   ESC  Atrás,Setas / WASD  Navegar   |   ENTER  Jogar   |   ESC  Voltar
+MINI_GRID_PAD,Gamepad:  A confirm   |   X action   |   B exit,Mando:  A confirmar   |   X acción   |   B salir,Controle:  A confirmar   |   X ação   |   B sair
+BOSS_LOST,LINK DOWN,ENLACE CAÍDO,LINK CAIU
+BOSS_LOST_NOTE,Antenna installed: %d%%,Antena instalada: %d%%,Antena instalada: %d%%
+BOSS_RETRY,ENTER / START  TRY AGAIN,ENTER / START  REINTENTAR,ENTER / START  TENTAR DE NOVO
+BOSS_EXIT,ESC / B  Back to the chapters,ESC / B  Volver a los capítulos,ESC / B  Voltar aos capítulos
+EDITOR_RACE,Reach the end!,¡Llega a la meta!,Chegue ao fim!
+EDITOR_COLLECT,Gather every item!,¡Junta todos los objetos!,Pegue todos os itens!
+EDITOR_NO_START,Set a start first (1),Pon primero un inicio (1),Coloque primeiro um início (1)
+EDITOR_NO_END,Set an end first (2),Pon primero una meta (2),Coloque primeiro um fim (2)
+EDITOR_NO_ITEMS,Place at least one item first (3),Pon primero al menos un objeto (3),Coloque primeiro pelo menos um item (3)
+EDITOR_WIN,YOU WIN! Back to editing,¡GANASTE! De vuelta a editar,VOCÊ VENCEU! De volta à edição
+EDITOR_PLAY_KEYS,PLAY TEST:  Arrows / WASD move   |   ESC back to editing,PRUEBA:  Flechas / WASD mover   |   ESC volver a editar,TESTE:  Setas / WASD mover   |   ESC voltar a editar
