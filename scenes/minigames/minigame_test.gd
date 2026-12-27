@@ -289,6 +289,6 @@ class _FrameDraw extends Control:
 		if is_tie:
 			UI.title(self, Vector2(160, 560), LocaleManager.t("RESULT_DRAW"), 170, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, s.x - 320)
 			return
-		UI.portrait(self, NAMES[winner - 1], Vector2(480, 960), 760)
+		UI.pose(self, NAMES[winner - 1], "win", Vector2(470, 570), 720)
 		UI.title(self, Vector2(800, 520), LocaleManager.t("RESULT_WINS") % NAMES[winner - 1], 130, UI.player_color(winner), HORIZONTAL_ALIGNMENT_CENTER, 1060)
 		UI.title(self, Vector2(800, 660), "%d - %d" % [roundi(base.scores[1]), roundi(base.scores[2])], 110, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 1060)

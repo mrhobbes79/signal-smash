@@ -21,6 +21,25 @@ const PORTRAITS := {
 	"MORXEL": preload("res://assets/ui/crew_morxel.webp"),
 }
 
+## Action poses and arena thumbnails: made by tools/render_ui_art.tscn
+const POSES := {
+	"RICO": {"attack": preload("res://assets/ui/pose_rico_attack.webp"), "win": preload("res://assets/ui/pose_rico_win.webp")},
+	"ING. VERO": {"attack": preload("res://assets/ui/pose_vero_attack.webp"), "win": preload("res://assets/ui/pose_vero_win.webp")},
+	"DON AURELIO": {"attack": preload("res://assets/ui/pose_aurelio_attack.webp"), "win": preload("res://assets/ui/pose_aurelio_win.webp")},
+	"MORXEL": {"attack": preload("res://assets/ui/pose_morxel_attack.webp"), "win": preload("res://assets/ui/pose_morxel_win.webp")},
+}
+const ARENAS: Array[Texture2D] = [
+	preload("res://assets/ui/arenas/arena_0.webp"),
+	preload("res://assets/ui/arenas/arena_1.webp"),
+	preload("res://assets/ui/arenas/arena_2.webp"),
+	preload("res://assets/ui/arenas/arena_3.webp"),
+	preload("res://assets/ui/arenas/arena_4.webp"),
+	preload("res://assets/ui/arenas/arena_5.webp"),
+	preload("res://assets/ui/arenas/arena_6.webp"),
+	preload("res://assets/ui/arenas/arena_7.webp"),
+	preload("res://assets/ui/arenas/arena_8.webp"),
+	preload("res://assets/ui/arenas/arena_9.webp"),
+]
 ## Circle around the head of each portrait: center and radius in its pixels
 const HEADS := {
 	"RICO": Vector3(253, 145, 122),
@@ -170,6 +189,14 @@ static func portrait(ci: CanvasItem, character: String, feet: Vector2, height: f
 	var width: float = height * texture.get_width() / texture.get_height()
 	ci.draw_set_transform(feet, 0.0, Vector2(-1.0 if mirror else 1.0, 1.0))
 	ci.draw_texture_rect(texture, Rect2(-width / 2.0, -height, width, height), false, tint)
+	ci.draw_set_transform(Vector2.ZERO)
+
+## Character in action, centered on `center`: "attack" or "win". They look to the right
+static func pose(ci: CanvasItem, character: String, action: String, center: Vector2, height: float, mirror: bool = false) -> void:
+	var texture: Texture2D = POSES[character][action]
+	var size := Vector2(height * texture.get_width() / texture.get_height(), height)
+	ci.draw_set_transform(center, 0.0, Vector2(-1.0 if mirror else 1.0, 1.0))
+	ci.draw_texture_rect(texture, Rect2(-size / 2.0, size), false)
 	ci.draw_set_transform(Vector2.ZERO)
 
 ## Art, name, role, stats and quote of a character

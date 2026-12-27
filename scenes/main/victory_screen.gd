@@ -6,7 +6,7 @@ const UI = preload("res://scenes/ui/ui_kit.gd")
 
 ## The first one is the main button
 const OPTIONS: Array[Array] = [
-	["RESULT_REMATCH", "res://scenes/fighters/fight_test.tscn"],
+	["RESULT_REMATCH", "res://scenes/main/versus_card.tscn"],
 	["RESULT_CHANGE", "res://scenes/main/character_select.tscn"],
 	["RESULT_MENU", "res://scenes/main/main_menu.tscn"],
 ]
@@ -94,10 +94,10 @@ class _VictoryDraw extends Control:
 
 		# Winner, or both on a draw
 		if is_draw:
-			UI.portrait(self, GameMgr.get_p1()["name"], Vector2(290, 940), 640)
-			UI.portrait(self, GameMgr.get_p2()["name"], Vector2(660, 940), 640, true)
+			UI.pose(self, GameMgr.get_p1()["name"], "attack", Vector2(270, 480), 470)
+			UI.pose(self, GameMgr.get_p2()["name"], "attack", Vector2(660, 700), 470, true)
 		else:
-			UI.portrait(self, winner, Vector2(470, 960 - absf(sin(t * 4.0)) * 26.0), 800)
+			UI.pose(self, winner, "win", Vector2(460, 580 - absf(sin(t * 4.0)) * 30.0), 660)
 
 		var banner := Rect2(-40, 40, s.x + 40, 150)
 		UI.panel(self, banner, color, UI.INK, 8.0)

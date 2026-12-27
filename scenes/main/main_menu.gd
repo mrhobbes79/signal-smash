@@ -4,6 +4,8 @@ extends Control
 
 const UI = preload("res://scenes/ui/ui_kit.gd")
 
+const ConferenceScript = preload("res://scenes/main/conference_mode.gd")
+
 const OPTIONS: Array[Array] = [
 	["MENU_VERSUS", "res://scenes/main/character_select.tscn"],
 	["MENU_CONFERENCE", "res://scenes/main/conference_mode.tscn"],
@@ -16,6 +18,8 @@ const OPTIONS: Array[Array] = [
 
 var _selected_index: int = 0
 var _time: float = 0.0
+var _idle_time: float = 0.0
+const ATTRACT_AFTER: float = 45.0  ## Seconds without input before the demo starts by itself
 var _draw_node: Control
 
 func _ready() -> void:
@@ -38,7 +42,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_idle_time += delta
+	if _idle_time >= ATTRACT_AFTER:
+		ConferenceScript.is_attract = true
+		get_tree().change_scene_to_file("res://scenes/main/conference_mode.tscn")
 	_draw_node.queue_redraw()
+
+func _input(_event: InputEvent) -> void:
+	_idle_time = 0.0
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed:
@@ -73,10 +84,10 @@ class _MenuDraw extends Control:
 		UI.background(self, t)
 
 		# Crew at both sides of the menu
-		UI.portrait(self, "MORXEL", Vector2(236, 870 + sin(t * 1.7) * 8.0), 600)
-		UI.portrait(self, "ING. VERO", Vector2(430, 960 + sin(t * 1.5 + 1.0) * 8.0), 700)
-		UI.portrait(self, "DON AURELIO", Vector2(s.x - 226, 870 + sin(t * 1.6 + 2.0) * 8.0), 610, true)
-		UI.portrait(self, "RICO", Vector2(s.x - 430, 960 + sin(t * 1.4 + 3.0) * 8.0), 700, true)
+		UI.pose(self, "MORXEL", "attack", Vector2(280, 330 + sin(t * 1.7) * 12.0), 500)
+		UI.pose(self, "ING. VERO", "win", Vector2(330, 720 + sin(t * 1.5 + 1.0) * 12.0), 520)
+		UI.pose(self, "DON AURELIO", "win", Vector2(s.x - 280, 330 + sin(t * 1.6 + 2.0) * 12.0), 520, true)
+		UI.pose(self, "RICO", "attack", Vector2(s.x - 310, 730 + sin(t * 1.4 + 3.0) * 12.0), 500, true)
 
 		# Title
 		var logo_size := Vector2(626, 300) * (1.0 + sin(t * 2.0) * 0.008)

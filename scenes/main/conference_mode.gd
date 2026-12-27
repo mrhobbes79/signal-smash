@@ -8,6 +8,10 @@ const UI = preload("res://scenes/ui/ui_kit.gd")
 const CHARACTERS := GameManager.CHARACTER_DATA
 const COLORS: Array[Color] = [Color("#6FA3FF"), Color("#C79BFF"), Color("#FFAA4D"), Color("#4DE8AE")]
 
+## Started by an idle menu: runs once and any key returns
+static var is_attract: bool = false
+const ATTRACT_CHAMPION_TIME: float = 8.0
+
 enum Phase { WAITING, COUNTDOWN, SEMI1, MINI1, SEMI2, MINI2, FINAL, MINI_FINAL, CHAMPION }
 
 var _phase: Phase = Phase.WAITING
@@ -38,6 +42,21 @@ func _ready() -> void:
 
 	if AudioManager:
 		AudioManager.play_music_monterrey()
+	if is_attract:
+		_phase = Phase.COUNTDOWN
+
+func _exit_tree() -> void:
+	is_attract = false
+
+func _input(event: InputEvent) -> void:
+	if is_attract and event.is_pressed() and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		_go_to_menu()
+
+func _go_to_menu() -> void:
+	if AudioManager:
+		AudioManager.stop_music()
+	get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
 
 func _process(delta: float) -> void:
 	_time += delta
@@ -56,6 +75,8 @@ func _process(delta: float) -> void:
 				_advance_from_mini()
 		Phase.CHAMPION:
 			_champion_timer += delta
+			if is_attract and _champion_timer > ATTRACT_CHAMPION_TIME:
+				_go_to_menu()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
@@ -69,9 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				if AudioManager:
 					AudioManager.play_sfx("fight_start")
 			elif event.keycode == KEY_ESCAPE:
-				if AudioManager:
-					AudioManager.stop_music()
-				get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
+				_go_to_menu()
 		Phase.CHAMPION:
 			if event.keycode == KEY_ENTER or event.keycode == KEY_SPACE:
 				# Back to the start screen
@@ -81,9 +100,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_final_winner = -1
 				_champion_timer = 0.0
 			elif event.keycode == KEY_ESCAPE:
-				if AudioManager:
-					AudioManager.stop_music()
-				get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
+				_go_to_menu()
 
 func _start_fight(phase: Phase, p1_idx: int, p2_idx: int) -> void:
 	_phase = phase
@@ -168,6 +185,9 @@ class _ConferenceDraw extends Control:
 				_draw_champion()
 
 		_draw_bracket()
+		if conf.is_attract:
+			UI.panel(self, Rect2(get_viewport_rect().size.x - 830, 14, 780, 62), UI.INK, UI.SUN)
+			UI.ink_title(self, Vector2(get_viewport_rect().size.x - 800, 58), LocaleManager.t("ATTRACT_PLAY"), 38, HORIZONTAL_ALIGNMENT_CENTER, 720)
 		var help: String = {Phase.WAITING: "CONF_START_HELP", Phase.CHAMPION: "CONF_AGAIN"}.get(conf._phase, "CONF_NOTE")
 		UI.footer(self, [[LocaleManager.t(help), UI.TEXT]])
 
@@ -181,7 +201,7 @@ class _ConferenceDraw extends Control:
 	func _draw_waiting() -> void:
 		var s := get_viewport_rect().size
 		for i in range(4):
-			UI.portrait(self, _name(i), Vector2(s.x * (0.14 + i * 0.24), 720 + sin(conf._time * 1.6 + i) * 8.0), 560, i > 1)
+			UI.pose(self, _name(i), "attack" if i % 2 == 0 else "win", Vector2(s.x * (0.13 + i * 0.245), 400 + sin(conf._time * 1.6 + i) * 10.0), 480, i > 1)
 		UI.panel(self, Rect2(s.x / 2.0 - 620, 545, 1240, 170), UI.CYAN)
 		_centered(622, LocaleManager.t("CONF_PRESS_START"), 52 + int(sin(conf._time * 4.0) * 2.0), UI.SUN)
 		_centered(686, LocaleManager.t("CONF_NOTE"), 32, UI.TEXT)
@@ -198,7 +218,7 @@ class _ConferenceDraw extends Control:
 			# Each fighter lunges at the other now and then
 			var lunge: float = maxf(sin(t * 4.2 + side * 2.4), 0.0) * 90.0 if conf._fight_timer > 0.5 else 0.0
 			var x: float = s.x / 2.0 - direction * (380.0 - lunge)
-			UI.portrait(self, _name(player), Vector2(x, 690), 480, side == 1)
+			UI.pose(self, _name(player), "attack", Vector2(x, 450), 430, side == 1)
 			var px: float = 110.0 if side == 0 else s.x - 750.0
 			UI.panel(self, Rect2(px, 700, 620, 120), COLORS[player])
 			UI.title(self, Vector2(px + 40, 748), _name(player), 38, COLORS[player])
@@ -216,7 +236,7 @@ class _ConferenceDraw extends Control:
 	func _draw_break() -> void:
 		var after_first: bool = conf._phase == Phase.MINI1
 		var winner: int = conf._semi1_winner if after_first else conf._semi2_winner
-		UI.portrait(self, _name(winner), Vector2(get_viewport_rect().size.x / 2.0, 725), 500)
+		UI.pose(self, _name(winner), "win", Vector2(get_viewport_rect().size.x / 2.0, 480), 480)
 		_centered(210, LocaleManager.t("CONF_WINS") % _name(winner), 80, UI.SUN)
 		var next: Array = [conf._bracket[2], conf._bracket[3]] if after_first else [conf._semi1_winner, conf._semi2_winner]
 		_centered(790, LocaleManager.t("CONF_NEXT") % [_round_name(Phase.SEMI2 if after_first else Phase.FINAL),
@@ -224,7 +244,7 @@ class _ConferenceDraw extends Control:
 
 	func _draw_champion() -> void:
 		var champion: int = conf._final_winner
-		UI.portrait(self, _name(champion), Vector2(get_viewport_rect().size.x / 2.0, 730), 540)
+		UI.pose(self, _name(champion), "win", Vector2(get_viewport_rect().size.x / 2.0, 460), 500)
 		_centered(180, LocaleManager.t("CONF_CHAMPION"), 60, UI.TEXT)
 		_centered(800, _name(champion), 90, COLORS[champion])
 
