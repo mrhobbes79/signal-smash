@@ -22,6 +22,8 @@ var _draw_node: Control
 
 ## ═══════════ TRAINING TAB STATE ═══════════
 
+const MinigameTestScript = preload("res://scenes/minigames/minigame_test.gd")
+
 const MINIGAMES := [
 	{"name": "Antenna Align", "key": "antenna_align", "scene": "res://scenes/minigames/antenna_align.tscn"},
 	{"name": "Bandwidth Auction", "key": "bandwidth_auction", "scene": "res://scenes/minigames/bandwidth_auction.tscn"},
@@ -33,6 +35,8 @@ const MINIGAMES := [
 	{"name": "Tower Climb", "key": "tower_climb", "scene": "res://scenes/minigames/tower_climb.tscn"},
 	{"name": "Troubleshooter", "key": "troubleshooter", "scene": "res://scenes/minigames/troubleshooter.tscn"},
 	{"name": "Weather Dodge", "key": "weather_dodge", "scene": "res://scenes/minigames/weather_dodge.tscn"},
+	{"name": "WiFi 7 Channels", "key": "wifi7_channels", "scene": "res://scenes/minigames/wifi7_channels.tscn"},
+	{"name": "CBRS Deploy", "key": "cbrs_deploy", "scene": "res://scenes/minigames/cbrs_deploy.tscn"},
 ]
 
 var _minigame_index: int = 0
@@ -142,7 +146,9 @@ func _select_action() -> void:
 			if AudioManager:
 				AudioManager.play_sfx("menu_select")
 			var selected_mg: Dictionary = MINIGAMES[_minigame_index]
-			get_tree().change_scene_to_file(selected_mg["scene"])
+			# The mini-game scenes need the grid scene to start them and handle ESC
+			MinigameTestScript.autostart_scene = selected_mg["scene"]
+			get_tree().change_scene_to_file("res://scenes/minigames/minigame_test.tscn")
 		Tab.WORKSHOP:
 			if AudioManager:
 				AudioManager.play_sfx("menu_select")

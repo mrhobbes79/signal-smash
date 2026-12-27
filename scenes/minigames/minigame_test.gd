@@ -60,6 +60,9 @@ const MINI_ICONS: Array[String] = [
 
 const GRID_COLS: int = 4
 
+## Scene path of a mini-game to start right away (set by the Training Academy)
+static var autostart_scene: String = ""
+
 var _scenes: Array = []
 var _current_scene_idx: int = 0
 var _minigame: Node3D
@@ -67,6 +70,7 @@ var _camera: Camera3D
 var _selecting: bool = true
 var _time: float = 0.0
 var _draw_node: Control
+var _select_layer: CanvasLayer  # Grid + opaque background; hidden while playing
 
 func _ready() -> void:
 	_scenes = [
@@ -77,6 +81,11 @@ func _ready() -> void:
 	]
 	_build_camera()
 	_build_hud()
+	for i in range(_scenes.size()):
+		if _scenes[i].resource_path == autostart_scene:
+			_current_scene_idx = i
+			_start_minigame()
+	autostart_scene = ""
 
 func _build_camera() -> void:
 	_camera = Camera3D.new()
@@ -90,6 +99,7 @@ func _build_hud() -> void:
 	var canvas := CanvasLayer.new()
 	canvas.layer = 10
 	add_child(canvas)
+	_select_layer = canvas
 
 	# Background for selection screen
 	var bg_rect := ColorRect.new()
@@ -110,8 +120,7 @@ func _process(delta: float) -> void:
 
 func _start_minigame() -> void:
 	_selecting = false
-	if _draw_node:
-		_draw_node.visible = false
+	_select_layer.visible = false
 
 	# Remove old mini-game if exists
 	if _minigame:
@@ -119,7 +128,8 @@ func _start_minigame() -> void:
 		await get_tree().process_frame
 
 	# Create mini-game
-	_minigame = _scenes[_current_scene_idx].instantiate()
+	var minigame: Node3D = _scenes[_current_scene_idx].instantiate()
+	_minigame = minigame
 	add_child(_minigame)
 
 	# Get the MiniGameBase child and connect completion.
@@ -127,6 +137,8 @@ func _start_minigame() -> void:
 	# con call_deferred (cable_run, firewall_frenzy) pueden insertar un CanvasLayer
 	# como primer hijo, lo que rompía la conexión y dejaba colgado el flujo.
 	await get_tree().process_frame
+	if not is_instance_valid(minigame) or minigame != _minigame:
+		return  # Player left with ESC/R before it started
 	var base = null
 	for child in _minigame.get_children():
 		if child.has_signal("game_completed"):
@@ -144,13 +156,17 @@ func _start_minigame() -> void:
 	var pids: Array[int] = [1, 2]
 	_minigame.start(pids)
 
-func _on_minigame_completed(results: Dictionary) -> void:
+func _on_minigame_completed(_results: Dictionary) -> void:
+	_return_to_grid()
+
+func _return_to_grid() -> void:
 	_selecting = true
-	if _draw_node:
-		_draw_node.visible = true
+	_select_layer.visible = true
 	if _minigame:
 		_minigame.queue_free()
 		_minigame = null
+	if AudioManager:
+		AudioManager.stop_music()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed):
@@ -182,21 +198,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
 	else:
 		match event.keycode:
-			KEY_ESCAPE:
-				# Return to selection from active game
-				_selecting = true
-				if _draw_node:
-					_draw_node.visible = true
-				if _minigame:
-					_minigame.queue_free()
-					_minigame = null
-			KEY_R:
-				_selecting = true
-				if _draw_node:
-					_draw_node.visible = true
-				if _minigame:
-					_minigame.queue_free()
-					_minigame = null
+			KEY_ESCAPE, KEY_R:
+				_return_to_grid()
 
 
 class _MiniGameSelectDraw extends Control:
