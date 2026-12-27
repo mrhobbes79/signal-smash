@@ -13,6 +13,12 @@ var _vel: Array[Vector2] = []
 var _body: Array[Vector3] = []
 var _mx := Mutex.new()
 
+## Null where it does not exist: it needs Forward+
+static func create() -> FighterMotionBlur:
+	if RenderingServer.get_current_rendering_method() == "forward_plus" and RenderingServer.get_rendering_device():
+		return FighterMotionBlur.new()
+	return null
+
 func _init() -> void:
 	effect_callback_type = EFFECT_CALLBACK_TYPE_POST_TRANSPARENT
 	needs_motion_vectors = true

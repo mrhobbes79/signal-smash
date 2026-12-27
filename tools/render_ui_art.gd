@@ -42,7 +42,8 @@ func _render_arenas() -> void:
 		var viewport := _add_viewport(ARENA_SIZE)
 		var fight: Node3D = load(FIGHT).instantiate()
 		viewport.add_child(fight)
-		await get_tree().process_frame
+		while fight.find_children("*", "FightLoading", false, false):  # It is built behind it
+			await get_tree().process_frame
 		for node in fight.find_children("*", "CanvasLayer", true, false):
 			node.visible = false
 		fight._fighter1.visible = false
@@ -90,7 +91,8 @@ func _render_figure(character: int, pose: Dictionary, size: Vector2i) -> Image:
 	viewport.transparent_bg = true
 	var fight: Node3D = load(FIGHT).instantiate()
 	add_child(fight)
-	await get_tree().process_frame
+	while fight.find_children("*", "FightLoading", false, false):  # It is built behind it
+		await get_tree().process_frame
 	var body: Node3D = fight._visual.rigs[0].duplicate()
 	fight.queue_free()
 	viewport.add_child(_build_stage(body, pose))

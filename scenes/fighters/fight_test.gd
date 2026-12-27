@@ -66,12 +66,19 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0  # Leaving mid hit-stop would slow every other screen
 
 func _ready() -> void:
+	_countdown_active = true  # Nobody moves until everything is loaded
+	var loading := FightLoading.open(self)
+	if loading:
+		await loading.start()
 	_build_arena()
+	await FightLoading.load_new_pieces(loading)
 	_find_occluders()
 	_build_fighters()
+	await FightLoading.load_new_pieces(loading)
 	_build_camera()
 	_build_lighting()
-	_visual = VisualDirector.attach(self)
+	await FightLoading.load_new_pieces(loading)
+	_visual = await VisualDirector.attach(self, loading)
 	_build_spectator_hud()
 	_build_countdown_label()
 	_pause_menu = CanvasLayer.new()
@@ -81,6 +88,8 @@ func _ready() -> void:
 	if AudioManager:
 		var arena_music: String = GameMgr.get_arena().get("music", "monterrey")
 		AudioManager.play_music_fight(arena_music)
+	if loading:
+		await loading.draw_all(_visual)
 	_start_countdown()
 
 # ─── Countdown 3-2-1-FIGHT ──────────────────────────────────────────────
@@ -101,6 +110,24 @@ func _build_countdown_label() -> void:
 
 ## Shows a text that pops in, centered at `center_y`. An empty text hides it.
 func _announce(text: String, size: int, color: Color, center_y: float) -> void:
+	place_text(text, size, color, center_y)
+	_countdown_label_node.scale = Vector2.ONE * 1.5
+	create_tween().tween_property(_countdown_label_node, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+## [text, size] of all that _announce() can say in this fight. The loading places them once: big letters are slow the first time
+func get_announcements() -> Array[Array]:
+	var lines: Array[Array] = []
+	for step in _COUNTDOWN_STEPS:
+		lines.append([LocaleManager.t(step), 260])
+	for key in ["FULL_SIGNAL", "KO_DOUBLE", "KO_DRAW_MATCH"]:
+		lines.append([LocaleManager.t(key), 120])
+	for character in [GameMgr.get_p1(), GameMgr.get_p2()]:
+		lines.append([LocaleManager.t(character["combo"]), 104])
+		for key in ["KO_WINS_ROUND", "KO_WINS_MATCH"]:
+			lines.append([LocaleManager.t(key) % character["name"], 120])
+	return lines
+
+func place_text(text: String, size: int, color: Color, center_y: float) -> void:
 	var label := _countdown_label_node
 	var screen: Vector2 = get_viewport().get_visible_rect().size
 	size = UI.fit(text.get_slice("\n", 0), size, screen.x - 200.0, UI.display_font())
@@ -110,8 +137,6 @@ func _announce(text: String, size: int, color: Color, center_y: float) -> void:
 	label.position = Vector2(-0.45 * UI.SKEW * size, center_y - screen.y / 2.0)
 	label.size = screen
 	label.pivot_offset = screen / 2.0
-	label.scale = Vector2.ONE * 1.5
-	create_tween().tween_property(label, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _start_countdown() -> void:
 	_countdown_active = true
@@ -711,12 +736,16 @@ func _update_visibility(delta: float) -> void:
 		occluder[2] = move_toward(before, 1.0 if is_covering else 0.0, delta * 6.0)
 		if occluder[2] == before:
 			continue
-		var has_edge: bool = occluder[0].any(func(mesh: MeshInstance3D) -> bool: return mesh.has_meta("edge"))
-		for mesh: MeshInstance3D in occluder[0]:
-			if mesh.has_meta("edge"):
-				Surfaces.fade(mesh, occluder[2] * EDGE_FADE, 0.0)
-			else:
-				Surfaces.fade(mesh, occluder[2] * (DECK_FADE if has_edge else OCCLUDER_FADE), occluder[2])
+		fade_occluder(occluder, occluder[2])
+
+## amount: 0 solid, 1 as translucent as it gets
+func fade_occluder(occluder: Array, amount: float) -> void:
+	var has_edge: bool = occluder[0].any(func(mesh: MeshInstance3D) -> bool: return mesh.has_meta("edge"))
+	for mesh: MeshInstance3D in occluder[0]:
+		if mesh.has_meta("edge"):
+			Surfaces.fade(mesh, amount * EDGE_FADE, 0.0)
+		else:
+			Surfaces.fade(mesh, amount * (DECK_FADE if has_edge else OCCLUDER_FADE), amount)
 
 ## Crescent in front of the body (+Z), widest in the middle and fading at the tail
 func _create_slash(color: Color) -> MeshInstance3D:

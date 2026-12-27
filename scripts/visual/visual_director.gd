@@ -4,7 +4,8 @@ extends Node3D
 ## It watches the fight and draws; it never changes the rules.
 
 const UI := preload("res://scenes/ui/ui_kit.gd")
-const BLUR_SPEED := 11.0  ## Runs and jumps stay sharp; only launches and dashes leave a trail
+const BLUR_SPEED := 11.0  ## Only launches and dashes leave a trail...
+const OWN_SPEED := 4.0    ## ...so a fighter that is not launched has to be this much faster than its run
 const CHEST := Vector3(0, 0.9, 0)
 ## More saturated than the colors of the HUD, that wash out in a thin line
 const EDGES: Array[Color] = [Color("#1CD3FF"), Color("#FF3FAF")]
@@ -27,20 +28,22 @@ var _step := 0.0
 var _last_frame_us := 0
 var _frames: PackedFloat32Array = []  # Last milliseconds per frame, on the clock of the wall
 var _countdown_frames: PackedFloat32Array = []
+var _loaded_levels: Array[int] = []  # Quality levels whose materials are compiled
 
-static func attach(fight_scene: Node3D) -> VisualDirector:
+static func attach(fight_scene: Node3D, loading: FightLoading = null) -> VisualDirector:
 	var director := VisualDirector.new()
 	director.name = "VisualDirector"
 	director.fight = fight_scene
 	fight_scene.add_child(director)
-	director._setup()
+	await director._setup(loading)
 	return director
 
-func _setup() -> void:
+func _setup(loading: FightLoading) -> void:
 	add_to_group("visual_quality")
 	look = fight._look
 	fx = FxPool.new()
 	add_child(fx)
+	await FightLoading.load_new_pieces(loading)
 	_dust_color = Color(look.look.dust)
 	_fighters = [fight._fighter1, fight._fighter2]
 	var characters: Array[Dictionary] = [GameMgr.get_p1(), GameMgr.get_p2()]
@@ -52,14 +55,16 @@ func _setup() -> void:
 		rig.state_changed.connect(_on_state_changed.bind(fighter, rig))
 		rigs.append(rig)
 		_shadows.append(_build_shadow())
+	await FightLoading.load_new_pieces(loading)
 	specials = SpecialFx.new()
 	add_child(specials)
 	specials.setup(_fighters, characters)
 	specials.tower_landed.connect(_on_tower_landed)
 	_ambient = FxPool.ambient(look.look.p, Color(look.look.pc))
 	add_child(_ambient)
-	if RenderingServer.get_current_rendering_method() == "forward_plus" and RenderingServer.get_rendering_device():
-		blur = FighterMotionBlur.new()
+	await FightLoading.load_new_pieces(loading)
+	if VisualQuality.on("motion_blur"):  # Turned on in the middle of a fight, it starts with the next one: loading it takes too long
+		blur = FighterMotionBlur.create()
 	_build_counter()
 	apply_quality()
 
@@ -74,6 +79,12 @@ func apply_quality() -> void:
 		compositor = Compositor.new()
 		compositor.compositor_effects = [blur]
 	fight._camera.compositor = compositor
+	if VisualQuality.level not in _loaded_levels:
+		_loaded_levels.append(VisualQuality.level)
+		if _loaded_levels.size() > 1:  # The first one is loaded with the fight
+			var loading := FightLoading.open(fight)
+			if loading:
+				loading.draw_all.call_deferred(self)  # The scenery also changes with the level, after this
 
 ## Soft dark spot under a fighter: says where it will land
 func _build_shadow() -> MeshInstance3D:
@@ -185,6 +196,12 @@ func _update_combo(delta: float) -> void:
 	if _dim > 0.0 or _phase != -1:
 		look.dim(_dim)
 
+## Jumps and falls are fast too, but they stay sharp
+static func leaves_trail(fighter: CharacterBody3D) -> bool:
+	if fighter.state_machine.current_state.name == "Hit":
+		return fighter.velocity.length() > BLUR_SPEED
+	return Vector2(fighter.velocity.x, fighter.velocity.z).length() > maxf(BLUR_SPEED, fighter.get_move_speed() + OWN_SPEED)
+
 func _feed_blur(delta: float) -> void:
 	var camera: Camera3D = fight._camera
 	# From the units of the camera to the pixels of the 3D image, that depend on the window
@@ -194,7 +211,7 @@ func _feed_blur(delta: float) -> void:
 	var velocities: Array[Vector2] = []
 	var bodies: Array[Vector3] = []
 	for fighter in _fighters:
-		if fighter.velocity.length() < BLUR_SPEED or _rig_of(fighter).is_held():
+		if not leaves_trail(fighter) or _rig_of(fighter).is_held():
 			continue
 		var at := fighter.global_position + CHEST
 		var now := camera.unproject_position(at) * scale_3d
@@ -237,7 +254,7 @@ func _measure() -> void:
 		_counter.text = "%d FPS   %.1f ms   p95 %.1f ms   %s" % [Engine.get_frames_per_second(), percentile(_frames, 0.5),
 			percentile(_frames, 0.95), LocaleManager.t("QUALITY_%d" % VisualQuality.level)]
 	if fight._countdown_active:
-		if fight._countdown_step > 0:  # The first second still loads shaders
+		if fight._countdown_step > 0:  # Without the first second, when everything appears
 			_countdown_frames.append(ms)
 	elif not _countdown_frames.is_empty():
 		_check_speed()
@@ -252,6 +269,7 @@ func _check_speed() -> void:
 	if should_lower(slow, DisplayServer.screen_get_refresh_rate()) and get_window().has_focus():
 		VisualQuality.level -= 1
 		VisualQuality.commit(get_tree())
+		fight._start_countdown()  # The new level is loaded first: nobody has played yet
 
 static func should_lower(p95_ms: float, refresh_rate: float) -> bool:
 	var screen_ms := 1000.0 / (refresh_rate if refresh_rate > 0.0 else 60.0)

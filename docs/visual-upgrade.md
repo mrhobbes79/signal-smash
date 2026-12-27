@@ -102,7 +102,8 @@ Todo lo nuevo vive en `scripts/visual/` y `assets/visual/`.
 
 - **Godot no lo trae en 3D.** No aparece en la lista de funciones ni en las opciones de `Environment`. Se hace con un `CompositorEffect` (marcado experimental) sobre los vectores de movimiento del motor.
 - **Diseño:** solo desenfoca al peleador lanzado, y solo hacia atrás. La pose queda nítida, la cámara nunca desenfoca y el rival no se toca.
-- **Umbral:** 11 m/s. Correr y saltar quedan nítidos.
+- **Umbral:** 11 m/s cuando un golpe lo lanza. Si nadie lo golpeó, debe ir de lado 4 m/s más rápido que al correr (una embestida). Correr, saltar y caer quedan nítidos.
+- **Primera vez:** los vectores de movimiento obligan al motor a compilar otra versión de cada material. Se hace en la pantalla de carga (`fight_loading.gd`). Si el jugador sube a ALTO a media pelea, el desenfoque empieza en la siguiente.
 - **Archivos:** `motion_blur.gd`, `shaders/motion_blur.glsl`.
 - **Costo en reposo:** el efecto se apaga cuando nadie va rápido.
 - **En MEDIO y BAJO:** queda el corte (`Slash`) que ya tiene el juego.
@@ -199,7 +200,7 @@ Cielo, sol, bruma y nubes ya están escritos en `ArenaLook.LOOKS` y se ven en `s
 |---|---|---|---|
 | Golpe | Estrella y dos anillos octagonales de señal; esquirlas en la dirección del golpe; destello del golpeado; pausa de 50 ms | 0.24 a 0.36 s | Hecho |
 | Fuerza del golpe | Tamaño y esquirlas crecen con el daño acumulado, como el empuje | | Hecho |
-| Lanzamiento | Pose de golpe y estela hacia atrás | Mientras pase de 11 m/s | Hecho |
+| Lanzamiento | Pose de golpe y estela hacia atrás | Mientras pase de 11 m/s por el golpe | Hecho |
 | KO | Anillo rojo de 7 m, anillo del color del atacante, dos tandas de escombro, caída de espaldas | 0.55 s y 1.1 s | Hecho |
 | Aterrizaje | Anillo de polvo del color del piso; aplastado y rebote del cuerpo | 0.6 s | Hecho |
 | Salto y pasos | Polvo corto | 0.6 s | Hecho |
@@ -250,9 +251,18 @@ Apple M5 de 10 núcleos gráficos, 1920x1080, GPU a carga completa, sin límite 
 | MEDIO | 2.47 ms | 3.37 ms | 138 |
 | ALTO | 4.65 ms | 4.94 ms | 138 |
 
-- **Fluidez a 120 Hz:** percentil 99 de 9.2 ms en ALTO y 9.5 ms hoy. Sin tirones nuevos.
+- **Fluidez a 120 Hz:** percentil 99 de 9.2 ms en ALTO y 9.5 ms hoy, **con los shaders ya en caché**. La primera pelea de una instalación es otra cosa: ver abajo.
 - **Memoria de video:** 437 MB en ALTO, 214 MB hoy.
-- **Carga de la arena:** 0.40 s, contra 0.26 s; la primera vez, 0.64 s. Medido en una versión anterior del prototipo.
+- **Primera pelea de una instalación** (sin shaders en caché, exportado para macOS, 27 de diciembre): el controlador gráfico compila cada material la primera vez que se dibuja. Antes eso congelaba la pelea; ahora ocurre en la pantalla de carga, con barra. Desde el conteo, ningún cuadro pasó de 50 ms en 12 peleas (siete arenas, los tres niveles, Metal y Vulkan; el peor, 39 ms).
+
+| | Antes: carga congelada | Antes: tirones a media pelea | Pantalla de carga, primera vez | Después |
+|---|---|---|---|---|
+| ALTO, Metal | 5.6 s | 16.1 s, y otros de 53 a 156 ms | 20 a 23 s | 0.8 s |
+| ALTO, Vulkan | 7.5 s | 5.1 s, y otros de 53 a 431 ms | 16 s | sin medir |
+| MEDIO, Metal | 5.1 s | 135 ms | 7.5 a 7.7 s | 0.7 s |
+| BAJO, Metal | 5.9 s | 233 ms | 7.8 s | 0.7 s |
+
+  Son segundos de una M5 con otros procesos encima; una laptop tardará más. En ALTO, dos tercios de la espera son los vectores de movimiento del desenfoque. Cambiar de nivel en la pausa también pasa por la pantalla de carga.
 - **Costo por técnica en ALTO** (versión intermedia, aproximado): MSAA 4x 1.2 ms, sombras 0.9, SSAO 0.8, nubes 0.2. Resplandor y desenfoque quedaron dentro del margen de error.
 - **Juego intacto:** con las mismas entradas, posiciones, daño, empuje y medidor de combo salen idénticos en las dos versiones.
 - **Exportado:** el `.pck` de macOS carga texturas y shaders, y corre la misma prueba.

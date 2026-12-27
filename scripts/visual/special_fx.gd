@@ -59,6 +59,13 @@ func play(kind: String, from: Node3D, to: Node3D, color: Color) -> void:
 	if _tower:
 		_tower.scale = Vector3.ONE
 
+## The cable has no shape until Rico throws it: gives it one for the loading
+func build_all(fighters: Array) -> void:
+	if _arc:
+		play("RICO", fighters[0], fighters[1], Color.WHITE)
+		_update_arc(1.0)
+		_kind = ""
+
 ## The hit landed
 func finish(at: Vector3) -> void:
 	_t = maxf(_t, BLOW)

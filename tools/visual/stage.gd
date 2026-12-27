@@ -29,6 +29,7 @@ func _ready() -> void:
 	f = load("res://scenes/fighters/fight_test.tscn").instantiate()
 	vp.add_child(f)
 	print("LOAD_MS %.1f" % ((Time.get_ticks_usec() - t0) / 1000.0))
+	while f.find_children("*", "FightLoading", false, false): await get_tree().process_frame   # the fight is built behind it
 	if a.scale != "": vp.scaling_3d_scale = float(a.scale)
 	await fr(3)
 	f._countdown_step = 9; f._end_countdown()

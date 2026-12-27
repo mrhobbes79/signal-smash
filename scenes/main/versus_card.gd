@@ -1,24 +1,31 @@
 extends Control
 ## Split-screen presentation of both fighters before the fight. Any key skips it.
+## FightLoading shows it again, with a bar, while the fight gets ready.
 
 const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const DURATION: float = 2.8
+const SETTLED: float = 0.6  ## Both halves and the VS are in place
+const NOTE_AFTER: float = 1.5  ## Seconds of loading before it says why it takes long
 
 var _time: float = 0.0
 var _is_leaving: bool = false
+var progress: float = -1.0  ## Of the loading, from 0 to 1. Negative: only the presentation
 
 func _ready() -> void:
+	if progress >= 0.0:
+		_time = SETTLED
+		return
 	AudioManager.play_sfx("fight_start")
 
 func _process(delta: float) -> void:
 	_time += delta
 	queue_redraw()
-	if _time >= DURATION:
+	if _time >= DURATION and progress < 0.0:
 		_go_to_fight()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and _time > 0.3:
+	if event is InputEventKey and event.pressed and not event.echo and _time > 0.3 and progress < 0.0:
 		_go_to_fight()
 
 func _go_to_fight() -> void:
@@ -41,10 +48,20 @@ func _draw() -> void:
 
 	draw_rect(Rect2(0, s.y - 92, s.x, 92), UI.INK)
 	draw_rect(Rect2(0, s.y - 92, s.x, 6), UI.SUN)
+	if progress >= 0.0:
+		_draw_progress(s)
+		return
 	var place: String = UI.arena_name(GameMgr.get_arena())
 	if GameMgr.selected_weather > 0:
 		place += "   |   " + LocaleManager.t("WEATHER_%d" % GameMgr.selected_weather)
 	UI.title(self, Vector2(100, s.y - 28), place, 48, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, s.x - 200)
+
+func _draw_progress(s: Vector2) -> void:
+	UI.title(self, Vector2(60, s.y - 28), "%s  %d%%" % [LocaleManager.t("LOADING"), minf(progress, 1.0) * 100.0], 48, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, 480)
+	UI.bar(self, Rect2(570, s.y - 62, s.x - 640, 36), progress, UI.SUN)
+	if _time > SETTLED + NOTE_AFTER:
+		UI.panel(self, Rect2(s.x / 2.0 - 500, 14, 980, 62), UI.CYAN)
+		UI.text(self, Vector2(s.x / 2.0 - 470, 56), LocaleManager.t("LOADING_FIRST"), 32, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 920)
 
 func _draw_half(side: int, character: Dictionary, offset: float, s: Vector2) -> void:
 	var is_left: bool = side == 0
