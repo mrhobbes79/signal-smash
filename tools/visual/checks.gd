@@ -44,6 +44,11 @@ func _ready() -> void:
 	get_tree().current_scene = null  # Stays when the scene changes
 	process_mode = PROCESS_MODE_ALWAYS
 	Progression.tutorial_shown = true
+	if "sets" in OS.get_cmdline_user_args():
+		await check_sets()
+		print("CHECKS failed=%d" % failed)
+		get_tree().quit(failed)
+		return
 	DirAccess.remove_absolute(VisualQuality.SETTINGS_PATH)
 	VisualQuality._static_init()
 	ok(VisualQuality.level == VisualQuality.MEDIUM and VisualQuality.is_auto, "medium and automatic by default")
@@ -79,6 +84,8 @@ func _ready() -> void:
 	VisualQuality.reduced_motion = false
 	VisualQuality._static_init()
 	ok(VisualQuality.level == VisualQuality.HIGH and VisualQuality.reduced_motion and not VisualQuality.is_auto, "the next session reads them back")
+
+	await check_sets()
 
 	# Pause, gamepad
 	InputManager._on_joy_connection_changed(0, true)
@@ -165,3 +172,53 @@ func _ready() -> void:
 
 func should_lower(p95: float, refresh: float) -> bool:
 	return VisualDirector.should_lower(p95, refresh)
+
+## Points of the set taller than SetKit.LOW in front of SetKit.FRONT, also inside merged meshes.
+## A support is right while it stays under a platform.
+func covering_points(scenery: Node, stage: Node) -> Array[Vector3]:
+	var decks: Array[AABB] = []
+	for body in get_tree().get_nodes_in_group("one_way_platforms"):
+		if stage.is_ancestor_of(body):
+			var size: Vector3 = body.get_child(0).mesh.get_aabb().size
+			decks.append(AABB(body.global_position - Vector3(size.x / 2.0, 20.0, size.z / 2.0), Vector3(size.x, 20.1, size.z)).grow(0.08))  # And the trim on its edge
+	var wrong: Array[Vector3] = []
+	for node in scenery.find_children("*", "GeometryInstance3D", true, false):
+		var places: Array[Transform3D] = []
+		var mesh: Mesh
+		if node is MeshInstance3D:
+			mesh = node.mesh
+			places.append(node.global_transform)
+		elif node is MultiMeshInstance3D:
+			mesh = node.multimesh.mesh
+			for i in node.multimesh.instance_count:
+				places.append(node.global_transform * node.multimesh.get_instance_transform(i))
+		if mesh == null:
+			continue
+		var points := mesh.get_faces()
+		for place in places:
+			var box: AABB = place * mesh.get_aabb()
+			if box.end.z < SetKit.FRONT or box.end.y < SetKit.LOW:
+				continue
+			for point in points:
+				var at := place * point
+				if at.z > SetKit.FRONT and at.y > SetKit.LOW and absf(at.x) < 30.0:
+					if not (node.has_meta("support") and decks.any(func(deck: AABB) -> bool: return deck.has_point(at))):
+						wrong.append(at.snapped(Vector3.ONE * 0.1))
+	return wrong
+
+## No prop covers a fighter
+func check_sets() -> void:
+	for arena in 10:
+		for weather in 3:
+			GameMgr.selected_arena = arena
+			GameMgr.selected_weather = weather
+			var stage := await go("res://scenes/fighters/fight_test.tscn")
+			var scenery: Node = stage.get_node_or_null("Set")
+			if scenery == null:
+				if weather == 0:
+					print("SKIP arena %d has no set yet" % arena)
+				continue
+			var wrong := covering_points(scenery, stage)
+			ok(wrong.is_empty(), "arena %d, weather %d: nothing tall in front of the fight %s" % [arena, weather, wrong.slice(0, 4)])
+	GameMgr.selected_arena = 0
+	GameMgr.selected_weather = 0

@@ -10,6 +10,7 @@ instance uniform float sway = 0.0;                     // metres of wind at the 
 varying vec3 op;
 
 void vertex() {
+	COLOR.rgb = pow(COLOR.rgb, vec3(2.2));   // here and not in each pixel
 	vec3 s = vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));
 	op = VERTEX * s + fract(NODE_POSITION_WORLD.zxy * 0.37) * 3.0;
 	if (sway > 0.0) {
@@ -27,7 +28,11 @@ void fragment() {
 	vec3 a = abs(on);
 	vec2 uv = (a.y >= a.x && a.y >= a.z) ? op.xz : (a.x > a.z ? op.zy : op.xy);
 	uv *= surf.z;
+#ifdef PLAIN
+	vec4 m = vec4(0.5, 0.5, 0.65, 0.5);
+#else
 	vec4 m = texture(maps, vec3(uv, surf.x + UV2.x));
+#endif
 	// tangent frame from derivatives (no tangents stored in the meshes)
 	vec2 u1 = dFdx(uv), u2 = dFdy(uv);
 	vec3 p2 = cross(dy, n), p1 = cross(n, dx);
@@ -35,11 +40,11 @@ void fragment() {
 	float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
 	vec2 b = (m.rg * 2.0 - 1.0) * detail;
 	NORMAL = normalize(T * k * b.x + B * k * b.y + n);
-	vec3 c = tint.rgb * pow(COLOR.rgb, vec3(2.2));
+	vec3 c = tint.rgb * COLOR.rgb;
 	float edge = 1.0 - COLOR.a;
 	c *= mix(1.0, m.a * 2.0, detail);
 	ALBEDO = mix(c, c * 1.5 + 0.03, edge);   // worn, lighter chamfers: reads as hand-made at any distance
 	ROUGHNESS = clamp(m.b - edge * 0.12, 0.05, 1.0);
 	METALLIC = surf.y;
-	EMISSION = tint.rgb * surf.w;
+	EMISSION = tint.rgb * COLOR.rgb * surf.w;
 }

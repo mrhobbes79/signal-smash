@@ -5,7 +5,7 @@ extends RefCounted
 const MAPS := preload("res://assets/visual/surfaces.res")
 const SHADER := preload("res://scripts/visual/shaders/surface.gdshader")
 static var _mat: ShaderMaterial
-static var _mat_cloth: ShaderMaterial
+static var _plain: ShaderMaterial
 static var palette := {}  ## arena override: Color html -> surface layer
 
 static func material() -> ShaderMaterial:
@@ -14,6 +14,14 @@ static func material() -> ShaderMaterial:
 		_mat.shader = SHADER
 		_mat.set_shader_parameter("maps", MAPS)
 	return _mat
+
+## The same without the texture, for the far pieces of the low quality: from there it hardly shows
+static func plain_material() -> ShaderMaterial:
+	if _plain == null:
+		_plain = ShaderMaterial.new()
+		_plain.shader = Shader.new()
+		_plain.shader.code = SHADER.code.replace("render_mode", "#define PLAIN\nrender_mode")
+	return _plain
 
 static func dress(mi: GeometryInstance3D, color: Color, layer := 0, metallic := 0.0, tiles := 0.4, emission := 0.0,
 	sway := 0.0) -> void:

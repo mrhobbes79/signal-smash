@@ -15,6 +15,7 @@ func _ready() -> void:
 		var q: Variant = load("res://scripts/visual/visual_quality.gd")
 		if int(a.q) >= 0: q.level = int(a.q)
 		q.reduced_motion = a.rm == "1"
+		if "frame_counter" in q: q.frame_counter = false
 	GameMgr.selected_arena = int(a.arena); GameMgr.selected_weather = int(a.weather)
 	GameMgr.p1_char_index = int(a.p1); GameMgr.p2_char_index = int(a.p2)
 	vp = SubViewport.new()
@@ -158,7 +159,7 @@ func bench() -> void:
 				if f._visual.blur: f._visual.blur.push([Rect2i(620, 260, 620, 460)] as Array[Rect2i], [Vector2(-52, 14)] as Array[Vector2], [Vector3(960, 540, 150)] as Array[Vector3])
 			RenderingServer.force_draw(false, 1.0 / 60.0)
 		res.append((Time.get_ticks_usec() - t) / 60000.0); g.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
-	print("BENCH tag=%s q=%s  scale=%s | ms_per_frame best=%.2f p50=%.2f max=%.2f | gpu_ts p50=%.2f | draws=%d prims=%d" % [a.tag, a.q, a.scale, pc(res, .1), pc(res, .5), pc(res, 1.0), pc(g, .5),
+	print("BENCH tag=%s q=%s scale=%s | ms_per_frame best=%.2f p50=%.2f max=%.2f | gpu_ts p50=%.2f | draws=%d prims=%d" % [a.tag, a.q, a.scale, pc(res, .1), pc(res, .5), pc(res, 1.0), pc(g, .5),
 		RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME) + RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME),
 		RenderingServer.viewport_get_render_info(rid, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)])
 

@@ -151,7 +151,7 @@ const HAZARD_DAMAGE: float = 12.0
 
 func _build_arena() -> void:
 	var arena_id: int = GameMgr.selected_arena
-	Surfaces.palette = {}
+	Surfaces.palette = ArenaLook.LOOKS[arena_id].get("surf", {})
 	match arena_id:
 		0: _build_arena_monterrey()
 		1: _build_arena_cdmx()
@@ -165,20 +165,20 @@ func _build_arena() -> void:
 		9: _build_arena_wispmx()
 		_: _build_arena_monterrey()
 
-	# Ground visual (all arenas)
-	var ground := ProceduralMesh.create_platform(60.0, 60.0, 0.1, Color("#1a1a1a"))
-	ground.visible = arena_id != 0  # That arena has its own city below
-	ground.position.y = -12.0
-	add_child(ground)
+	var scenery := ArenaLook.build_set(arena_id, GameMgr.selected_weather)
+	if scenery:
+		add_child(scenery)
+	else:  # An arena without a set of its own
+		var ground := ProceduralMesh.create_platform(60.0, 60.0, 0.1, Color("#1a1a1a"))
+		ground.position.y = -12.0
+		add_child(ground)
 
 func _build_arena_monterrey() -> void:
-	Surfaces.palette = {"a04834": MeshKit.ROOF}
 	# Main rooftop platform
 	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(16.0, 0.5, 8.0), Color("#A04834"))
 	# Secondary rooftop platforms
 	_add_one_way_platform(Vector3(-5.0, 2.0, 0.0), Vector3(3.5, 0.3, 3.0), Color("#78350F"))
 	_add_one_way_platform(Vector3(5.0, 2.0, 0.0), Vector3(3.5, 0.3, 3.0), Color("#78350F"))
-	add_child(MonterreySet.new().setup(GameMgr.selected_weather))
 	_build_hazard()
 
 func _build_arena_cdmx() -> void:

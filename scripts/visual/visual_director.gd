@@ -4,8 +4,6 @@ extends Node3D
 ## It watches the fight and draws; it never changes the rules.
 
 const UI := preload("res://scenes/ui/ui_kit.gd")
-## Color of the dust of each arena
-const DUST: Array[String] = ["#F7D3B0", "#D8CDBB", "#F6E3B0", "#6FA8C4", "#CFE3C8", "#EBD9A0", "#FFE3C0", "#A9BEEA", "#D8B8F0", "#F0B8A0"]
 const BLUR_SPEED := 11.0  ## Runs and jumps stay sharp; only launches and dashes leave a trail
 const CHEST := Vector3(0, 0.9, 0)
 ## More saturated than the colors of the HUD, that wash out in a thin line
@@ -43,7 +41,7 @@ func _setup() -> void:
 	look = fight._look
 	fx = FxPool.new()
 	add_child(fx)
-	_dust_color = Color(DUST[clampi(GameMgr.selected_arena, 0, 9)])
+	_dust_color = Color(look.look.dust)
 	_fighters = [fight._fighter1, fight._fighter2]
 	var characters: Array[Dictionary] = [GameMgr.get_p1(), GameMgr.get_p2()]
 	var rim := Color(look.look.sc).lerp(Color.WHITE, 0.15)

@@ -1,7 +1,7 @@
 class_name ArenaLook
 extends Node3D
 ## Light, sky, haze and clouds of one arena. Replaces the body of fight_test._build_lighting().
-## Every arena is one row of LOOKS. Colours are what the player sees, the physics only shapes them.
+## Every arena is one row of LOOKS: everything visual of an arena starts here, also its set and the color of its dust. Colours are what the player sees, the physics only shapes them.
 
 const SKY := preload("res://scripts/visual/shaders/sky.gdshader")
 const STRIP := preload("res://scripts/visual/shaders/cloud_strip.gdshader")
@@ -10,10 +10,13 @@ const AZ := Vector2(-0.95, 0.95)  # what the camera can ever see, with room for 
 const EL := Vector2(-0.02, 0.33)
 
 ## sun: azimuth (0 = straight behind the arena, + = right), elevation. z/m/h: zenith, middle, horizon.
+## set: file in scripts/visual/sets, empty while the arena keeps its old props. dust: under the feet.
+## surf: surface of a platform color, when Surfaces.guess() would choose another.
 ## cl: coverage, base, top, scale. clit/csh: cloud light and shade. key: light on the fighters only.
 const LOOKS := {
 	# gold hour, the sun sets in the saddle of the hill
 	0: {
+		"set": "monterrey", "dust": "#F7D3B0", "surf": {"a04834": MeshKit.ROOF},
 		"sun": Vector2(-12, 5.2), "sc": "#FFB066", "se": 1.9, "z": "#3A1A86", "m": "#E8307C", "h": "#FF9440", "tur": 1.3,
 		"scat": 0.55, "art": 0.95, "cl": [0.52, 0.6, 2.5, 0.15], "clit": "#FFB890", "csh": "#8A2F86", "ce": 1.35,
 		"key": "#FFF4E6", "ke": 0.95, "fill": 0.22, "amb": 0.55, "fog": "#C2486E", "fd": 0.0050, "air": 0.62, "p": "dust",
@@ -21,18 +24,21 @@ const LOOKS := {
 	},
 	# late morning smog
 	1: {
+		"set": "", "dust": "#D8CDBB",
 		"sun": Vector2(38, 34), "sc": "#FFE9C7", "se": 2.0, "z": "#5E8FC4", "m": "#A9BFD0", "h": "#E3D2B4", "tur": 5.0,
 		"scat": 0.20, "art": 0.75, "cl": [0.42, 1.2, 2.0, 0.15], "clit": "#FFF6E6", "csh": "#8FA0B4", "key": "#FFF6E8",
 		"ke": 1.4, "fill": 0.6, "amb": 0.9, "fog": "#D9C7A6", "fd": 0.012, "air": 0.35, "p": "dust", "pc": "#E8DCC4",
 	},
 	# clear noon by the sea
 	2: {
+		"set": "", "dust": "#F6E3B0",
 		"sun": Vector2(30, 48), "sc": "#FFF3D6", "se": 2.5, "z": "#1677D9", "m": "#46B4F2", "h": "#BFEBF5", "tur": 1.0,
 		"scat": 0.25, "art": 0.75, "cl": [0.46, 1.0, 2.8, 0.19], "clit": "#FFFFFF", "csh": "#8DB6DE", "key": "#FFF9EC",
 		"ke": 1.3, "fill": 0.55, "amb": 0.95, "fog": "#BFE6F2", "fd": 0.004, "air": 0.6, "p": "petals", "pc": "#FFE14D",
 	},
 	# indoor, blue screens
 	3: {
+		"set": "", "dust": "#6FA8C4",
 		"indoor": true, "sun": Vector2(-20, 20), "sc": "#38E1FF", "se": 1.1, "z": "#070B1C", "m": "#0E2242",
 		"h": "#16506E", "tur": 1.0, "scat": 0.0, "art": 0.8, "cl": [0.0, 1.0, 2.0, 0.17], "clit": "#335577",
 		"csh": "#0A1428", "key": "#E6F6FF", "ke": 1.9, "fill": 0.5, "amb": 1.1, "fog": "#0C2A44", "fd": 0.014, "air": 0.0,
@@ -40,24 +46,28 @@ const LOOKS := {
 	},
 	# cold dawn over the cloud sea
 	4: {
+		"set": "", "dust": "#CFE3C8",
 		"sun": Vector2(22, 9), "sc": "#FFD9A8", "se": 1.8, "z": "#4C7AA8", "m": "#9CC3C9", "h": "#F6E3C0", "tur": 2.0,
 		"scat": 0.35, "art": 0.6, "cl": [0.62, 0.7, 2.0, 0.16], "clit": "#FFF0D8", "csh": "#7D97A8", "key": "#FFF4E2",
 		"ke": 1.4, "fill": 0.6, "amb": 0.9, "fog": "#CFE3DC", "fd": 0.017, "air": 0.4, "p": "motes", "pc": "#E9FFC8",
 	},
 	# storm light on the plain
 	5: {
+		"set": "", "dust": "#EBD9A0",
 		"sun": Vector2(-34, 12), "sc": "#FFD27A", "se": 2.4, "z": "#2F4A66", "m": "#7C8FA0", "h": "#FFD98A", "tur": 1.8,
 		"scat": 0.35, "art": 0.6, "cl": [0.66, 0.9, 3.2, 0.13], "clit": "#FFE2A0", "csh": "#4A5A72", "key": "#FFF2D6",
 		"ke": 1.45, "fill": 0.5, "amb": 0.8, "fog": "#E8C98A", "fd": 0.006, "air": 0.5, "p": "seeds", "pc": "#FFF0B8",
 	},
 	# neon dusk
 	6: {
-		"sun": Vector2(16, 2.5), "sc": "#FF7FB0", "se": 1.9, "z": "#1C1454", "m": "#B52C9A", "h": "#FF8A5C", "tur": 1.4,
+		"set": "", "dust": "#FFE3C0", "surf": {"cdb3b8": MeshKit.TILE, "f29ac0": MeshKit.PAINT, "3fb7d9": MeshKit.TILE},
+		"sun": Vector2(-19, 3.4), "sc": "#FF7FB0", "se": 1.45, "z": "#1C1454", "m": "#B52C9A", "h": "#FF8A5C", "tur": 1.4,
 		"scat": 0.30, "art": 0.75, "cl": [0.44, 1.1, 2.2, 0.18], "clit": "#FF9EC4", "csh": "#4A2A86", "key": "#FFEAF4",
-		"ke": 1.6, "fill": 0.45, "amb": 0.8, "fog": "#C04A9A", "fd": 0.005, "air": 0.6, "p": "motes", "pc": "#7DF3FF",
+		"ke": 1.6, "fill": 0.45, "amb": 0.8, "fog": "#7E3FA6", "fd": 0.005, "air": 0.6, "p": "motes", "pc": "#7DF3FF",
 	},
 	# indoor, show lights
 	7: {
+		"set": "", "dust": "#A9BEEA",
 		"indoor": true, "sun": Vector2(-25, 40), "sc": "#7FB2FF", "se": 1.3, "z": "#0A1230", "m": "#16306E", "h": "#2C63C8",
 		"tur": 1.0, "scat": 0.0, "art": 0.8, "cl": [0.0, 1.0, 2.0, 0.17], "clit": "#5577AA", "csh": "#101C3C",
 		"key": "#FFFFFF", "ke": 1.9, "fill": 0.55, "amb": 1.0, "fog": "#17306A", "fd": 0.012, "air": 0.0, "p": "motes",
@@ -65,6 +75,7 @@ const LOOKS := {
 	},
 	# indoor, gala night
 	8: {
+		"set": "", "dust": "#D8B8F0",
 		"indoor": true, "sun": Vector2(25, 40), "sc": "#FFC95A", "se": 1.5, "z": "#12062E", "m": "#35116E", "h": "#6A2AC0",
 		"tur": 1.0, "scat": 0.0, "art": 0.8, "cl": [0.0, 1.0, 2.0, 0.17], "clit": "#7744AA", "csh": "#1A0C3C",
 		"key": "#FFF3D6", "ke": 1.9, "fill": 0.5, "amb": 1.0, "fog": "#3A1A7A", "fd": 0.012, "air": 0.0, "p": "confetti",
@@ -72,6 +83,7 @@ const LOOKS := {
 	},
 	# blue hour party
 	9: {
+		"set": "", "dust": "#F0B8A0",
 		"sun": Vector2(-14, -3.0), "sc": "#FF9A6A", "se": 1.2, "z": "#10204F", "m": "#3F3A8C", "h": "#F0785A", "tur": 1.6,
 		"scat": 0.35, "art": 0.75, "cl": [0.40, 1.2, 2.2, 0.17], "clit": "#E88AA0", "csh": "#2C2A66", "key": "#FFF0DC",
 		"ke": 1.8, "fill": 0.6, "amb": 1.0, "fog": "#5A3A78", "fd": 0.006, "air": 0.5, "p": "confetti", "pc": "#FF5C8A",
@@ -106,6 +118,13 @@ static func row(arena: int, weather: int) -> Dictionary:
 		r.merge(STORM, true)
 		r.cl = [0.82, 0.8, 3.0, 0.14]
 	return r
+
+## The scenery of an arena, or null while it has none of its own
+static func build_set(arena: int, new_weather: int) -> SetKit:
+	var file: String = LOOKS[arena]["set"]
+	if file == "":
+		return null
+	return load("res://scripts/visual/sets/%s_set.gd" % file).new().setup(new_weather, dir_from(row(arena, new_weather).sun))
 
 static func dir_from(a: Vector2) -> Vector3:
 	var az := deg_to_rad(a.x)
