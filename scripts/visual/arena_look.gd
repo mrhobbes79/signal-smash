@@ -31,10 +31,11 @@ const LOOKS := {
 	},
 	# clear noon by the sea
 	2: {
-		"set": "", "dust": "#F6E3B0",
+		"set": "rio", "dust": "#F6E3B0",
+		"surf": {"3e9c6b": MeshKit.PAINT, "d8443a": MeshKit.PAINT, "2f74d6": MeshKit.PAINT, "f2b632": MeshKit.PAINT, "8a55cc": MeshKit.PAINT},
 		"sun": Vector2(30, 48), "sc": "#FFF3D6", "se": 2.5, "z": "#1677D9", "m": "#46B4F2", "h": "#BFEBF5", "tur": 1.0,
-		"scat": 0.25, "art": 0.75, "cl": [0.46, 1.0, 2.8, 0.19], "clit": "#FFFFFF", "csh": "#8DB6DE", "key": "#FFF9EC",
-		"ke": 1.3, "fill": 0.55, "amb": 0.95, "fog": "#BFE6F2", "fd": 0.004, "air": 0.6, "p": "petals", "pc": "#FFE14D",
+		"scat": 0.25, "art": 0.75, "cl": [0.31, 1.0, 2.6, 0.19], "ce": 1.5, "clit": "#FFFFFF", "csh": "#A9CDEE", "key": "#FFF9EC",
+		"ke": 1.3, "fill": 0.55, "amb": 0.95, "fog": "#BFE6F2", "fd": 0.003, "air": 0.6, "p": "petals", "pc": "#FFE14D",
 	},
 	# indoor, blue screens
 	3: {

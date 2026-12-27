@@ -273,121 +273,13 @@ func _build_arena_cdmx() -> void:
 	_build_hazard()  # Rotating antenna
 
 func _build_arena_rio() -> void:
-	## Favela Rio — Tight close-quarters, colorful buildings, Cristo backdrop
-	# Main platform (narrower — tight quarters)
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(14.0, 0.5, 6.0), Color("#16A34A"))
-	# Favela rooftop platforms (irregular heights)
-	_add_one_way_platform(Vector3(-4.5, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#DC2626"))
-	_add_one_way_platform(Vector3(4.5, 1.0, 0), Vector3(2.5, 0.3, 2.5), Color("#2563EB"))
-	_add_one_way_platform(Vector3(-1.5, 2.8, 0), Vector3(2.5, 0.3, 2.5), Color("#FCD34D"))
-	_add_one_way_platform(Vector3(2.0, 3.5, 0), Vector3(2.0, 0.3, 2.0), Color("#A855F7"))
-	# Colorful favela buildings (12 buildings at different heights and depths)
-	var colors_favela := [Color("#DC2626"), Color("#2563EB"), Color("#FCD34D"), Color("#16A34A"), Color("#A855F7"),
-		Color("#F97316"), Color("#EC4899"), Color("#06B6D4"), Color("#84CC16"), Color("#EF4444"), Color("#8B5CF6"), Color("#14B8A6")]
-	var favela_data := [
-		[Vector3(-6.0, 0.5, -3.0), Vector3(2.5, 3.0, 1.0)],
-		[Vector3(-3.5, 0.8, -3.5), Vector3(2.2, 3.5, 1.0)],
-		[Vector3(-1.0, 0.3, -3.0), Vector3(2.0, 2.5, 1.0)],
-		[Vector3(1.5, 0.6, -3.3), Vector3(2.3, 3.2, 1.0)],
-		[Vector3(4.0, 0.4, -3.0), Vector3(2.0, 2.8, 1.0)],
-		[Vector3(6.5, 0.7, -3.5), Vector3(2.2, 3.4, 1.0)],
-		[Vector3(-5.0, 1.5, -5.0), Vector3(2.5, 4.0, 1.0)],
-		[Vector3(-2.0, 1.8, -5.5), Vector3(2.0, 4.5, 1.0)],
-		[Vector3(1.0, 1.2, -5.0), Vector3(2.2, 3.5, 1.0)],
-		[Vector3(3.5, 1.6, -5.3), Vector3(2.0, 4.2, 1.0)],
-		[Vector3(6.0, 1.0, -5.0), Vector3(2.5, 3.0, 1.0)],
-		[Vector3(-7.5, 0.3, -4.0), Vector3(1.8, 2.5, 1.0)],
-	]
-	for fi in range(favela_data.size()):
-		var fd = favela_data[fi]
-		var wall := ProceduralMesh.create_box(fd[1], colors_favela[fi])
-		wall.position = fd[0]
-		add_child(wall)
-		# Windows on favela buildings
-		for wr in range(int(fd[1].y) - 1):
-			var fw := ProceduralMesh.create_box(Vector3(0.3, 0.25, 0.05), Color("#1F2937"))
-			fw.position = fd[0] + Vector3(0.4, -fd[1].y / 2.0 + 0.8 + wr * 0.9, fd[1].z / 2.0 + 0.03)
-			add_child(fw)
-	# Clotheslines between buildings
-	for cl_i in range(4):
-		var cl := ProceduralMesh.create_cylinder(0.01, 5.0, 4, Color("#D1D5DB"))
-		cl.position = Vector3(-4.0 + cl_i * 3.0, 2.5 + cl_i * 0.3, -3.5)
-		cl.rotation_degrees.z = 90.0
-		add_child(cl)
-		# Hanging laundry
-		for lj in range(3):
-			var laundry_color: Color = colors_favela[(cl_i * 3 + lj) % colors_favela.size()]
-			var laundry := ProceduralMesh.create_box(Vector3(0.25, 0.35, 0.04), laundry_color)
-			laundry.position = Vector3(-5.0 + cl_i * 3.0 + lj * 1.5, 2.2 + cl_i * 0.3, -3.5)
-			add_child(laundry)
-	# Cable tangles (messy wires between buildings)
-	for ct_i in range(6):
-		var tangle := ProceduralMesh.create_cylinder(0.015, 4.0 + ct_i * 0.5, 4, Color.BLACK)
-		tangle.position = Vector3(-5.0 + ct_i * 2.2, 2.0 + ct_i * 0.2, -4.0)
-		tangle.rotation_degrees.z = 75.0 + ct_i * 8.0
-		add_child(tangle)
-	# Cristo Redentor backdrop (more detailed)
-	var cristo_body := ProceduralMesh.create_box(Vector3(0.8, 4.0, 0.6), Color("#E5E7EB"))
-	cristo_body.position = Vector3(0.0, 6.0, -25.0)
-	add_child(cristo_body)
-	var cristo_arms := ProceduralMesh.create_box(Vector3(5.0, 0.6, 0.4), Color("#E5E7EB"))
-	cristo_arms.position = Vector3(0.0, 7.5, -25.0)
-	add_child(cristo_arms)
-	var cristo_head := ProceduralMesh.create_sphere(0.6, 6, Color("#E5E7EB"))
-	cristo_head.position = Vector3(0.0, 8.5, -25.0)
-	add_child(cristo_head)
-	# Cristo face features
-	var cristo_eyes_l := ProceduralMesh.create_sphere(0.08, 4, Color("#9CA3AF"))
-	cristo_eyes_l.position = Vector3(-0.15, 8.55, -24.6)
-	add_child(cristo_eyes_l)
-	var cristo_eyes_r := ProceduralMesh.create_sphere(0.08, 4, Color("#9CA3AF"))
-	cristo_eyes_r.position = Vector3(0.15, 8.55, -24.6)
-	add_child(cristo_eyes_r)
-	# Cristo hands (small boxes at arm ends)
-	var cristo_hand_l := ProceduralMesh.create_box(Vector3(0.3, 0.4, 0.3), Color("#E5E7EB"))
-	cristo_hand_l.position = Vector3(-2.7, 7.5, -25.0)
-	add_child(cristo_hand_l)
-	var cristo_hand_r := ProceduralMesh.create_box(Vector3(0.3, 0.4, 0.3), Color("#E5E7EB"))
-	cristo_hand_r.position = Vector3(2.7, 7.5, -25.0)
-	add_child(cristo_hand_r)
-	# Cristo pedestal
-	var pedestal := ProceduralMesh.create_box(Vector3(2.0, 1.5, 2.0), Color("#D1D5DB"))
-	pedestal.position = Vector3(0.0, 3.5, -25.0)
-	add_child(pedestal)
-	var pedestal_base := ProceduralMesh.create_box(Vector3(3.0, 0.5, 3.0), Color("#9CA3AF"))
-	pedestal_base.position = Vector3(0.0, 2.5, -25.0)
-	add_child(pedestal_base)
-	# Hill under Cristo
-	var hill := ProceduralMesh.create_cone(8.0, 6.0, 6, Color("#166534"))
-	hill.position = Vector3(0.0, 0.0, -25.0)
-	add_child(hill)
-	# Palm trees on hillside
-	for pt_pos in [Vector3(-3.0, 2.5, -22.0), Vector3(4.0, 2.0, -23.0), Vector3(-5.0, 1.5, -21.0), Vector3(6.0, 1.0, -22.0)]:
-		var pt_trunk := ProceduralMesh.create_cylinder(0.1, 3.0, 6, Color("#92400E"))
-		pt_trunk.position = pt_pos
-		pt_trunk.rotation_degrees.z = 8.0
-		add_child(pt_trunk)
-		var pt_fronds := ProceduralMesh.create_sphere(1.0, 6, Color("#22C55E"))
-		pt_fronds.position = pt_pos + Vector3(0.2, 2.0, 0)
-		add_child(pt_fronds)
-	# Bird silhouettes (small dark triangles in sky)
-	for bird_i in range(5):
-		var bird_l := ProceduralMesh.create_cylinder(0.02, 0.4, 4, Color("#1F2937"))
-		bird_l.position = Vector3(-3.0 + bird_i * 1.8, 10.0 + bird_i * 0.5, -18.0)
-		bird_l.rotation_degrees.z = 30.0
-		add_child(bird_l)
-		var bird_r := ProceduralMesh.create_cylinder(0.02, 0.4, 4, Color("#1F2937"))
-		bird_r.position = Vector3(-2.7 + bird_i * 1.8, 10.0 + bird_i * 0.5, -18.0)
-		bird_r.rotation_degrees.z = -30.0
-		add_child(bird_r)
-	# Ocean visible in distance
-	var ocean := ProceduralMesh.create_platform(50.0, 30.0, 0.1, Color("#0EA5E9"))
-	ocean.position = Vector3(0, -1.0, -40.0)
-	add_child(ocean)
-	# Ocean horizon foam line
-	var foam := ProceduralMesh.create_platform(50.0, 0.5, 0.05, Color("#BAE6FD"))
-	foam.position = Vector3(0, -0.9, -25.0)
-	add_child(foam)
+	# Rooftop court, tight quarters
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(14.0, 0.5, 6.0), Color("#3E9C6B"))
+	# Neighbor roofs at irregular heights
+	_add_one_way_platform(Vector3(-4.5, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#D8443A"))
+	_add_one_way_platform(Vector3(4.5, 1.0, 0), Vector3(2.5, 0.3, 2.5), Color("#2F74D6"))
+	_add_one_way_platform(Vector3(-1.5, 2.8, 0), Vector3(2.5, 0.3, 2.5), Color("#F2B632"))
+	_add_one_way_platform(Vector3(2.0, 3.5, 0), Vector3(2.0, 0.3, 2.0), Color("#8A55CC"))
 	_build_hazard()
 
 func _build_arena_dallas() -> void:
