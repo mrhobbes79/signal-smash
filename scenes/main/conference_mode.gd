@@ -264,4 +264,4 @@ class _ConferenceDraw extends Control:
 			var player: int = [a, b][i]
 			var color: Color = COLORS[player] if winner in [-1, player] else Color("#9A8FB8")
 			UI.text(self, pos + Vector2(i * 330, 0), ("%s ★" if winner == player else "%s") % _name(player), 26, color)
-		UI.text(self, pos + Vector2(260, 0), "vs", 22, UI.SOFT)
+		UI.text(self, pos + Vector2(260, 0), "vs", 24, UI.SOFT)

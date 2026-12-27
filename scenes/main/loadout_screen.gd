@@ -209,7 +209,7 @@ class _LoadoutDraw extends Control:
 		UI.text(self, Vector2(x, y + 34), count, 24, UI.SUN if is_active else UI.SOFT, HORIZONTAL_ALIGNMENT_RIGHT, width)
 		if item == null:
 			UI.text(self, Vector2(x, y + 78), LocaleManager.t("LOADOUT_EMPTY"), 28, UI.TEXT)
-			UI.text(self, Vector2(x, y + 116), LocaleManager.t("LOADOUT_BROWSE") % ["A/D", "←/→"][player], 22, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, width)
+			UI.text(self, Vector2(x, y + 116), LocaleManager.t("LOADOUT_BROWSE") % ["A/D", "←/→"][player], 24, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, width)
 			return
 
 		UI.text(self, Vector2(x, y + 68), "%s %s   (%s)" % [item.vendor, item.model_name, LocaleManager.t("RARITY_" + item.rarity.to_upper())],
