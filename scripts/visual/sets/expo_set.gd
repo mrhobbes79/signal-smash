@@ -30,7 +30,7 @@ func _build() -> void:
 
 func _gallery() -> void:
 	var k := MeshKit.new()
-	k.use(Color("#B9C4D2"), MeshKit.TILE).box(Vector3(72.0, 0.5, 56.0), at(Vector3(0, GALLERY - 0.25, -34.4)), 0.0)
+	k.use(Color("#93A3BA"), MeshKit.TILE).box(Vector3(72.0, 0.5, 56.0), at(Vector3(0, GALLERY - 0.25, -34.4)), 0.0)
 	k.use(CORAL, MeshKit.FABRIC).box(Vector3(4.2, 0.03, 50.0), at(Vector3(0, GALLERY + 0.015, -37.0)), 0.0)  # Carpet of the main aisle
 	for z: float in [-15.6, -24.6, -33.6]:
 		k.use(Color("#8FA6C8"), MeshKit.FABRIC).box(Vector3(60.0, 0.03, 2.2), at(Vector3(0, GALLERY + 0.02, z)), 0.0)
@@ -42,12 +42,12 @@ func _gallery() -> void:
 	for i in 23:
 		k.box(Vector3(0.07, 1.0, 0.07), at(Vector3(-22.0 + i * 2.0, GALLERY + 0.5, -6.4)), 0.0)
 	# End of the hall: a wall of glass between white ribs
-	k.use(Color("#A9C6E2"), MeshKit.PLASTIC).box(Vector3(72.0, 16.0, 0.3), at(Vector3(0, 5.5, -60.0)), 0.0)
+	k.use(Color("#7FA2C6"), MeshKit.PLASTIC).box(Vector3(72.0, 16.0, 0.3), at(Vector3(0, 5.5, -60.0)), 0.0)
 	k.use(WHITE, MeshKit.PAINT)
 	for i in 13:
 		k.box(Vector3(0.5, 16.0, 0.5), at(Vector3(-36.0 + i * 6.0, 5.5, -59.6)), 0.0)
 	for side: float in [-1.0, 1.0]:  # Side walls
-		k.use(Color("#DCE6F0"), MeshKit.PAINT).box(Vector3(0.4, 22.0, 60.0), at(Vector3(side * 34.0, 1.0, -30.0)), 0.0)
+		k.use(Color("#AFC0D4"), MeshKit.PAINT).box(Vector3(0.4, 22.0, 60.0), at(Vector3(side * 34.0, 1.0, -30.0)), 0.0)
 		k.use(COBALT.darkened(0.1), MeshKit.PAINT).box(Vector3(0.1, 1.6, 60.0), at(Vector3(side * 33.7, 4.6, -30.0)), 0.0)
 	add_far(k)
 	add_glow(MeshKit.new().use(Color("#8FD0FF"), MeshKit.PLASTIC).box(Vector3(60.0, 0.07, 0.05), at(Vector3(0, GALLERY - 0.18, -6.12)), 0.0), 1.2)
@@ -107,7 +107,7 @@ func _ceiling() -> void:
 		truss(k, Vector3(-34.0, 11.6, -7.0 - i * 6.0), Vector3(34.0, 11.6, -7.0 - i * 6.0), 1.0, 0.09)
 	for x: float in [-22.0, -11.0, 0.0, 11.0, 22.0]:
 		k.box(Vector3(0.3, 0.5, 54.0), at(Vector3(x, 12.3, -33.0)), 0.0)
-	k.use(Color("#C3D0DE"), MeshKit.CORRUGATED).box(Vector3(72.0, 0.2, 60.0), at(Vector3(0, 13.4, -31.0)), 0.0)
+	k.use(Color("#98ABC2"), MeshKit.CORRUGATED).box(Vector3(72.0, 0.2, 60.0), at(Vector3(0, 13.4, -31.0)), 0.0)
 	k.box(Vector3(72.0, 9.0, 0.2), at(Vector3(0, 17.0, -4.0)), 0.0)
 	add_far(k)
 	var sky := MeshKit.new().use(Color("#F4FAFF"), MeshKit.PLASTIC)
@@ -169,8 +169,11 @@ func _stage() -> void:
 	var ring := PackedVector3Array()
 	for i in 25:
 		ring.append(Vector3(cos(TAU * i / 24.0) * 2.3, 0.0, 0.6 + sin(TAU * i / 24.0) * 2.3))
-	k.tube(ring, [0.035], 4)
-	icon(k, "signal", at(Vector3(0, -0.012, 0.6), Vector3(-90, 0, 0)), 2.6)
+	var inlay := MeshKit.new().use(WHITE, MeshKit.PAINT).tube(ring, [0.035], 4)
+	icon(inlay, "signal", at(Vector3(0, 0, 0.6), Vector3(-90, 0, 0)), 2.6)
+	var drawing := add(inlay)  # Pressed flat: nobody trips on it
+	drawing.scale.y = 0.03
+	drawing.position.y = 0.006
 	k.use(Color("#D5DDE8"), MeshKit.METAL, 0.2)
 	for x: float in [-8.2, -2.8, 2.8, 8.2]:
 		truss(k, Vector3(x, LOWER, 3.4), Vector3(x, -0.5, 3.4), 0.5, 0.05)
@@ -180,11 +183,8 @@ func _stage() -> void:
 	for i in 3:  # Banners that hang from the front
 		var o := Vector3(-5.5 + i * 5.5, -2.35, 3.8)
 		k.use([CORAL, SUN, TEAL][i], MeshKit.FABRIC).box(Vector3(3.6, 2.5, 0.08), at(o), 0.0)
-		if i == 1:
-			word(k, "EXPO", at(o + Vector3(0, 0.0, 0.07)), 1.0, NAVY)
-		else:
-			k.use(WHITE, MeshKit.FABRIC)
-			icon(k, ["bars", "", "wifi"][i], at(o + Vector3(0, 0, 0.07)), 1.6)
+		k.use(WHITE, MeshKit.FABRIC)
+		icon(k, ["bars", "signal", "wifi"][i], at(o + Vector3(0, -0.25, 0.07)), 1.35)
 	add(k)
 	var strip := MeshKit.new().use(Color("#8FD0FF"), MeshKit.PLASTIC)
 	strip.box(Vector3(18.0, 0.09, 0.05), at(Vector3(0, -0.16, 4.52)), 0.0)
@@ -195,7 +195,7 @@ func _stage() -> void:
 func _lower_floor() -> void:
 	# The other floor of the show, nine metres below: that is what the sides and the front open to
 	var k := MeshKit.new()
-	k.use(Color("#8E9DB4"), MeshKit.TILE).box(Vector3(80.0, 0.4, 44.0), at(Vector3(0, LOWER - 0.2, 6.0)), 0.0)
+	k.use(Color("#71829E"), MeshKit.TILE).box(Vector3(80.0, 0.4, 44.0), at(Vector3(0, LOWER - 0.2, 6.0)), 0.0)
 	for x: float in [-19.0, 19.0]:
 		k.use(COBALT.lightened(0.15), MeshKit.FABRIC).box(Vector3(3.4, 0.03, 44.0), at(Vector3(x, LOWER + 0.02, 6.0)), 0.0)
 	k.use(CORAL.lightened(0.1), MeshKit.FABRIC).box(Vector3(70.0, 0.03, 2.6), at(Vector3(0, LOWER + 0.03, 8.4)), 0.0)
@@ -233,7 +233,9 @@ func _decks() -> void:
 		for x: float in [-2.3, 2.3]:
 			truss(k, Vector3(x, 2.66, -1.55), Vector3(x, 2.66, 1.55), 0.26, 0.03)
 			k.tube([Vector3(x, 2.95, -1.86), Vector3(x * 1.12, 6.4, -5.4)], [0.035], 5)
-			k.box(Vector3(0.24, 0.42, 0.24), at(Vector3(x * 1.1, 5.9, -4.95)), 0.03))
+			k.box(Vector3(0.24, 0.42, 0.24), at(Vector3(x * 1.1, 5.9, -4.95)), 0.03)
+		k.use(NAVY, MeshKit.PLASTIC).box(Vector3(1.5, 0.36, 0.05), at(Vector3(0, 2.63, 1.72)), 0.0)
+		word(k, "EXPO", at(Vector3(0, 2.63, 1.76)), 0.27, WHITE))
 
 func _people() -> void:
 	var spots: Array[Vector3] = []

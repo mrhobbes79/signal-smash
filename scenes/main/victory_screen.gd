@@ -13,6 +13,7 @@ const OPTIONS: Array[Array] = [
 
 var _selected: int = 0
 var _time: float = 0.0
+var _frames: int = 0  # The first ones add a part each: the letters of all of them at once would freeze the screen
 var _draw_node: Control
 var _result: Dictionary = {}
 var _phase_before: int = 0
@@ -43,6 +44,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_frames += 1
 	_draw_node.queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -105,7 +107,11 @@ class _VictoryDraw extends Control:
 			104, color, HORIZONTAL_ALIGNMENT_LEFT, 1300)
 		UI.title(self, Vector2(1400, 146), "%d - %d" % [result.get("p1_rounds", 0), result.get("p2_rounds", 0)], 104, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 440)
 
+		if screen._frames < 2:
+			return
 		_draw_result(Rect2(960, 226, 880, 596), result, is_draw)
+		if screen._frames < 3:
+			return
 		UI.button(self, Rect2(960, 838, 870, 84), LocaleManager.t(OPTIONS[0][0]), screen._selected == 0, t, 54)
 		for i in [1, 2]:
 			UI.button(self, Rect2(956 + (i - 1) * 440, 938, 420, 60), LocaleManager.t(OPTIONS[i][0]), screen._selected == i, t, 32)

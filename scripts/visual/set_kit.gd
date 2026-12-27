@@ -322,9 +322,11 @@ static func _person() -> ArrayMesh:
 	var kit := MeshKit.new()
 	kit.use(Color(0.55, 0.55, 0.6), 0).box(Vector3(0.32, 0.72, 0.22), at(Vector3(0, 0.36, 0)), 0.0)
 	kit.use(Color.WHITE, 0).box(Vector3(0.34, 0.66, 0.26), at(Vector3(0, 1.03, 0)), 0.0, 1.32)
-	kit.use(Color(0.8, 0.8, 0.85), 0).ball(0.155, Vector3(0, 1.56, 0), 6)
+	kit.use(Color.WHITE, 3).ball(0.155, Vector3(0, 1.56, 0), 6)
+	kit.use(Color.WHITE, 4).cyl(0.24, 0.04, at(Vector3(0, 1.63, 0.03)), 7).cyl(0.17, 0.15, at(Vector3(0, 1.71, 0)), 6, 0.13)
 	for side: float in [-1.0, 1.0]:
-		kit.use(Color(0.85, 0.85, 0.9), 1).box(Vector3(0.10, 0.62, 0.11), at(Vector3(side * 0.27, 0.99, 0)), 0.0)
+		kit.use(Color(0.85, 0.85, 0.9), 1).box(Vector3(0.10, 0.50, 0.11), at(Vector3(side * 0.27, 1.05, 0)), 0.0)
+		kit.use(Color.WHITE, 2).box(Vector3(0.09, 0.13, 0.10), at(Vector3(side * 0.27, 0.735, 0)), 0.0)
 	return kit.mesh()
 
 ## A lamp that hangs at `from` and follows the fighter `who` (0 or 1), `offset` metres to its side.

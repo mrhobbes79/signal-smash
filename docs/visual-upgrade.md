@@ -32,6 +32,7 @@ Esto es lo que quedó distinto de la spec:
 - **Reacción:** `cheer(0.6)` en un golpe fuerte y al empezar el especial, `cheer(1.0)` en un KO y en el golpe final del especial. La llaman
   `_trigger_push()` de `fight_test.gd` y `visual_director.gd`. Sirve en cualquier set; sin público no hace nada.
 - **Movimiento reducido:** el público levanta los brazos sin saltar, y menos personas; las luces lo siguen más lento y no suben de brillo.
+- **Peligro:** la antena se deja de dibujar al terminar la ronda; su posición, su giro y su golpe siguen igual.
 - **Luces:** `add_show_light(...)`. Dos siguen a P1 (cian) y dos a P2 (rosa). `watch()` las termina detrás del peleador más lejano, así
   ningún haz cruza un cuerpo. Su subida de brillo pide permiso a `FxPool.claim_flash`, como todo destello.
 - **Plataforma sin patas:** `add_deck(..., thickness 0.0, ..., more)`. `more` agrega la pared, las columnas o la armadura en la misma malla.

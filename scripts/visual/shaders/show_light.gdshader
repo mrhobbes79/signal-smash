@@ -7,7 +7,7 @@ instance uniform float spot = 0.0;   // 1: the disc on the floor
 varying vec3 at;
 void vertex() { at = VERTEX; }
 void fragment() {
-	float cone = pow(abs(dot(normalize(NORMAL), VIEW)), 2.0) * mix(0.10, 1.0, pow(clamp(at.y + 0.5, 0.0, 1.0), 1.6));
-	float disc = smoothstep(0.5, 0.36, length(at.xz)) * 0.9;
+	float cone = pow(abs(dot(normalize(NORMAL), VIEW)), 2.0) * mix(0.25, 1.0, pow(clamp(at.y + 0.5, 0.0, 1.0), 1.6));
+	float disc = smoothstep(0.5, 0.1, length(at.xz)) * 0.4;
 	ALBEDO = color.rgb * color.a * power * mix(cone, disc, spot);
 }

@@ -54,6 +54,9 @@ func _render_arenas() -> void:
 		var camera: Camera3D = fight._camera
 		camera.position = Vector3(0, 4.0, 13.5)
 		camera.rotation_degrees.x = -5.0
+		if i == 7:  # Its ceiling is low and pale: less of it
+			camera.position = Vector3(0, 4.2, 12.0)
+			camera.rotation_degrees.x = -11.0
 		var image := await _capture(viewport)
 		image.save_webp("res://assets/ui/arenas/arena_%d.webp" % i, true, 0.86)
 		print("[ART] arena %d" % i)

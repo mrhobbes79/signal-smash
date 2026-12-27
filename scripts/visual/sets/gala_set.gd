@@ -234,8 +234,18 @@ func _dance_floor() -> void:
 		k.use(BRASS if i % 2 == 0 else Color("#8C5CC8"), MeshKit.METAL).box(Vector3(0.26, 0.012, long), Transform3D(turn, Vector3(0, 0.006, 0.6) + turn * Vector3(0, 0, 0.7 + long / 2.0)), 0.0)
 	var ring := PackedVector3Array()
 	for i in 25:
-		ring.append(Vector3(cos(TAU * i / 24.0) * 2.8, -0.01, 0.6 + sin(TAU * i / 24.0) * 2.8))
+		ring.append(Vector3(cos(TAU * i / 24.0) * 2.8, -0.016, 0.6 + sin(TAU * i / 24.0) * 2.8))
 	k.use(BRASS, MeshKit.PLASTIC).tube(ring, [0.04], 4)
+	for side: float in [-1.0, 1.0]:  # Warm light of the chandeliers
+		var pool := MeshInstance3D.new()
+		pool.mesh = PlaneMesh.new()
+		pool.mesh.size = Vector2.ONE
+		pool.material_override = _show
+		pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pool.set_instance_shader_parameter("color", Color(Color("#FF8A3A"), 0.13))
+		pool.set_instance_shader_parameter("spot", 1.0)
+		pool.transform = Transform3D(Basis.from_scale(Vector3(10.0, 1.0, 10.0)), Vector3(side * 5.0, 0.02, 0.2))
+		add_child(pool)
 	# What holds the floor: a block with pilasters and velvet
 	k.use(Color("#3A1C64"), MeshKit.PAINT).box(Vector3(20.6, 9.4, 9.6), at(Vector3(0, -5.2, 0)), 0.0)
 	k.use(BRASS, MeshKit.PLASTIC).box(Vector3(21.6, 0.26, 10.6), at(Vector3(0, -0.66, 0)), 0.04)

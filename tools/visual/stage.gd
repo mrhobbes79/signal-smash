@@ -45,6 +45,8 @@ func _ready() -> void:
 		"special": await special()
 		"equip": await equip()
 		"wide": await wide()
+		"decks": await decks()
+		"heavy": await heavy()
 		"under": await under()
 		"edges": await edges()
 	print("DONE"); get_tree().quit()
@@ -164,6 +166,24 @@ func edges() -> void:
 func wide() -> void:
 	# The farthest the camera goes in play: gaps in the scenery show here
 	place(Vector3(-5.8, 0.05, 0.6), Vector3(5.8, 0.05, -0.6)); await fr(110); await shot("wide")
+
+func decks() -> void:
+	# P1 standing on each platform, the other on the floor
+	f._hazard_area.monitoring = false
+	var i := 0
+	for body in get_tree().get_nodes_in_group("one_way_platforms"):
+		if not f.is_ancestor_of(body): continue
+		var c: Vector3 = body.position
+		place(Vector3(c.x, body.get_meta("top_y") + 0.05, c.z), Vector3(c.x + (3.0 if c.x < 0.0 else -3.0), 0.05, 1.5)); await fr(90); await shot("deck%d" % i); i += 1
+
+func heavy() -> void:
+	# With p1=2, whose blows are heavy: the public cheers, less than in a KO
+	place(Vector3(-0.75, 0.05, 0.6), Vector3(0.65, 0.05, 0.6)); await fr(70)
+	hit()
+	for i in 40:
+		await fr(1)
+		if f._fighter2.damage_accumulated > 0.0: break
+	await fr(22); await shot("heavy")
 
 func equip() -> void:
 	# Special of the equipment (Q) of both fighters

@@ -17,6 +17,7 @@ const SpectatorHUDScript = preload("res://scenes/ui/spectator_hud.gd")
 const UI = preload("res://scenes/ui/ui_kit.gd")
 const PauseMenuScript = preload("res://scenes/ui/pause_menu.gd")
 
+const VICTORY_SCREEN := "res://scenes/main/victory_screen.tscn"
 const ATTACK_DAMAGE: float = 8.0
 const ATTACK_KNOCKBACK: float = 4.0
 const OCCLUDER_FADE: float = 0.7  ## Transparency of what covers a fighter...
@@ -292,6 +293,14 @@ func _build_hazard() -> void:
 	sector.position = Vector3(3.0, 2.1, 0.0)
 	sector.rotation_degrees.z = 90.0
 	_hazard_antenna.add_child(sector)
+
+	# Red band and dark edge, so it shows on any background
+	for ring: Array in [[3.12, 0.255, 0.16, Color("#D8262E")], [3.4, 0.40, 0.08, Color("#1C1420")],
+			[3.42, 0.32, 0.08, Color("#D8262E")], [3.44, 0.20, 0.08, Color("#FCD34D")]]:
+		var band := ProceduralMesh.create_cylinder(ring[1], ring[2], 6, ring[3])
+		band.position = Vector3(ring[0], 2.1, 0.0)
+		band.rotation_degrees.z = 90.0
+		_hazard_antenna.add_child(band)
 
 	# Warning stripes on arm
 	var warning := ProceduralMesh.create_box(Vector3(0.5, 0.08, 0.08), Color("#EF4444"))
@@ -975,7 +984,7 @@ func _check_fight_end(delta: float) -> void:
 	if _match_over:
 		_fight_over_timer -= delta
 		if _fight_over_timer <= 0.0:
-			get_tree().change_scene_to_file("res://scenes/main/victory_screen.tscn")
+			get_tree().change_scene_to_packed(ResourceLoader.load_threaded_get(VICTORY_SCREEN))
 		return
 
 	# Round over — waiting to start next round
@@ -997,6 +1006,7 @@ func _check_fight_end(delta: float) -> void:
 
 	# Someone got KO'd — determine round winner
 	_round_over = true
+	_hazard_antenna.visible = false  # Only the drawing: it would cover the winner
 	_set_controls_locked(true)
 	_trigger_push()
 	# KOState would revive the loser after 3 s, in the middle of the announcement after a combo
@@ -1045,6 +1055,7 @@ func _start_next_round() -> void:
 	_round += 1
 	_spectator_hud.round_number = _round
 	_round_over = false
+	_hazard_antenna.visible = true
 	_round_over_timer = 0.0
 	_round_winner = null
 	for fighter in [_fighter1, _fighter2]:
@@ -1065,6 +1076,7 @@ func _start_next_round() -> void:
 func _end_match() -> void:
 	_match_over = true
 	_fight_over_timer = 2.5  # Pause before victory screen
+	ResourceLoader.load_threaded_request(VICTORY_SCREEN)
 
 	# Record result in progression
 	var phase_before: int = Progression.current_phase
@@ -1189,8 +1201,8 @@ func _build_arena_wispa_2026() -> void:
 	_add_one_way_platform(Vector3(-7.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#A8346E"))
 	_add_one_way_platform(Vector3(7.0, 1.5, 0), Vector3(4.0, 0.3, 3.0), Color("#A8346E"))
 	# Two bars
-	_add_one_way_platform(Vector3(-3.0, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#7446B4"))
-	_add_one_way_platform(Vector3(3.0, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#7446B4"))
+	_add_one_way_platform(Vector3(-3.0, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#C79A4C"))
+	_add_one_way_platform(Vector3(3.0, 1.5, 0), Vector3(3.0, 0.3, 3.0), Color("#C79A4C"))
 	# Balcony of honor
 	_add_one_way_platform(Vector3(0, 3.5, 0), Vector3(7.0, 0.5, 4.0), Color("#C9A2D8"))
 	_build_hazard()

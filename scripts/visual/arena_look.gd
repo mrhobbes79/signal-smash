@@ -72,14 +72,14 @@ const LOOKS := {
 		"set": "expo", "dust": "#DCE4F2", "surf": {"3566b8": MeshKit.FABRIC, "c8503c": MeshKit.PLASTIC, "1c8c84": MeshKit.PLASTIC, "5e6e88": MeshKit.METAL},
 		"indoor": true, "sun": Vector2(-25, 44), "sc": "#FFF4E0", "se": 1.7, "z": "#9FC0E4", "m": "#C6DAEE", "h": "#E9EEF2",
 		"tur": 1.0, "scat": 0.0, "art": 0.8, "cl": [0.0, 1.0, 2.0, 0.17], "clit": "#FFFFFF", "csh": "#B0C4DC",
-		"key": "#FFFFFF", "ke": 1.5, "fill": 0.55, "amb": 0.8, "fog": "#C2D6EA", "fd": 0.0065, "air": 0.0, "p": "motes",
+		"key": "#FFFFFF", "ke": 1.5, "fill": 0.55, "amb": 0.8, "fog": "#9DB7D4", "fd": 0.0065, "air": 0.0, "p": "motes",
 		"pc": "#FFFFFF",
 	},
 	# indoor, gala night
 	8: {
 		"set": "gala", "dust": "#D8B8F0",
-		"surf": {"46287a": MeshKit.TILE, "a8346e": MeshKit.FABRIC, "7446b4": MeshKit.TILE, "c9a2d8": MeshKit.TILE},
-		"indoor": true, "sun": Vector2(25, 40), "sc": "#FFC873", "se": 1.5, "z": "#1A0A3A", "m": "#4A2080", "h": "#8A4A9A",
+		"surf": {"46287a": MeshKit.TILE, "a8346e": MeshKit.FABRIC, "c79a4c": MeshKit.PLASTIC, "c9a2d8": MeshKit.TILE},
+		"indoor": true, "sun": Vector2(25, 40), "sc": "#FFC873", "se": 0.7, "spec": 0.1, "z": "#1A0A3A", "m": "#4A2080", "h": "#8A4A9A",
 		"tur": 1.0, "scat": 0.0, "art": 0.8, "cl": [0.0, 1.0, 2.0, 0.17], "clit": "#7744AA", "csh": "#1A0C3C",
 		"key": "#FFF3D6", "ke": 1.9, "fill": 0.6, "amb": 1.2, "fog": "#3A1A6A", "fd": 0.009, "air": 0.0, "p": "confetti",
 		"pc": "#FFD24D",
