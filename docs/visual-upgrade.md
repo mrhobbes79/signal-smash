@@ -4,20 +4,26 @@ Spec de implementación. Capturas y mediciones hechas sobre `4f0d0a1` (rama `fix
 Al cerrar, el repo tenía cambios sin commit en `fight_test.gd`, `fighter_base.gd` y `ko_state.gd` que chocan con el parche (fallan 8 de 18 bloques). Ver "Choque con el trabajo en curso", al final de la sección 5.
 Las herramientas de captura y medición están en `tools/visual/`.
 
-## Estado: etapa uno construida (V-01 a V-09)
+## Estado: construido hasta V-16
 
-Las secciones siguientes son la spec original. Esto es lo que quedó distinto:
+Las secciones siguientes son la spec original. Hecho: V-01 a V-11 y V-13 a V-16. Falta: las arenas 9, 8 y 7 (V-12, V-17 y V-18), que
+esperan la decisión de nombres, y la prueba en laptop (V-19). Esto es lo que quedó distinto de la spec:
 
-- **Contorno:** tinta, color del jugador y otra línea fina de tinta, en lugar de tinta y blanco.
-- **Rico** está en `crew_models.gd` con los otros tres; `rico_model.gd` no existe. Los especiales están en `special_fx.gd`.
-- **Cámara:** la del juego actual, que ya era más cercana. No se usó la fórmula de V-09.
-- **Selección automática:** el límite es 15 ms o 1.25 cuadros de la pantalla, lo que sea mayor. Con 15 ms fijos, una pantalla de 60 Hz bajaría de nivel siempre.
-- **Destellos:** golpes, KO, cuerpo, relámpago y pantalla blanca comparten un límite de tres por segundo (`FxPool.claim_flash`).
-- **Movimiento reducido** también deja quietos el empujón de los golpes fuertes y el acercamiento del especial.
-- **Opciones:** `options_panel.gd`, guardadas en `user://visual.cfg`, con contador de cuadros.
-- **Pruebas:** `parity.sh` (mismas teclas, misma pelea) y `checks.sh` (opciones, movimiento reducido, destellos).
+- **Contorno:** tinta, color del jugador (más saturado que el del HUD) y otra línea de tinta, en lugar de tinta y blanco.
+- **Peleadores y especiales:** `crew_models.gd` y `special_fx.gd`. Cada especial tiene su propio final.
+- **Golpe del especial:** el rival sale lanzado a tiempo, pero su dibujo espera 0.12 s en el lugar.
+- **Cámara:** la del juego. No persigue a un peleador a más de 12 m del centro; el HUD lo señala en la orilla.
+- **Selección automática:** es el primer valor de "Calidad". El límite es 15 ms o 1.25 cuadros de la pantalla, lo que sea mayor.
+- **Destellos:** todos comparten un límite de tres por segundo (`FxPool.claim_flash`), también el relámpago de Dallas.
+- **Nivel Bajo:** lo que está detrás de la pelea se dibuja sin textura ni sombras encima.
 
-Falta: V-10 a V-19.
+### Agregar o cambiar una arena
+
+1. Datos (luz, cielo, bruma, polvo, superficies y set): su fila de `LOOKS` en `scripts/visual/arena_look.gd`.
+2. Escenografía: `scripts/visual/sets/<nombre>_set.gd`, que extiende `SetKit`. Plataformas y peligro se quedan en `fight_test.gd`.
+3. Revisar: `tools/visual/checks.sh after sets` (nada tapa a los peleadores), `parity.sh` (mismas reglas), `read_all.sh` con
+   `readability.py` (contraste de 55 o más) y `bench.sh metal bench after:0:0 after:0:<arena>` (Bajo a 10% o menos de Monterrey).
+4. Miniatura: `tools/render_ui_art.tscn -- arenas <arena>`.
 
 ## 1. Dirección
 
