@@ -30,7 +30,6 @@ var _spectator_hud: CanvasLayer
 var _pause_menu: CanvasLayer
 var _fight_over: bool = false
 var _fight_over_timer: float = 0.0
-var _attack_effects: Array = []  # Array of {star, sparks, spark_dirs, timer, max_time}
 
 # Round system (best of 3)
 var _round: int = 1
@@ -53,6 +52,8 @@ var _storm_flash_active: bool = false
 var _storm_flash_duration: float = 0.0
 var _storm_wind_dir: float = 1.0
 var _world_env: WorldEnvironment = null
+var _look: ArenaLook = null  # Light, sky, haze and clouds
+var _visual: VisualDirector = null  # Bodies of the fighters, effects and motion blur
 
 func _enter_tree() -> void:
 	InputManager.menu_input_enabled = false  # Fighters read gamepads directly
@@ -67,6 +68,7 @@ func _ready() -> void:
 	_build_fighters()
 	_build_camera()
 	_build_lighting()
+	_visual = VisualDirector.attach(self)
 	_build_spectator_hud()
 	_build_countdown_label()
 	_pause_menu = CanvasLayer.new()
@@ -149,6 +151,7 @@ const HAZARD_DAMAGE: float = 12.0
 
 func _build_arena() -> void:
 	var arena_id: int = GameMgr.selected_arena
+	Surfaces.palette = {}
 	match arena_id:
 		0: _build_arena_monterrey()
 		1: _build_arena_cdmx()
@@ -164,113 +167,18 @@ func _build_arena() -> void:
 
 	# Ground visual (all arenas)
 	var ground := ProceduralMesh.create_platform(60.0, 60.0, 0.1, Color("#1a1a1a"))
+	ground.visible = arena_id != 0  # That arena has its own city below
 	ground.position.y = -12.0
 	add_child(ground)
 
 func _build_arena_monterrey() -> void:
+	Surfaces.palette = {"a04834": MeshKit.ROOF}
 	# Main rooftop platform
-	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(16.0, 0.5, 8.0), Color("#EA580C"))
-	var edge := ProceduralMesh.create_platform(16.2, 8.2, 0.1, Color("#9A3412"))
-	edge.position.y = -0.55
-	add_child(edge)
+	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(16.0, 0.5, 8.0), Color("#A04834"))
 	# Secondary rooftop platforms
 	_add_one_way_platform(Vector3(-5.0, 2.0, 0.0), Vector3(3.5, 0.3, 3.0), Color("#78350F"))
 	_add_one_way_platform(Vector3(5.0, 2.0, 0.0), Vector3(3.5, 0.3, 3.0), Color("#78350F"))
-	# Towers
-	_build_tower(Vector3(-6.0, 0.0, -3.0), 5.5, Color("#6B7280"), Color("#FCD34D"))
-	_build_tower(Vector3(6.0, 0.0, -3.0), 4.0, Color("#6B7280"), Color("#FCD34D"))
-	# Multiple cable runs between towers
-	for ci in range(3):
-		var cable := ProceduralMesh.create_cylinder(0.02, 12.5, 4, Color.BLACK)
-		cable.position = Vector3(0.0, 4.0 + ci * 0.5, -3.0 + ci * 0.3)
-		cable.rotation_degrees.z = 90.0
-		add_child(cable)
-	# Extra cable run diagonally
-	var diag_cable := ProceduralMesh.create_cylinder(0.02, 8.0, 4, Color.BLACK)
-	diag_cable.position = Vector3(-2.0, 3.5, -2.5)
-	diag_cable.rotation_degrees.z = 70.0
-	add_child(diag_cable)
-	# Tinaco water tanks on rooftops
-	for tx in [-5.5, 5.5]:
-		var tinaco := ProceduralMesh.create_cylinder(0.5, 1.0, 8, Color("#374151"))
-		tinaco.position = Vector3(tx, 2.8, 1.5)
-		add_child(tinaco)
-		# Tinaco lid
-		var lid := ProceduralMesh.create_cylinder(0.55, 0.08, 8, Color("#1F2937"))
-		lid.position = Vector3(tx, 3.35, 1.5)
-		add_child(lid)
-		# Tinaco legs
-		for lx in [-0.3, 0.3]:
-			var leg := ProceduralMesh.create_cylinder(0.04, 0.5, 4, Color("#6B7280"))
-			leg.position = Vector3(tx + lx, 2.05, 1.5)
-			add_child(leg)
-	# AC units on rooftop
-	for ac_pos in [Vector3(-3.0, 0.35, 2.5), Vector3(2.5, 0.35, 2.8), Vector3(6.5, 2.35, 1.0)]:
-		var ac_unit := ProceduralMesh.create_box(Vector3(0.8, 0.6, 0.6), Color("#9CA3AF"))
-		ac_unit.position = ac_pos
-		add_child(ac_unit)
-		# AC fan grill
-		var grill := ProceduralMesh.create_cylinder(0.2, 0.05, 6, Color("#4B5563"))
-		grill.position = ac_pos + Vector3(0, 0.32, 0)
-		add_child(grill)
-	# Clotheslines between sides
-	for cl_i in range(2):
-		var cl_line := ProceduralMesh.create_cylinder(0.01, 10.0, 4, Color("#D1D5DB"))
-		cl_line.position = Vector3(0.0, 3.0 + cl_i * 0.6, 1.5 + cl_i * 0.5)
-		cl_line.rotation_degrees.z = 90.0
-		add_child(cl_line)
-		# Clothes hanging (small colored boxes)
-		for cl_j in range(5):
-			var cloth := ProceduralMesh.create_box(Vector3(0.3, 0.4, 0.05), [Color("#DC2626"), Color("#2563EB"), Color("#FCD34D"), Color("#16A34A"), Color("#A855F7")][cl_j])
-			cloth.position = Vector3(-4.0 + cl_j * 2.0, 2.7 + cl_i * 0.6, 1.5 + cl_i * 0.5)
-			add_child(cloth)
-	# Stairwell access structure
-	var stairwell := ProceduralMesh.create_box(Vector3(1.2, 1.8, 1.2), Color("#78350F"))
-	stairwell.position = Vector3(-7.0, 0.9, 1.0)
-	add_child(stairwell)
-	var stair_door := ProceduralMesh.create_box(Vector3(0.5, 1.0, 0.05), Color("#4B5563"))
-	stair_door.position = Vector3(-7.0, 0.5, 0.38)
-	add_child(stair_door)
-	# Distant buildings in background at different heights
-	var bldg_data := [
-		[Vector3(-12.0, 2.5, -18.0), Vector3(3.0, 5.0, 3.0), Color("#4B5563")],
-		[Vector3(-8.0, 3.5, -20.0), Vector3(2.5, 7.0, 2.5), Color("#374151")],
-		[Vector3(-4.0, 2.0, -16.0), Vector3(2.0, 4.0, 2.0), Color("#6B7280")],
-		[Vector3(4.0, 4.0, -22.0), Vector3(3.0, 8.0, 3.0), Color("#374151")],
-		[Vector3(8.0, 2.0, -17.0), Vector3(2.5, 4.0, 2.5), Color("#4B5563")],
-		[Vector3(12.0, 3.0, -19.0), Vector3(2.0, 6.0, 2.0), Color("#6B7280")],
-		[Vector3(15.0, 1.5, -15.0), Vector3(3.0, 3.0, 2.0), Color("#4B5563")],
-	]
-	for bd in bldg_data:
-		var bldg := ProceduralMesh.create_box(bd[1], bd[2])
-		bldg.position = bd[0]
-		add_child(bldg)
-		# Windows on buildings
-		for wr in range(int(bd[1].y) - 1):
-			for wc in range(2):
-				var bw := ProceduralMesh.create_box(Vector3(0.3, 0.3, 0.05), Color("#FCD34D").darkened(0.3))
-				bw.position = bd[0] + Vector3(-0.5 + wc * 1.0, -bd[1].y / 2.0 + 1.0 + wr * 1.2, bd[1].z / 2.0 + 0.03)
-				add_child(bw)
-	# Street level below — cars and buses visible
-	for ci2 in range(5):
-		var car_color: Color = [Color("#DC2626"), Color("#2563EB"), Color("#FCD34D"), Color("#16A34A"), Color("#F97316")][ci2]
-		var car := ProceduralMesh.create_box(Vector3(1.0, 0.4, 0.5), car_color)
-		car.position = Vector3(-6.0 + ci2 * 3.0, -5.0, 5.0)
-		add_child(car)
-		# Car wheels
-		for wx in [-0.3, 0.3]:
-			var wheel := ProceduralMesh.create_cylinder(0.12, 0.08, 6, Color("#1F2937"))
-			wheel.position = Vector3(-6.0 + ci2 * 3.0 + wx, -5.2, 5.28)
-			wheel.rotation_degrees.x = 90.0
-			add_child(wheel)
-	# Bus
-	var bus := ProceduralMesh.create_box(Vector3(2.5, 0.8, 0.7), Color("#16A34A"))
-	bus.position = Vector3(2.0, -4.8, 6.5)
-	add_child(bus)
-	var bus_windows := ProceduralMesh.create_box(Vector3(2.0, 0.3, 0.05), Color("#38BDF8"))
-	bus_windows.position = Vector3(2.0, -4.5, 6.86)
-	add_child(bus_windows)
-	_build_mountains()
+	add_child(MonterreySet.new().setup(GameMgr.selected_weather))
 	_build_hazard()
 
 func _build_arena_cdmx() -> void:
@@ -1126,34 +1034,6 @@ func _build_tower(pos: Vector3, height: float, color: Color, accent: Color) -> v
 	light.position = pos + Vector3(0, height + 0.55, 0)
 	add_child(light)
 
-func _build_mountains() -> void:
-	var mountain_color := Color("#78350F").lightened(0.15)
-
-	# Cerro de la Silla silhouette — distinctive saddle shape
-	# Left peak
-	var peak1 := ProceduralMesh.create_cone(5.0, 9.0, 4, mountain_color)
-	peak1.position = Vector3(-10.0, 0.0, -30.0)
-	add_child(peak1)
-
-	# Right peak (slightly taller — the "saddle")
-	var peak2 := ProceduralMesh.create_cone(4.5, 11.0, 4, mountain_color.darkened(0.1))
-	peak2.position = Vector3(-3.0, 0.0, -33.0)
-	add_child(peak2)
-
-	# Saddle connection (lower ridge)
-	var ridge := ProceduralMesh.create_cone(3.0, 6.0, 4, mountain_color.darkened(0.05))
-	ridge.position = Vector3(-6.5, 0.0, -28.0)
-	add_child(ridge)
-
-	# Distant mountains
-	var bg1 := ProceduralMesh.create_cone(6.0, 7.0, 4, mountain_color.darkened(0.2))
-	bg1.position = Vector3(8.0, 0.0, -35.0)
-	add_child(bg1)
-
-	var bg2 := ProceduralMesh.create_cone(4.0, 5.0, 4, mountain_color.darkened(0.25))
-	bg2.position = Vector3(15.0, 0.0, -30.0)
-	add_child(bg2)
-
 func _build_hazard() -> void:
 	# Rotating sector antenna — mounted on a pole in the center-back area
 	# When it sweeps past a fighter, it deals damage and knockback
@@ -1249,14 +1129,14 @@ func _add_one_way_platform(pos: Vector3, size: Vector3, color: Color) -> void:
 
 func _build_fighters() -> void:
 	var p1 := GameMgr.get_p1()
-	_fighter1 = _create_fighter(1, Vector3(-3.0, 1.0, 0.0), p1["color"], p1["secondary"], p1["accent"], p1["name"])
+	_fighter1 = _create_fighter(1, Vector3(-3.0, 1.0, 0.0), p1["accent"], p1["name"])
 	add_child(_fighter1)
 	_fighter1.stats = p1["stats"]
 	_apply_equipment(_fighter1, GameMgr.p1_equipment)
 	_fighter1.add_to_group("fighters")
 
 	var p2 := GameMgr.get_p2()
-	_fighter2 = _create_fighter(2, Vector3(3.0, 1.0, 0.0), p2["color"], p2["secondary"], p2["accent"], p2["name"])
+	_fighter2 = _create_fighter(2, Vector3(3.0, 1.0, 0.0), p2["accent"], p2["name"])
 	add_child(_fighter2)
 	_fighter2.stats = p2["stats"]
 	_apply_equipment(_fighter2, GameMgr.p2_equipment)
@@ -1298,7 +1178,7 @@ func _assign_controllers() -> void:
 		InputManager.get_controller_name(_fighter1.device_id),
 		InputManager.get_controller_name(_fighter2.device_id)])
 
-func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, accent: Color, fighter_name: String) -> CharacterBody3D:
+func _create_fighter(id: int, pos: Vector3, accent: Color, fighter_name: String) -> CharacterBody3D:
 	var fighter: CharacterBody3D = CharacterBody3D.new()
 	fighter.set_script(FighterBaseScript)
 	fighter.player_id = id
@@ -1313,26 +1193,12 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 	col_shape.position.y = 0.6
 	fighter.add_child(col_shape)
 
-	# Model (detailed procedural character)
+	# Model: VisualDirector puts the body of the character in it
 	var model_node := Node3D.new()
 	model_node.name = "Model"
 	var body := Node3D.new()  # What turns and leans; the hitbox and the name do not
 	body.name = "Body"
 	model_node.add_child(body)
-
-	match fighter_name:
-		"RICO":
-			_build_rico_model(body, primary, secondary, accent)
-		"ING. VERO":
-			_build_vero_model(body, primary, secondary, accent)
-		"DON AURELIO":
-			_build_aurelio_model(body, primary, secondary, accent)
-		"MORXEL":
-			_build_morxel_model(body, primary, secondary, accent)
-		_:
-			_build_rico_model(body, primary, secondary, accent)
-
-	_add_outline(body, UI.P1 if id == 1 else UI.P2)
 
 	var slash := _create_slash(accent)
 	slash.name = "Slash"
@@ -1405,7 +1271,7 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 				# Visual attack effect
 				var hit_pos: Vector3 = fighter.global_position.lerp(target.global_position, 0.8)
 				hit_pos.y += 0.8
-				_spawn_attack_effect(hit_pos)
+				_spawn_attack_effect(hit_pos, fighter)
 				_stats[fighter.player_id - 1]["hits"] += 1
 				if dmg >= HEAVY_HIT or target.signal_percent <= HEAVY_HIT_SIGNAL:
 					_trigger_push()
@@ -1470,21 +1336,6 @@ func _create_fighter(id: int, pos: Vector3, primary: Color, secondary: Color, ac
 
 	return fighter
 
-## Edge in the color of the player with a dark one around it
-func _add_outline(body: Node3D, color: Color) -> void:
-	var dark := ShaderMaterial.new()
-	dark.shader = preload("res://scripts/visual/shaders/outline.gdshader")
-	dark.set_shader_parameter("color", UI.INK)
-	dark.set_shader_parameter("px", 8.0)
-	dark.set_shader_parameter("push", 0.8)
-	var bright: ShaderMaterial = dark.duplicate()
-	bright.set_shader_parameter("color", color)
-	bright.set_shader_parameter("px", 4.5)
-	bright.set_shader_parameter("push", 0.7)
-	bright.next_pass = dark
-	for part: MeshInstance3D in body.get_children():
-		part.material_override.next_pass = bright
-
 ## The scenery that can come between the camera and a fighter: everything but the floor and what is far behind
 func _find_occluders() -> void:
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
@@ -1496,8 +1347,6 @@ func _find_occluders() -> void:
 func _update_visibility(delta: float) -> void:
 	var points: Array[Vector3] = []
 	for fighter in [_fighter1, _fighter2]:
-		for part in fighter.get_node("Model/Body").get_children():
-			part.set_instance_shader_parameter("floor_y", fighter.global_position.y)  # For the outline
 		for height in [0.3, 0.9, 1.5]:
 			points.append(fighter.global_position + Vector3(0, height, 0))
 	# Side by side, the name of P2 goes over the name of P1
@@ -1539,81 +1388,16 @@ func _build_camera() -> void:
 func _build_lighting() -> void:
 	_weather = GameMgr.selected_weather
 
-	# World environment
+	_look = ArenaLook.new().setup(GameMgr.selected_arena, _weather)
+	add_child(_look)
 	_world_env = WorldEnvironment.new()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-
-	match _weather:
-		0:  # Normal
-			_build_sky(env)
-		1:  # Night — darker ambient, blue tint
-			env.background_color = Color("#0F172A")
-			env.ambient_light_color = Color("#1E3A8A")
-			env.ambient_light_energy = 0.15
-		2:  # Storm — dark grey sky, desaturated
-			env.background_color = Color("#374151")
-			env.ambient_light_color = Color("#6B7280")
-			env.ambient_light_energy = 0.25
-
-	_world_env.environment = env
+	_world_env.environment = _look.env
 	add_child(_world_env)
-
-	# Sun / moon / storm light
-	var sun := DirectionalLight3D.new()
-	sun.shadow_enabled = true
-
-	match _weather:
-		0:  # Normal
-			sun.rotation_degrees = Vector3(-35, -45, 0)
-			sun.light_color = Color("#FCD34D")
-			sun.light_energy = 1.3
-		1:  # Night — moonlight, dimmer, blue-white
-			sun.rotation_degrees = Vector3(-50, -30, 0)
-			sun.light_color = Color("#93C5FD")
-			sun.light_energy = 0.5
-		2:  # Storm — grey overcast light
-			sun.rotation_degrees = Vector3(-40, -45, 0)
-			sun.light_color = Color("#9CA3AF")
-			sun.light_energy = 0.6
-
-	add_child(sun)
-
-	# Night: spotlight on fighter area
-	if _weather == 1:
-		var spot := SpotLight3D.new()
-		spot.position = Vector3(0, 12, 3)
-		spot.rotation_degrees = Vector3(-70, 0, 0)
-		spot.light_color = Color("#DBEAFE")
-		spot.light_energy = 2.5
-		spot.spot_range = 25.0
-		spot.spot_angle = 40.0
-		spot.shadow_enabled = true
-		add_child(spot)
 
 	# Storm: rain particle overlay + initialize timers
 	if _weather == 2:
 		_build_storm_rain()
 		_storm_flash_timer = randf_range(3.0, 7.0)
-
-## Daylight sky with the two colors of the arena. The camera sees from 42° below the horizon to 12° above.
-func _build_sky(env: Environment) -> void:
-	var arena: Dictionary = GameMgr.get_arena()
-	var shader := Shader.new()
-	shader.code = """shader_type sky;
-uniform vec3 top : source_color;
-uniform vec3 bottom : source_color;
-void sky() { COLOR = mix(bottom, top, smoothstep(-0.25, 0.2, EYEDIR.y)); }"""
-	var material := ShaderMaterial.new()
-	material.shader = shader
-	material.set_shader_parameter("top", arena["sky_top"])
-	material.set_shader_parameter("bottom", arena["sky_bot"])
-	env.sky = Sky.new()
-	env.sky.sky_material = material
-	env.background_mode = Environment.BG_SKY
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = arena["sky_top"].lerp(Color.WHITE, 0.6)
-	env.ambient_light_energy = 0.45
 
 func _build_storm_rain() -> void:
 	## Simple rain using GPUParticles3D with a basic ParticleProcessMaterial
@@ -1656,9 +1440,7 @@ func _update_weather(delta: float) -> void:
 		_storm_flash_active = true
 		_storm_flash_duration = randf_range(0.1, 0.25)
 		# Brighten the scene temporarily
-		if _world_env and _world_env.environment:
-			_world_env.environment.ambient_light_energy = 1.5
-			_world_env.environment.background_color = Color("#D1D5DB")
+		_look.lightning(FxPool.claim_flash() == 0)
 
 	if _storm_flash_active:
 		_storm_flash_duration -= delta
@@ -1666,9 +1448,7 @@ func _update_weather(delta: float) -> void:
 			_storm_flash_active = false
 			_storm_flash_timer = randf_range(4.0, 10.0)
 			# Restore dark storm lighting
-			if _world_env and _world_env.environment:
-				_world_env.environment.ambient_light_energy = 0.25
-				_world_env.environment.background_color = Color("#374151")
+			_look.lightning(false)
 
 	# Wind push on fighters — subtle lateral force
 	_storm_wind_dir = sign(sin(Time.get_ticks_msec() / 1000.0 * 0.3))
@@ -1708,10 +1488,12 @@ func _trigger_hit_stop(duration: float = 0.05, time_scale: float = 0.05) -> void
 
 ## Short move towards the fighters
 func _trigger_push() -> void:
-	_camera_push = 1.0
+	if not VisualQuality.reduced_motion:
+		_camera_push = 1.0
 
 func _trigger_shake(strength: float) -> void:
-	_camera_shake_strength = max(_camera_shake_strength, strength)
+	if not VisualQuality.reduced_motion:
+		_camera_shake_strength = max(_camera_shake_strength, strength)
 
 func _process(delta: float) -> void:
 	# Hit-stop: restore normal time scale once the freeze window expires.
@@ -1742,7 +1524,6 @@ func _process(delta: float) -> void:
 	_apply_camera_shake(delta)
 	_check_fight_end(delta)
 	_update_combo_meters(delta)
-	_update_attack_effects(delta)
 	_update_weather(delta)
 
 func _apply_camera_shake(delta: float) -> void:
@@ -1764,76 +1545,11 @@ func _update_combo_meters(delta: float) -> void:
 				f.combo_active = false
 				f.is_invincible = false
 
-func _spawn_attack_effect(pos: Vector3) -> void:
-	# Star facing the camera
-	const TIPS: int = 9
-	var vertices: PackedVector3Array = []
-	var colors: PackedColorArray = []
-	for i in range(TIPS * 2):
-		for j in [i, i + 1]:
-			var radius: float = 0.48 if j % 2 == 0 else 0.2
-			vertices.append(Vector3(cos(j * PI / TIPS), sin(j * PI / TIPS), 0.0) * radius)
-			colors.append(UI.SUN if j % 2 == 0 else Color("#FF7A1A"))
-		vertices.append(Vector3.ZERO)
-		colors.append(Color.WHITE)
-	var star := ProceduralMesh.create_effect(vertices, colors)
-	star.position = pos + Vector3(0, 0, 0.6)
-	star.rotation_degrees = Vector3(_camera.rotation_degrees.x, 0, randf_range(0, 40))
-	add_child(star)
-
-	# Impact sparks (4-6 small spheres flying outward)
-	var sparks: Array[MeshInstance3D] = []
-	for s in range(5):
-		var spark := ProceduralMesh.create_sphere(0.06, 4, Color(1, 0.9, 0.3))
-		spark.position = pos
-		add_child(spark)
-		sparks.append(spark)
-
-	_attack_effects.append({
-		"star": star,
-		"sparks": sparks,
-		"timer": 0.0,
-		"max_time": 0.3,
-		"spark_dirs": [],
-	})
-	# Generate random spark directions
-	var effect = _attack_effects[-1]
-	for s2 in range(sparks.size()):
-		effect["spark_dirs"].append(Vector3(
-			randf_range(-3, 3),
-			randf_range(1, 4),
-			randf_range(-2, 2)
-		))
-
+func _spawn_attack_effect(pos: Vector3, attacker: CharacterBody3D) -> void:
+	_visual.hit(pos, attacker)
 	# Hit-stop (freeze frames) + screen shake persistente — pilar del género party-fighter.
 	_trigger_hit_stop(0.05, 0.05)
 	_trigger_shake(0.22)
-
-func _update_attack_effects(delta: float) -> void:
-	var to_remove: Array[int] = []
-	for i in range(_attack_effects.size()):
-		var fx: Dictionary = _attack_effects[i]
-		fx["timer"] += delta
-		var progress: float = fx["timer"] / fx["max_time"]
-
-		if progress >= 1.0:
-			# Remove all meshes
-			fx["star"].queue_free()
-			for spark in fx["sparks"]:
-				if is_instance_valid(spark):
-					spark.queue_free()
-			to_remove.append(i)
-		else:
-			# The star pops and closes
-			fx["star"].scale = Vector3.ONE * maxf(sin(minf(progress * 1.3 + 0.25, 1.0) * PI) * 1.5, 0.01)
-			# Animate sparks (fly outward)
-			for s in range(fx["sparks"].size()):
-				if is_instance_valid(fx["sparks"][s]):
-					fx["sparks"][s].position += fx["spark_dirs"][s] * delta
-					fx["sparks"][s].scale = Vector3.ONE * (1.0 - progress)
-
-	for i in range(to_remove.size() - 1, -1, -1):
-		_attack_effects.remove_at(to_remove[i])
 
 func _trigger_combo(attacker: CharacterBody3D, target: CharacterBody3D) -> void:
 	_combo_attacker = attacker
@@ -1865,7 +1581,7 @@ func _update_combo_cinematic(delta: float) -> void:
 
 	match _combo_phase:
 		0:  # Move in — 0.8s
-			_frame_fighters(COMBO_CAMERA_DISTANCE, delta)
+			_frame_combo(delta)
 			if _combo_phase_timer >= 0.8:
 				_combo_phase = 1
 				_combo_phase_timer = 0.0
@@ -1875,10 +1591,11 @@ func _update_combo_cinematic(delta: float) -> void:
 					AudioManager.play_sfx("hit_heavy")
 
 		1:  # Character attack name display — 1.0s
-			_frame_fighters(COMBO_CAMERA_DISTANCE, delta)
+			_frame_combo(delta)
 			# Shake camera
-			_camera.position.x += randf_range(-0.05, 0.05)
-			_camera.position.y += randf_range(-0.03, 0.03)
+			if not VisualQuality.reduced_motion:
+				_camera.position.x += randf_range(-0.05, 0.05)
+				_camera.position.y += randf_range(-0.03, 0.03)
 			# The attacker rushes to the near side of the target and stays in front of it
 			var side: float = 1.0 if _combo_attacker.global_position.x > _combo_target.global_position.x else -1.0
 			var spot: Vector3 = _combo_target.global_position + Vector3(side * COMBO_GAP, 0, 0)
@@ -1888,7 +1605,7 @@ func _update_combo_cinematic(delta: float) -> void:
 				_combo_phase = 2
 				_combo_phase_timer = 0.0
 				_announce(LocaleManager.t("FULL_SIGNAL"), 170, UI.SUN, COMBO_TEXT_Y)
-				_combo_flash_alpha = 1.0
+				_combo_flash_alpha = 0.35 if not VisualQuality.reduced_motion and FxPool.claim_flash() == 0 else 0.0
 				if AudioManager:
 					AudioManager.play_sfx("victory")
 					AudioManager.play_sfx("hit_critical")
@@ -1900,9 +1617,9 @@ func _update_combo_cinematic(delta: float) -> void:
 				print("[FIGHT] FULL SIGNAL COMBO! %.0f damage to P%d!" % [combo_damage, _combo_target.player_id])
 
 		2:  # Flash + FULL SIGNAL text — 1.0s
-			_combo_flash_alpha = maxf(_combo_flash_alpha - delta * 1.5, 0.0)
+			_combo_flash_alpha = maxf(_combo_flash_alpha - delta * 0.55, 0.0)
 			_combo_flash_rect.color = Color(1, 1, 1, _combo_flash_alpha)
-			_frame_fighters(COMBO_CAMERA_DISTANCE, delta)
+			_frame_combo(delta)
 			if _combo_phase_timer >= 1.0:
 				_combo_phase = 3
 				_combo_phase_timer = 0.0
@@ -1963,12 +1680,19 @@ var _camera_push: float = 0.0
 func _update_camera(delta: float) -> void:
 	_camera_push = move_toward(_camera_push, 0.0, delta * 3.0)
 	if _round_over:
-		# A double KO leaves the camera where it is
-		if _round_winner:
+		# A double KO leaves the camera where it is, and so does reduced motion
+		if _round_winner and not VisualQuality.reduced_motion:
 			_move_camera(_round_winner.global_position + Vector3(0, 2.7, 5.5), delta, 5.0)
 		return
 	var distance: float = _fighter1.global_position.distance_to(_fighter2.global_position)
 	_frame_fighters(distance * 0.95 + 6.0, delta)
+
+## Close view of the FULL SIGNAL; with reduced motion the camera stays at the distance of the fight
+func _frame_combo(delta: float) -> void:
+	if VisualQuality.reduced_motion:
+		_update_camera(delta)
+	else:
+		_frame_fighters(COMBO_CAMERA_DISTANCE, delta)
 
 ## Moves the camera to keep both fighters on screen, at `distance` or as far as they need
 func _frame_fighters(distance: float, delta: float) -> void:
@@ -2206,586 +1930,6 @@ func _try_combo(attacker: CharacterBody3D, target: CharacterBody3D) -> void:
 func _set_controls_locked(locked: bool) -> void:
 	_fighter1.controls_locked = locked
 	_fighter2.controls_locked = locked
-
-## ═══════════ CHARACTER MODELS ═══════════
-
-func _build_rico_model(model: Node3D, primary: Color, secondary: Color, accent: Color) -> void:
-	## Rico — Cable Specialist. Blue/yellow. Orange hard hat, cable whip on belt, tool pouch.
-
-	# Boots (dark brown, chunky)
-	var boot_l := ProceduralMesh.create_box(Vector3(0.14, 0.15, 0.2), Color("#3B2507"))
-	boot_l.position = Vector3(-0.15, 0.08, 0.02)
-	model.add_child(boot_l)
-	var boot_r := ProceduralMesh.create_box(Vector3(0.14, 0.15, 0.2), Color("#3B2507"))
-	boot_r.position = Vector3(0.15, 0.08, 0.02)
-	model.add_child(boot_r)
-
-	# Legs (work pants — secondary color)
-	var leg_l := ProceduralMesh.create_cylinder(0.09, 0.45, 6, secondary)
-	leg_l.position = Vector3(-0.15, 0.38, 0.0)
-	model.add_child(leg_l)
-	var leg_r := ProceduralMesh.create_cylinder(0.09, 0.45, 6, secondary)
-	leg_r.position = Vector3(0.15, 0.38, 0.0)
-	model.add_child(leg_r)
-
-	# Belt
-	var belt := ProceduralMesh.create_cylinder(0.32, 0.06, 8, Color("#1C1917"))
-	belt.position.y = 0.6
-	model.add_child(belt)
-
-	# Belt buckle (accent)
-	var buckle := ProceduralMesh.create_box(Vector3(0.08, 0.06, 0.05), accent)
-	buckle.position = Vector3(0.0, 0.6, 0.3)
-	model.add_child(buckle)
-
-	# Tool pouch on belt (right side)
-	var pouch := ProceduralMesh.create_box(Vector3(0.1, 0.12, 0.08), Color("#78350F"))
-	pouch.position = Vector3(0.32, 0.58, 0.0)
-	model.add_child(pouch)
-
-	# Torso (work shirt — primary blue)
-	var torso := ProceduralMesh.create_box(Vector3(0.5, 0.45, 0.3), primary)
-	torso.position.y = 0.88
-	model.add_child(torso)
-
-	# Shirt collar (lighter blue)
-	var collar := ProceduralMesh.create_box(Vector3(0.3, 0.06, 0.22), primary.lightened(0.2))
-	collar.position.y = 1.13
-	model.add_child(collar)
-
-	# Arms (sleeves — primary color)
-	var arm_l := ProceduralMesh.create_cylinder(0.08, 0.45, 6, primary)
-	arm_l.position = Vector3(-0.34, 0.75, 0.0)
-	arm_l.rotation_degrees.z = 12.0
-	model.add_child(arm_l)
-	var arm_r := ProceduralMesh.create_cylinder(0.08, 0.45, 6, primary)
-	arm_r.position = Vector3(0.34, 0.75, 0.0)
-	arm_r.rotation_degrees.z = -12.0
-	model.add_child(arm_r)
-
-	# Gloves (accent yellow)
-	var glove_l := ProceduralMesh.create_sphere(0.09, 6, accent)
-	glove_l.position = Vector3(-0.38, 0.52, 0.0)
-	model.add_child(glove_l)
-	var glove_r := ProceduralMesh.create_sphere(0.09, 6, accent)
-	glove_r.position = Vector3(0.38, 0.52, 0.0)
-	model.add_child(glove_r)
-
-	# Neck
-	var neck := ProceduralMesh.create_cylinder(0.08, 0.1, 6, Color("#D4A574"))
-	neck.position.y = 1.18
-	model.add_child(neck)
-
-	# Head
-	var head := ProceduralMesh.create_sphere(0.22, 8, Color("#D4A574"))
-	head.position.y = 1.38
-	model.add_child(head)
-
-	# Eyes
-	var eye_l := ProceduralMesh.create_sphere(0.045, 6, Color.WHITE)
-	eye_l.position = Vector3(-0.09, 1.42, 0.18)
-	model.add_child(eye_l)
-	var pupil_l := ProceduralMesh.create_sphere(0.025, 6, Color.BLACK)
-	pupil_l.position = Vector3(-0.09, 1.42, 0.22)
-	model.add_child(pupil_l)
-	var eye_r := ProceduralMesh.create_sphere(0.045, 6, Color.WHITE)
-	eye_r.position = Vector3(0.09, 1.42, 0.18)
-	model.add_child(eye_r)
-	var pupil_r := ProceduralMesh.create_sphere(0.025, 6, Color.BLACK)
-	pupil_r.position = Vector3(0.09, 1.42, 0.22)
-	model.add_child(pupil_r)
-
-	# Mouth (small dark line)
-	var mouth := ProceduralMesh.create_box(Vector3(0.1, 0.02, 0.02), Color("#7C3030"))
-	mouth.position = Vector3(0.0, 1.32, 0.2)
-	model.add_child(mouth)
-
-	# Hard hat (safety helmet)
-	var hat_color := Color("#F97316")
-	var hat_brim := ProceduralMesh.create_cylinder(0.28, 0.04, 8, hat_color)
-	hat_brim.position.y = 1.52
-	model.add_child(hat_brim)
-	var hat_dome := ProceduralMesh.create_sphere(0.22, 8, hat_color)
-	hat_dome.position.y = 1.58
-	model.add_child(hat_dome)
-
-	# Cable whip on back (coiled fiber — accent)
-	var cable_coil := ProceduralMesh.create_cylinder(0.12, 0.2, 8, accent)
-	cable_coil.position = Vector3(0.0, 0.9, -0.25)
-	cable_coil.rotation_degrees.x = 15.0
-	model.add_child(cable_coil)
-
-	# Cable hanging end
-	var cable_end := ProceduralMesh.create_cylinder(0.015, 0.35, 4, accent)
-	cable_end.position = Vector3(0.1, 0.7, -0.28)
-	cable_end.rotation_degrees.z = -30.0
-	model.add_child(cable_end)
-
-	# Company badge on chest
-	var badge := ProceduralMesh.create_box(Vector3(0.1, 0.08, 0.02), Color.WHITE)
-	badge.position = Vector3(-0.12, 1.0, 0.17)
-	model.add_child(badge)
-
-func _build_vero_model(model: Node3D, primary: Color, secondary: Color, accent: Color) -> void:
-	## Ing. Vero — Spectrum Engineer. Purple/cyan. Visor, spectrum scanner, lab coat style.
-
-	# Boots (professional — dark purple)
-	var boot_l := ProceduralMesh.create_box(Vector3(0.12, 0.13, 0.18), secondary)
-	boot_l.position = Vector3(-0.13, 0.07, 0.02)
-	model.add_child(boot_l)
-	var boot_r := ProceduralMesh.create_box(Vector3(0.12, 0.13, 0.18), secondary)
-	boot_r.position = Vector3(0.13, 0.07, 0.02)
-	model.add_child(boot_r)
-
-	# Legs (dark pants)
-	var leg_l := ProceduralMesh.create_cylinder(0.08, 0.42, 6, secondary)
-	leg_l.position = Vector3(-0.13, 0.35, 0.0)
-	model.add_child(leg_l)
-	var leg_r := ProceduralMesh.create_cylinder(0.08, 0.42, 6, secondary)
-	leg_r.position = Vector3(0.13, 0.35, 0.0)
-	model.add_child(leg_r)
-
-	# Belt (thin, tech-style)
-	var belt := ProceduralMesh.create_cylinder(0.28, 0.04, 8, accent)
-	belt.position.y = 0.58
-	model.add_child(belt)
-
-	# Torso (lab coat / tech jacket — primary purple)
-	var torso := ProceduralMesh.create_box(Vector3(0.46, 0.48, 0.28), primary)
-	torso.position.y = 0.85
-	model.add_child(torso)
-
-	# Lab coat flaps (slightly lighter, extend below torso)
-	var flap_l := ProceduralMesh.create_box(Vector3(0.15, 0.15, 0.12), primary.lightened(0.1))
-	flap_l.position = Vector3(-0.15, 0.58, 0.1)
-	model.add_child(flap_l)
-	var flap_r := ProceduralMesh.create_box(Vector3(0.15, 0.15, 0.12), primary.lightened(0.1))
-	flap_r.position = Vector3(0.15, 0.58, 0.1)
-	model.add_child(flap_r)
-
-	# Spectrum scanner on chest (glowing cyan device)
-	var scanner := ProceduralMesh.create_box(Vector3(0.15, 0.1, 0.05), accent)
-	scanner.position = Vector3(0.1, 0.95, 0.17)
-	model.add_child(scanner)
-	# Scanner screen (darker center)
-	var screen := ProceduralMesh.create_box(Vector3(0.1, 0.06, 0.01), Color("#0F172A"))
-	screen.position = Vector3(0.1, 0.95, 0.2)
-	model.add_child(screen)
-
-	# Arms (jacket sleeves)
-	var arm_l := ProceduralMesh.create_cylinder(0.07, 0.42, 6, primary)
-	arm_l.position = Vector3(-0.3, 0.72, 0.0)
-	arm_l.rotation_degrees.z = 10.0
-	model.add_child(arm_l)
-	var arm_r := ProceduralMesh.create_cylinder(0.07, 0.42, 6, primary)
-	arm_r.position = Vector3(0.3, 0.72, 0.0)
-	arm_r.rotation_degrees.z = -10.0
-	model.add_child(arm_r)
-
-	# Hands (tech gloves — accent cyan)
-	var hand_l := ProceduralMesh.create_sphere(0.07, 6, accent)
-	hand_l.position = Vector3(-0.33, 0.5, 0.0)
-	model.add_child(hand_l)
-	var hand_r := ProceduralMesh.create_sphere(0.07, 6, accent)
-	hand_r.position = Vector3(0.33, 0.5, 0.0)
-	model.add_child(hand_r)
-
-	# Handheld scanner in right hand
-	var handheld := ProceduralMesh.create_box(Vector3(0.05, 0.15, 0.03), Color("#1E293B"))
-	handheld.position = Vector3(0.35, 0.45, 0.05)
-	model.add_child(handheld)
-	var handheld_screen := ProceduralMesh.create_box(Vector3(0.04, 0.06, 0.01), accent)
-	handheld_screen.position = Vector3(0.35, 0.5, 0.07)
-	model.add_child(handheld_screen)
-
-	# Neck
-	var neck := ProceduralMesh.create_cylinder(0.07, 0.08, 6, Color("#C4956A"))
-	neck.position.y = 1.13
-	model.add_child(neck)
-
-	# Head
-	var head := ProceduralMesh.create_sphere(0.21, 8, Color("#C4956A"))
-	head.position.y = 1.32
-	model.add_child(head)
-
-	# Hair (dark, tied back — shorter on sides)
-	var hair := ProceduralMesh.create_sphere(0.22, 8, Color("#1C1917"))
-	hair.position = Vector3(0.0, 1.38, -0.03)
-	model.add_child(hair)
-	# Ponytail
-	var ponytail := ProceduralMesh.create_cylinder(0.04, 0.2, 4, Color("#1C1917"))
-	ponytail.position = Vector3(0.0, 1.28, -0.2)
-	ponytail.rotation_degrees.x = 30.0
-	model.add_child(ponytail)
-
-	# Eyes
-	var eye_l := ProceduralMesh.create_sphere(0.04, 6, Color.WHITE)
-	eye_l.position = Vector3(-0.08, 1.36, 0.17)
-	model.add_child(eye_l)
-	var pupil_l := ProceduralMesh.create_sphere(0.022, 6, Color.BLACK)
-	pupil_l.position = Vector3(-0.08, 1.36, 0.21)
-	model.add_child(pupil_l)
-	var eye_r := ProceduralMesh.create_sphere(0.04, 6, Color.WHITE)
-	eye_r.position = Vector3(0.08, 1.36, 0.17)
-	model.add_child(eye_r)
-	var pupil_r := ProceduralMesh.create_sphere(0.022, 6, Color.BLACK)
-	pupil_r.position = Vector3(0.08, 1.36, 0.21)
-	model.add_child(pupil_r)
-
-	# Spectrum visor (cyan translucent band across eyes)
-	var visor := ProceduralMesh.create_box(Vector3(0.3, 0.06, 0.05), Color(accent, 0.7))
-	visor.position = Vector3(0.0, 1.37, 0.18)
-	model.add_child(visor)
-
-	# Antenna array on back (spectrum analysis equipment)
-	var backpack := ProceduralMesh.create_box(Vector3(0.2, 0.25, 0.12), Color("#1E293B"))
-	backpack.position = Vector3(0.0, 0.9, -0.22)
-	model.add_child(backpack)
-	# Small antennas on backpack
-	var ant1 := ProceduralMesh.create_cylinder(0.015, 0.25, 4, accent)
-	ant1.position = Vector3(-0.06, 1.15, -0.22)
-	model.add_child(ant1)
-	var ant2 := ProceduralMesh.create_cylinder(0.015, 0.2, 4, accent)
-	ant2.position = Vector3(0.06, 1.12, -0.22)
-	model.add_child(ant2)
-
-	# ID badge
-	var badge := ProceduralMesh.create_box(Vector3(0.08, 0.1, 0.02), Color.WHITE)
-	badge.position = Vector3(-0.15, 0.98, 0.16)
-	model.add_child(badge)
-	var badge_text := ProceduralMesh.create_box(Vector3(0.06, 0.03, 0.01), primary)
-	badge_text.position = Vector3(-0.15, 0.96, 0.18)
-	model.add_child(badge_text)
-
-func _build_aurelio_model(model: Node3D, primary: Color, secondary: Color, accent: Color) -> void:
-	## Don Aurelio — Old School Veteran. Brown/gold. Sombrero, big mustache, poncho, vintage tools.
-	var skin := Color("#B8845C")
-
-	# Boots (worn leather, chunky old-style)
-	var boot_l := ProceduralMesh.create_box(Vector3(0.15, 0.16, 0.22), Color("#4A3520"))
-	boot_l.position = Vector3(-0.16, 0.08, 0.02)
-	model.add_child(boot_l)
-	var boot_r := ProceduralMesh.create_box(Vector3(0.15, 0.16, 0.22), Color("#4A3520"))
-	boot_r.position = Vector3(0.16, 0.08, 0.02)
-	model.add_child(boot_r)
-	# Boot soles (darker)
-	var sole_l := ProceduralMesh.create_box(Vector3(0.16, 0.04, 0.24), Color("#2A1A0E"))
-	sole_l.position = Vector3(-0.16, 0.02, 0.02)
-	model.add_child(sole_l)
-	var sole_r := ProceduralMesh.create_box(Vector3(0.16, 0.04, 0.24), Color("#2A1A0E"))
-	sole_r.position = Vector3(0.16, 0.02, 0.02)
-	model.add_child(sole_r)
-
-	# Legs (sturdy work pants — secondary color)
-	var leg_l := ProceduralMesh.create_cylinder(0.1, 0.42, 6, secondary)
-	leg_l.position = Vector3(-0.16, 0.38, 0.0)
-	model.add_child(leg_l)
-	var leg_r := ProceduralMesh.create_cylinder(0.1, 0.42, 6, secondary)
-	leg_r.position = Vector3(0.16, 0.38, 0.0)
-	model.add_child(leg_r)
-
-	# Belt (thick leather)
-	var belt := ProceduralMesh.create_cylinder(0.34, 0.07, 8, Color("#3B2507"))
-	belt.position.y = 0.6
-	model.add_child(belt)
-	# Big belt buckle (gold accent)
-	var buckle := ProceduralMesh.create_box(Vector3(0.1, 0.08, 0.06), accent)
-	buckle.position = Vector3(0.0, 0.6, 0.32)
-	model.add_child(buckle)
-
-	# Tool holster — left side (vintage wrench)
-	var holster := ProceduralMesh.create_box(Vector3(0.08, 0.18, 0.06), Color("#5C3D1E"))
-	holster.position = Vector3(-0.35, 0.55, 0.0)
-	model.add_child(holster)
-	var wrench := ProceduralMesh.create_box(Vector3(0.03, 0.22, 0.03), Color("#888888"))
-	wrench.position = Vector3(-0.35, 0.58, 0.04)
-	model.add_child(wrench)
-
-	# Torso (wide, stocky build — primary brown)
-	var torso := ProceduralMesh.create_box(Vector3(0.55, 0.48, 0.34), primary)
-	torso.position.y = 0.88
-	model.add_child(torso)
-
-	# Poncho/serape over shoulders (accent gold, draped)
-	var poncho_front := ProceduralMesh.create_box(Vector3(0.6, 0.3, 0.08), accent)
-	poncho_front.position = Vector3(0.0, 1.0, 0.18)
-	poncho_front.rotation_degrees.x = -5.0
-	model.add_child(poncho_front)
-	var poncho_back := ProceduralMesh.create_box(Vector3(0.6, 0.35, 0.08), accent.darkened(0.15))
-	poncho_back.position = Vector3(0.0, 0.95, -0.18)
-	poncho_back.rotation_degrees.x = 5.0
-	model.add_child(poncho_back)
-	# Poncho zigzag stripe (decorative)
-	var stripe := ProceduralMesh.create_box(Vector3(0.5, 0.04, 0.02), Color("#FFFFFF"))
-	stripe.position = Vector3(0.0, 1.02, 0.23)
-	model.add_child(stripe)
-	var stripe2 := ProceduralMesh.create_box(Vector3(0.5, 0.04, 0.02), Color("#DC2626"))
-	stripe2.position = Vector3(0.0, 0.96, 0.23)
-	model.add_child(stripe2)
-
-	# Arms (thick, strong — primary color)
-	var arm_l := ProceduralMesh.create_cylinder(0.1, 0.45, 6, primary)
-	arm_l.position = Vector3(-0.38, 0.75, 0.0)
-	arm_l.rotation_degrees.z = 15.0
-	model.add_child(arm_l)
-	var arm_r := ProceduralMesh.create_cylinder(0.1, 0.45, 6, primary)
-	arm_r.position = Vector3(0.38, 0.75, 0.0)
-	arm_r.rotation_degrees.z = -15.0
-	model.add_child(arm_r)
-
-	# Hands (weathered, large — skin tone)
-	var hand_l := ProceduralMesh.create_sphere(0.1, 6, skin.darkened(0.1))
-	hand_l.position = Vector3(-0.42, 0.52, 0.0)
-	model.add_child(hand_l)
-	var hand_r := ProceduralMesh.create_sphere(0.1, 6, skin.darkened(0.1))
-	hand_r.position = Vector3(0.42, 0.52, 0.0)
-	model.add_child(hand_r)
-
-	# Neck (thick)
-	var neck := ProceduralMesh.create_cylinder(0.09, 0.1, 6, skin)
-	neck.position.y = 1.18
-	model.add_child(neck)
-
-	# Head (slightly larger, weathered)
-	var head := ProceduralMesh.create_sphere(0.24, 8, skin)
-	head.position.y = 1.38
-	model.add_child(head)
-
-	# Big mustache (signature feature — dark gray)
-	var mustache_l := ProceduralMesh.create_box(Vector3(0.14, 0.04, 0.08), Color("#3D3D3D"))
-	mustache_l.position = Vector3(-0.08, 1.33, 0.2)
-	mustache_l.rotation_degrees.z = -10.0
-	model.add_child(mustache_l)
-	var mustache_r := ProceduralMesh.create_box(Vector3(0.14, 0.04, 0.08), Color("#3D3D3D"))
-	mustache_r.position = Vector3(0.08, 1.33, 0.2)
-	mustache_r.rotation_degrees.z = 10.0
-	model.add_child(mustache_r)
-	# Mustache center
-	var mustache_c := ProceduralMesh.create_box(Vector3(0.06, 0.035, 0.06), Color("#3D3D3D"))
-	mustache_c.position = Vector3(0.0, 1.34, 0.22)
-	model.add_child(mustache_c)
-	# Mustache tips (curled down)
-	var tip_l := ProceduralMesh.create_cylinder(0.02, 0.06, 4, Color("#3D3D3D"))
-	tip_l.position = Vector3(-0.16, 1.3, 0.18)
-	tip_l.rotation_degrees.z = -20.0
-	model.add_child(tip_l)
-	var tip_r := ProceduralMesh.create_cylinder(0.02, 0.06, 4, Color("#3D3D3D"))
-	tip_r.position = Vector3(0.16, 1.3, 0.18)
-	tip_r.rotation_degrees.z = 20.0
-	model.add_child(tip_r)
-
-	# Eyes (squinting, experienced)
-	var eye_l := ProceduralMesh.create_sphere(0.04, 6, Color.WHITE)
-	eye_l.position = Vector3(-0.09, 1.42, 0.19)
-	model.add_child(eye_l)
-	var pupil_l := ProceduralMesh.create_sphere(0.025, 6, Color("#1C1917"))
-	pupil_l.position = Vector3(-0.09, 1.42, 0.23)
-	model.add_child(pupil_l)
-	var eye_r := ProceduralMesh.create_sphere(0.04, 6, Color.WHITE)
-	eye_r.position = Vector3(0.09, 1.42, 0.19)
-	model.add_child(eye_r)
-	var pupil_r := ProceduralMesh.create_sphere(0.025, 6, Color("#1C1917"))
-	pupil_r.position = Vector3(0.09, 1.42, 0.23)
-	model.add_child(pupil_r)
-	# Bushy eyebrows
-	var brow_l := ProceduralMesh.create_box(Vector3(0.08, 0.025, 0.04), Color("#4D4D4D"))
-	brow_l.position = Vector3(-0.09, 1.47, 0.2)
-	brow_l.rotation_degrees.z = 5.0
-	model.add_child(brow_l)
-	var brow_r := ProceduralMesh.create_box(Vector3(0.08, 0.025, 0.04), Color("#4D4D4D"))
-	brow_r.position = Vector3(0.09, 1.47, 0.2)
-	brow_r.rotation_degrees.z = -5.0
-	model.add_child(brow_r)
-
-	# Sombrero (wide brim + tall crown — accent gold)
-	var sombrero_brim := ProceduralMesh.create_cylinder(0.42, 0.04, 10, accent)
-	sombrero_brim.position.y = 1.54
-	model.add_child(sombrero_brim)
-	var sombrero_crown := ProceduralMesh.create_cylinder(0.18, 0.2, 8, accent)
-	sombrero_crown.position.y = 1.65
-	model.add_child(sombrero_crown)
-	var sombrero_top := ProceduralMesh.create_cylinder(0.19, 0.03, 8, accent.darkened(0.1))
-	sombrero_top.position.y = 1.76
-	model.add_child(sombrero_top)
-	# Sombrero band (decorative)
-	var hat_band := ProceduralMesh.create_cylinder(0.19, 0.04, 8, Color("#DC2626"))
-	hat_band.position.y = 1.57
-	model.add_child(hat_band)
-
-	# Old-school antenna on back (long yagi-style)
-	var yagi_boom := ProceduralMesh.create_cylinder(0.015, 0.5, 4, Color("#888888"))
-	yagi_boom.position = Vector3(0.0, 0.95, -0.28)
-	yagi_boom.rotation_degrees.x = 20.0
-	model.add_child(yagi_boom)
-	# Yagi elements
-	for i in range(4):
-		var el := ProceduralMesh.create_box(Vector3(0.18 - i * 0.02, 0.015, 0.015), Color("#AAAAAA"))
-		el.position = Vector3(0.0, 1.05 + i * 0.1, -0.3 - i * 0.03)
-		model.add_child(el)
-
-func _build_morxel_model(model: Node3D, primary: Color, secondary: Color, accent: Color) -> void:
-	## MorXel — Reality Hacker. Green/emerald. Hoodie, terminal visor, digital glitch aesthetic.
-	var skin := Color("#8B7355")
-
-	# Boots (tech/tactical — dark with green accents)
-	var boot_l := ProceduralMesh.create_box(Vector3(0.13, 0.14, 0.2), Color("#1A1A2E"))
-	boot_l.position = Vector3(-0.14, 0.07, 0.02)
-	model.add_child(boot_l)
-	var boot_r := ProceduralMesh.create_box(Vector3(0.13, 0.14, 0.2), Color("#1A1A2E"))
-	boot_r.position = Vector3(0.14, 0.07, 0.02)
-	model.add_child(boot_r)
-	# Boot accent strips (glowing green)
-	var strip_l := ProceduralMesh.create_box(Vector3(0.02, 0.12, 0.18), accent)
-	strip_l.position = Vector3(-0.2, 0.08, 0.02)
-	model.add_child(strip_l)
-	var strip_r := ProceduralMesh.create_box(Vector3(0.02, 0.12, 0.18), accent)
-	strip_r.position = Vector3(0.2, 0.08, 0.02)
-	model.add_child(strip_r)
-
-	# Legs (dark cargo pants)
-	var leg_l := ProceduralMesh.create_cylinder(0.085, 0.44, 6, secondary)
-	leg_l.position = Vector3(-0.14, 0.37, 0.0)
-	model.add_child(leg_l)
-	var leg_r := ProceduralMesh.create_cylinder(0.085, 0.44, 6, secondary)
-	leg_r.position = Vector3(0.14, 0.37, 0.0)
-	model.add_child(leg_r)
-
-	# Belt (tech belt with glowing buckle)
-	var belt := ProceduralMesh.create_cylinder(0.3, 0.05, 8, Color("#0F172A"))
-	belt.position.y = 0.59
-	model.add_child(belt)
-	var buckle := ProceduralMesh.create_box(Vector3(0.06, 0.06, 0.04), accent)
-	buckle.position = Vector3(0.0, 0.59, 0.28)
-	model.add_child(buckle)
-
-	# Utility pouches (hacking tools)
-	var pouch_l := ProceduralMesh.create_box(Vector3(0.07, 0.08, 0.05), Color("#1E293B"))
-	pouch_l.position = Vector3(-0.3, 0.57, 0.05)
-	model.add_child(pouch_l)
-	var pouch_r := ProceduralMesh.create_box(Vector3(0.07, 0.08, 0.05), Color("#1E293B"))
-	pouch_r.position = Vector3(0.3, 0.57, 0.05)
-	model.add_child(pouch_r)
-
-	# Torso (hoodie — primary green)
-	var torso := ProceduralMesh.create_box(Vector3(0.48, 0.46, 0.3), primary)
-	torso.position.y = 0.86
-	model.add_child(torso)
-
-	# Hoodie front pocket (kangaroo pocket)
-	var pocket := ProceduralMesh.create_box(Vector3(0.3, 0.12, 0.04), primary.darkened(0.15))
-	pocket.position = Vector3(0.0, 0.72, 0.17)
-	model.add_child(pocket)
-
-	# Hood (draped behind head)
-	var hood := ProceduralMesh.create_box(Vector3(0.35, 0.2, 0.18), primary.darkened(0.1))
-	hood.position = Vector3(0.0, 1.2, -0.15)
-	model.add_child(hood)
-
-	# Arms (hoodie sleeves)
-	var arm_l := ProceduralMesh.create_cylinder(0.075, 0.44, 6, primary)
-	arm_l.position = Vector3(-0.32, 0.73, 0.0)
-	arm_l.rotation_degrees.z = 12.0
-	model.add_child(arm_l)
-	var arm_r := ProceduralMesh.create_cylinder(0.075, 0.44, 6, primary)
-	arm_r.position = Vector3(0.32, 0.73, 0.0)
-	arm_r.rotation_degrees.z = -12.0
-	model.add_child(arm_r)
-
-	# Hands (fingerless gloves — dark with green tips)
-	var hand_l := ProceduralMesh.create_sphere(0.08, 6, Color("#1A1A2E"))
-	hand_l.position = Vector3(-0.36, 0.5, 0.0)
-	model.add_child(hand_l)
-	var hand_r := ProceduralMesh.create_sphere(0.08, 6, Color("#1A1A2E"))
-	hand_r.position = Vector3(0.36, 0.5, 0.0)
-	model.add_child(hand_r)
-	# Glowing fingertips
-	var tip_l := ProceduralMesh.create_sphere(0.03, 4, accent)
-	tip_l.position = Vector3(-0.36, 0.46, 0.06)
-	model.add_child(tip_l)
-	var tip_r := ProceduralMesh.create_sphere(0.03, 4, accent)
-	tip_r.position = Vector3(0.36, 0.46, 0.06)
-	model.add_child(tip_r)
-
-	# Keyboard in left hand (hacking prop)
-	var keyboard := ProceduralMesh.create_box(Vector3(0.15, 0.02, 0.08), Color("#0F172A"))
-	keyboard.position = Vector3(-0.38, 0.48, 0.1)
-	keyboard.rotation_degrees.z = 15.0
-	model.add_child(keyboard)
-	# Key lights on keyboard
-	var keys := ProceduralMesh.create_box(Vector3(0.12, 0.01, 0.05), accent.darkened(0.3))
-	keys.position = Vector3(-0.38, 0.49, 0.1)
-	keys.rotation_degrees.z = 15.0
-	model.add_child(keys)
-
-	# Neck
-	var neck := ProceduralMesh.create_cylinder(0.07, 0.08, 6, skin)
-	neck.position.y = 1.14
-	model.add_child(neck)
-
-	# Head
-	var head := ProceduralMesh.create_sphere(0.21, 8, skin)
-	head.position.y = 1.33
-	model.add_child(head)
-
-	# Hair (short, messy — dark with green-tinted tips)
-	var hair := ProceduralMesh.create_sphere(0.22, 8, Color("#1C1917"))
-	hair.position = Vector3(0.0, 1.4, -0.02)
-	model.add_child(hair)
-	# Green-tipped spikes
-	var spike1 := ProceduralMesh.create_cone(0.04, 0.1, 4, accent.darkened(0.3))
-	spike1.position = Vector3(-0.06, 1.52, 0.02)
-	spike1.rotation_degrees.z = 10.0
-	model.add_child(spike1)
-	var spike2 := ProceduralMesh.create_cone(0.04, 0.12, 4, accent.darkened(0.3))
-	spike2.position = Vector3(0.04, 1.54, -0.02)
-	spike2.rotation_degrees.z = -8.0
-	model.add_child(spike2)
-	var spike3 := ProceduralMesh.create_cone(0.035, 0.09, 4, accent.darkened(0.3))
-	spike3.position = Vector3(0.12, 1.5, 0.0)
-	spike3.rotation_degrees.z = -15.0
-	model.add_child(spike3)
-
-	# Terminal visor (signature — glowing green band)
-	var visor := ProceduralMesh.create_box(Vector3(0.32, 0.06, 0.04), accent)
-	visor.position = Vector3(0.0, 1.37, 0.19)
-	model.add_child(visor)
-	# Visor screen overlay (darker green scanline effect)
-	var visor_screen := ProceduralMesh.create_box(Vector3(0.28, 0.04, 0.01), Color("#022C22"))
-	visor_screen.position = Vector3(0.0, 1.37, 0.22)
-	model.add_child(visor_screen)
-
-	# Eyes behind visor (barely visible, glowing)
-	var eye_l := ProceduralMesh.create_sphere(0.03, 6, accent)
-	eye_l.position = Vector3(-0.08, 1.37, 0.2)
-	model.add_child(eye_l)
-	var eye_r := ProceduralMesh.create_sphere(0.03, 6, accent)
-	eye_r.position = Vector3(0.08, 1.37, 0.2)
-	model.add_child(eye_r)
-
-	# Mouth (smirk)
-	var mouth := ProceduralMesh.create_box(Vector3(0.08, 0.02, 0.02), Color("#4A3030"))
-	mouth.position = Vector3(0.02, 1.27, 0.2)
-	mouth.rotation_degrees.z = -8.0
-	model.add_child(mouth)
-
-	# Backpack (server/router on back)
-	var backpack := ProceduralMesh.create_box(Vector3(0.22, 0.28, 0.1), Color("#0F172A"))
-	backpack.position = Vector3(0.0, 0.88, -0.22)
-	model.add_child(backpack)
-	# LED lights on backpack (blinking indicators)
-	for i in range(4):
-		var led := ProceduralMesh.create_sphere(0.015, 4, accent if i % 2 == 0 else Color("#FF4444"))
-		led.position = Vector3(-0.06 + i * 0.04, 1.04, -0.28)
-		model.add_child(led)
-	# Ethernet cables dangling from backpack
-	var eth1 := ProceduralMesh.create_cylinder(0.012, 0.2, 4, Color("#2563EB"))
-	eth1.position = Vector3(-0.08, 0.68, -0.24)
-	eth1.rotation_degrees.z = 10.0
-	model.add_child(eth1)
-	var eth2 := ProceduralMesh.create_cylinder(0.012, 0.18, 4, accent)
-	eth2.position = Vector3(0.08, 0.7, -0.24)
-	eth2.rotation_degrees.z = -8.0
-	model.add_child(eth2)
 
 func _build_arena_wispa_2026() -> void:
 	## WISPA 2026 — Purple/Gold themed convention, larger stage, trophy display, year banner
