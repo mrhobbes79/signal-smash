@@ -79,3 +79,23 @@ func test_gear_stats_and_vendor_lists() -> void:
 	ok(made == listed, "the last rank lists the vendors of the data %s %s" % [listed, made])
 	for phase: int in Progression.PHASE_VENDOR_UNLOCKS:
 		ok(Progression.PHASE_VENDOR_UNLOCKS[phase].all(func(vendor: String) -> bool: return vendor in made), "rank %d lists vendors that exist" % phase)
+
+func test_third_party_notices() -> void:
+	var text: String = load("res://scripts/utils/notices.gd").text()
+	ok(text.contains("Copyright 2026 Mesquite Tech S.A. de C.V. (Rigel Open Labs)"), "says whose game it is")
+	ok(text.contains(Engine.get_license_text()), "the license of Godot, whole")
+	var components := Engine.get_copyright_info()
+	var absent: Array = components.filter(func(component: Dictionary) -> bool: return not text.contains(component.name)) \
+		.map(func(component: Dictionary) -> String: return component.name)
+	ok(components.size() > 20 and absent.is_empty(), "%d components, absent: %s" % [components.size(), absent])
+	var holders := 0
+	var missing := 0
+	for component: Dictionary in components:
+		for part: Dictionary in component.parts:
+			for holder: String in part.copyright:
+				holders += 1
+				missing += int(not text.contains(holder))
+	ok(holders > 50 and missing == 0, "%d copyright lines, %d missing" % [holders, missing])
+	var licenses := Engine.get_license_info()
+	var short: Array = licenses.keys().filter(func(license: String) -> bool: return not text.contains(licenses[license]))
+	ok(licenses.size() > 5 and short.is_empty(), "%d license texts, missing: %s" % [licenses.size(), short])

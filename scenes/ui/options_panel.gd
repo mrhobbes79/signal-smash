@@ -3,6 +3,7 @@ extends Control
 ## Every change applies and is saved at once, so there is nothing to confirm.
 
 const UI = preload("res://scenes/ui/ui_kit.gd")
+const Notices = preload("res://scripts/utils/notices.gd")
 
 ## Label and values, as translation keys. The help under the panel is the label + "_HELP"
 const ROWS: Array[Array] = [
@@ -11,8 +12,10 @@ const ROWS: Array[Array] = [
 	["OPT_COUNTER", ["OPT_OFF", "OPT_ON"]],
 ]
 const BACK: int = 3  ## Row of the button
+const LICENSES: int = 4  ## Row of the button to its right
 
 var _selected: int = 0
+var _licenses: RichTextLabel  ## The third-party notices, made the first time they are asked for
 
 func _init() -> void:
 	visible = false
@@ -22,26 +25,41 @@ func _init() -> void:
 func open() -> void:
 	_selected = 0
 	visible = true
+	if _licenses:
+		_licenses.visible = false
 
 func _process(_delta: float) -> void:
 	if visible:
 		queue_redraw()
 
 func handle_key(keycode: Key) -> void:
+	if _licenses and _licenses.visible:
+		_handle_licenses_key(keycode)
+		return
 	match keycode:
 		KEY_UP, KEY_W:
-			_selected = posmod(_selected - 1, BACK + 1)
+			_selected = posmod(_selected - 1, LICENSES + 1)
 			AudioManager.play_sfx("menu_move")
 		KEY_DOWN, KEY_S:
-			_selected = posmod(_selected + 1, BACK + 1)
+			_selected = posmod(_selected + 1, LICENSES + 1)
 			AudioManager.play_sfx("menu_move")
 		KEY_LEFT, KEY_A:
-			_change(-1, false)
+			if _selected == LICENSES:
+				_selected = BACK
+				AudioManager.play_sfx("menu_move")
+			else:
+				_change(-1, false)
 		KEY_RIGHT, KEY_D:
-			_change(1, false)
+			if _selected == BACK:
+				_selected = LICENSES
+				AudioManager.play_sfx("menu_move")
+			else:
+				_change(1, false)
 		KEY_ENTER, KEY_SPACE:
 			if _selected == BACK:
 				_close()
+			elif _selected == LICENSES:
+				_show_licenses()
 			else:
 				_change(1, true)
 		KEY_ESCAPE:
@@ -51,11 +69,41 @@ func _close() -> void:
 	visible = false
 	AudioManager.play_sfx("menu_back")
 
+func _show_licenses() -> void:
+	if _licenses == null:
+		_licenses = RichTextLabel.new()  # Plain text: the licenses have brackets
+		_licenses.set_anchors_preset(PRESET_FULL_RECT)
+		_licenses.offset_left = 160.0
+		_licenses.offset_top = 130.0
+		_licenses.offset_right = -160.0
+		_licenses.offset_bottom = -90.0
+		_licenses.add_theme_font_size_override("normal_font_size", 26)
+		_licenses.text = Notices.text()
+		add_child(_licenses)
+	_licenses.visible = true
+	_licenses.get_v_scroll_bar().value = 0.0
+	AudioManager.play_sfx("menu_select")
+
+func _handle_licenses_key(keycode: Key) -> void:
+	var bar := _licenses.get_v_scroll_bar()
+	match keycode:
+		KEY_UP, KEY_W:
+			bar.value -= 120.0
+		KEY_DOWN, KEY_S:
+			bar.value += 120.0
+		KEY_PAGEUP:
+			bar.value -= bar.page
+		KEY_PAGEDOWN:
+			bar.value += bar.page
+		KEY_ENTER, KEY_SPACE, KEY_ESCAPE:
+			_licenses.visible = false
+			AudioManager.play_sfx("menu_back")
+
 func get_value(row: int) -> int:
 	return [0 if VisualQuality.is_auto else VisualQuality.level + 1, int(VisualQuality.reduced_motion), int(VisualQuality.frame_counter)][row]
 
 func _change(step: int, wraps: bool) -> void:
-	if _selected == BACK:
+	if _selected >= BACK:
 		return
 	var count: int = ROWS[_selected][1].size()
 	var value: int = get_value(_selected) + step
@@ -75,6 +123,10 @@ func _draw() -> void:
 	var time: float = Time.get_ticks_msec() / 1000.0
 	var left: float = s.x / 2.0 - 760.0
 	draw_rect(Rect2(Vector2.ZERO, s), Color(UI.INK, 0.8))
+	if _licenses and _licenses.visible:
+		UI.header(self, LocaleManager.t("OPT_LICENSES"))
+		UI.footer(self, [[LocaleManager.t("OPT_LICENSES_FOOTER"), UI.TEXT]])
+		return
 	UI.header(self, LocaleManager.t("OPT_TITLE"))
 	for row in range(ROWS.size()):
 		var y: float = 190.0 + row * 140.0
@@ -101,7 +153,8 @@ func _draw() -> void:
 				UI.panel(self, rect, Color(UI.SOFT, 0.6), Color("#2B1650"), 2.0)
 				UI.title(self, rect.position + Vector2(24, 47), label, 34, UI.SOFT, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x - 48)
 	UI.button(self, Rect2(s.x / 2.0 - 250, 626, 480, 82), LocaleManager.t("MENU_BACK"), _selected == BACK, time)
-	if _selected != BACK:
+	UI.button(self, Rect2(left + 1120, 626, 380, 82), LocaleManager.t("OPT_LICENSES"), _selected == LICENSES, time, 34)
+	if _selected < BACK:
 		var help: String = ROWS[_selected][0] + "_HELP"
 		if _selected == 0 and VisualQuality.is_auto:
 			help = "OPT_QUALITY_AUTO"

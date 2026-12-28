@@ -45,6 +45,38 @@ func test_menu_opens_every_option_in_three_languages() -> void:
 			else:
 				ok(scene().scene_file_path == options[i][1], "%s: %s -> %s" % [language, options[i][0], scene_name()])
 
+func test_licenses_can_be_read_from_the_options() -> void:
+	var menu := await go(MENU)
+	menu._options.open()
+	await taps([KEY_DOWN, KEY_DOWN, KEY_DOWN, KEY_RIGHT, KEY_ENTER])
+	var view: RichTextLabel = menu._options._licenses
+	ok(view != null and view.visible and view.get_parsed_text().contains("Godot Engine"), "the last button opens the notices")
+	var scroll := view.get_v_scroll_bar()
+	ok(scroll.value == 0 and scroll.max_value > scroll.page * 3, "from the top, and longer than the screen")
+	await tap(KEY_DOWN)
+	var line := scroll.value
+	ok(line > 0, "down scrolls (%d)" % line)
+	await tap(KEY_PAGEDOWN)
+	ok(scroll.value > line * 2, "page down goes further (%d)" % scroll.value)
+	await taps([KEY_PAGEUP, KEY_UP])
+	ok(scroll.value == 0, "and back to the top (%d)" % scroll.value)
+	await tap(KEY_ESCAPE)
+	ok(not view.visible and menu._options.visible, "ESC goes back to the options")
+	await tap(KEY_ESCAPE)
+	ok(not menu._options.visible and scene_name() == "main_menu", "and ESC closes them")
+	plug(0)
+	menu._options.open()
+	for i in 4:
+		await press(0, JOY_BUTTON_DPAD_DOWN)
+	await press(0, JOY_BUTTON_A)
+	ok(view.visible, "with a gamepad too")
+	await press(0, JOY_BUTTON_RIGHT_SHOULDER)
+	ok(scroll.value > 0, "RB turns the page")
+	await press(0, JOY_BUTTON_B)
+	ok(not view.visible and menu._options.visible, "B goes back")
+	menu._options.open()
+	ok(not view.visible, "the panel never reopens on the notices")
+
 func _end_match(loser: Node) -> void:
 	var stage := scene()
 	for i in 2:

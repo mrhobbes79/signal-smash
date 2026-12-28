@@ -603,6 +603,8 @@ OPT_COUNTER_HELP,Shows how fast the fight runs,Muestra qué tan rápido corre la
 OPT_ON,Yes,Sí,Sim
 OPT_OFF,No,No,Não
 OPT_FOOTER,↑↓ Navigate   |   ←→ Change   |   ESC / B  Back,↑↓ Navegar   |   ←→ Cambiar   |   ESC / B  Atrás,↑↓ Navegar   |   ←→ Mudar   |   ESC / B  Voltar
+OPT_LICENSES,Licenses,Licencias,Licenças
+OPT_LICENSES_FOOTER,↑↓ Scroll   |   PgUp / PgDn  LB / RB  Page   |   ESC / B  Back,↑↓ Desplazar   |   PgUp / PgDn  LB / RB  Página   |   ESC / B  Atrás,↑↓ Rolar   |   PgUp / PgDn  LB / RB  Página   |   ESC / B  Voltar
 LOADING,LOADING,CARGANDO,CARREGANDO
 LOADING_FIRST,The first fight takes longer: it prepares the graphics,La primera pelea tarda más: prepara los gráficos,A primeira luta demora mais: prepara os gráficos
 QUIT_ASK,LEAVE THE GAME?,¿SALIR DEL JUEGO?,SAIR DO JOGO?
