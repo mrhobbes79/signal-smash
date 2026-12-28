@@ -55,8 +55,10 @@ func _close() -> void:
 	visible = false
 	InputManager.menu_input_enabled = false
 	# The button that closed the menu sends more keys this frame: they must not reach the fighters
-	await get_tree().process_frame
-	await get_tree().process_frame
+	for i in 2:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return  # _exit_tree() has let the game go on
 	get_tree().paused = false
 
 func _input(event: InputEvent) -> void:

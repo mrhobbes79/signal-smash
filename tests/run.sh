@@ -14,7 +14,7 @@
 # Exit code: 0 all passed, 1 something failed, 2 it could not run.
 
 R=$(cd "$(dirname "$0")/.." && pwd -P)
-ALL=(campaign fight_long minigames realtime fight menus pads pause saves texts load regressions held_esc checks pck edges)
+ALL=(campaign fight_long minigames realtime leaving fight menus pads pause saves texts load regressions held_esc checks pck edges)
 
 ref= parity= window=1 keep= why_no_window=
 names=()

@@ -566,7 +566,10 @@ func _create_fighter(id: int, pos: Vector3, accent: Color) -> CharacterBody3D:
 
 ## The scenery that can come between the camera and a fighter: everything but the floor and what is far behind
 func _find_occluders() -> void:
-	var meshes: Array = find_children("*", "MeshInstance3D", true, false)
+	# Only what is drawn in the fight: the samples of FightLoading have their own world and do not last. Without the checks of
+	# the editor, using a freed mesh closes the game
+	var meshes: Array = find_children("*", "MeshInstance3D", true, false).filter(func(mesh: MeshInstance3D) -> bool:
+		return mesh.get_viewport() == get_viewport())
 	# A platform fades with its legs, beams and lights (SetKit.add_deck)
 	for body in find_children("OneWayPlatform*", "StaticBody3D", true, false):
 		var deck: MeshInstance3D = body.get_child(0)

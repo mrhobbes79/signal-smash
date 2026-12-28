@@ -165,15 +165,23 @@ func draw_all(director: VisualDirector) -> void:
 func _step(part: float) -> void:
 	for burst in _bursts:  # A step can last longer than them
 		burst.restart()
-	await get_tree().process_frame
+	await _next_frame()
 	_card.progress += part
+
+## If the fight leaves the screen meanwhile, the loading stops here and is freed with it: outside the tree there is no
+## viewport, and using it closes the exported game
+func _next_frame() -> void:
+	if is_inside_tree():
+		await get_tree().process_frame
+	if not is_inside_tree():
+		await tree_entered
 
 ## The driver goes on with the last ones in the background
 func _wait_until_steady() -> void:
 	var last := -1.0
 	var steady := 0
 	for i in STEADY_LIMIT:
-		await get_tree().process_frame
+		await _next_frame()
 		var total := 0.0
 		for monitor in COMPILATIONS:
 			total += Performance.get_monitor(monitor)

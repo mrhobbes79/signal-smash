@@ -109,9 +109,10 @@ func _start_minigame() -> void:
 	# como primer hijo, lo que rompía la conexión y dejaba colgado el flujo.
 	await get_tree().process_frame
 	# The confirm button that opened the mini-game must not count as its first press
-	while Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_SHIFT):
+	# Outside the tree there are no frames to wait for: the exported game would never leave this loop
+	while is_inside_tree() and (Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_SHIFT)):
 		await get_tree().process_frame
-	if not is_instance_valid(minigame) or minigame != _minigame:
+	if not is_inside_tree() or not is_instance_valid(minigame) or minigame != _minigame:
 		return  # Player left with ESC/R before it started
 	var base = null
 	for child in _minigame.get_children():

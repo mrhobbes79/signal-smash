@@ -207,6 +207,9 @@ func _exit_tree() -> void:
 	# The tasks run on this node: let them end before it is freed
 	for task_id in _music_tasks.values():
 		WorkerThreadPool.wait_for_task_completion(task_id)
+	# This node leaves when the game closes. Godot 4.6 never ends if there is still a queue of tasks then, as the materials that
+	# compile when the quality changes. They are done in order: after one more, there is no queue
+	WorkerThreadPool.wait_for_task_completion(WorkerThreadPool.add_task(func() -> void: pass))
 
 ## ═══════════ GENERATORS ═══════════
 

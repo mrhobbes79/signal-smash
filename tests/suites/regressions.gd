@@ -105,3 +105,78 @@ func test_back_from_an_academy_minigame_returns_to_the_academy() -> void:
 	await go(GRID)
 	var reached := await _back_out()
 	ok(reached == "main_menu", "the grid opened from the menu still leads to the menu (%s)" % reached)
+
+## The loading screen draws samples of the materials and frees them. The fight kept them among what covers the fighters, and
+## using a freed mesh closed the exported game (four crashes, 2026-12-27)
+func test_the_samples_of_the_loading_are_not_scenery() -> void:
+	var stage := await fight()
+	stage._occluders.clear()
+	stage._find_occluders()  # Again, now that the fighters and the effects are there too
+	var expected: int = stage._occluders.size()
+	var loading := FightLoading.new()  # open() makes none without a window
+	stage.add_child(loading)
+	await loading.start()
+	var box := MeshInstance3D.new()
+	box.mesh = BoxMesh.new()
+	loading._samples.add_child(box)
+	stage._occluders.clear()
+	stage._find_occluders()
+	var kept: Array = stage._occluders.filter(func(occluder: Array) -> bool: return box in occluder[0])
+	ok(kept.is_empty(), "a sample is not among what covers the fighters")
+	ok(expected > 0 and stage._occluders.size() == expected, "the scenery is the same with the loading open (%d of %d)" % [stage._occluders.size(), expected])
+	loading.free()
+	var is_alive := func(mesh: Variant) -> bool: return is_instance_valid(mesh)
+	ok(stage._occluders.all(func(occluder: Array) -> bool: return occluder[0].all(is_alive)), "none of it is freed with the loading")
+
+## The mini-game waits for the confirm key to go up. If the player left the screen meanwhile, it waited for frames that do not
+## come: an error here, and the exported game stood still for ever
+func test_leaving_a_minigame_with_a_key_held() -> void:
+	await go(GRID)
+	await tap(KEY_ENTER)
+	key(KEY_SHIFT, true)
+	await tap(KEY_ENTER)
+	await tap(KEY_ESCAPE)
+	await get_tree().physics_frame  # As a key of the player: before the frame that the mini-game waits for
+	key(KEY_ESCAPE, true)
+	await frames(5)
+	ok(scene_name() == "main_menu", "back in the menu with SHIFT held (%s)" % scene_name())
+
+## The loading waits frame by frame. When the fight left the screen it ran to its end at once without a viewport, which closed
+## the exported game
+func test_the_loading_stops_when_the_fight_leaves() -> void:
+	var stage := await fight()
+	var loading := FightLoading.new()
+	stage.add_child(loading)
+	loading.start()
+	await frames(2)
+	await get_tree().physics_frame  # Before the frame that the loading waits for
+	var reached: float = loading._card.progress
+	get_tree().root.remove_child(stage)
+	await frames(5)
+	ok(reached > 0.0 and loading._card.progress == reached, "the loading stands still (%.2f, was %.2f)" % [loading._card.progress, reached])
+	get_tree().root.add_child(stage)
+	await frames(30)
+	ok(loading._card.progress > reached, "and goes on if the fight comes back")
+	stage.queue_free()
+
+## Closing the window just after changing the quality left the game open for ever, without a window: Godot does not end with
+## tasks in the queue. What is freed on closing waits for them
+func test_closing_waits_for_the_queue_of_tasks() -> void:
+	var manager: Node = load("res://scripts/core/audio_manager.gd").new()
+	add_child(manager)
+	var done: Array[int] = []
+	var tasks: Array[int] = []
+	var lock := Mutex.new()
+	for i in 200:
+		tasks.append(WorkerThreadPool.add_task(func() -> void:
+			OS.delay_msec(2)
+			lock.lock()
+			done.append(i)
+			lock.unlock()))
+	manager.free()
+	lock.lock()
+	var count := done.size()
+	lock.unlock()
+	ok(count > 180, "no queue is left (%d of 200 done)" % count)  # The last ones can still be running, out of the queue
+	for task in tasks:
+		WorkerThreadPool.wait_for_task_completion(task)
