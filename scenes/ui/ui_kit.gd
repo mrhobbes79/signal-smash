@@ -99,9 +99,8 @@ static func card(ci: CanvasItem, rect: Rect2, edge: Color) -> void:
 	ci.draw_rect(rect, Color(INK, 0.93))
 	ci.draw_rect(rect, edge, false, 5.0)
 
-## The arenas of the associations keep their name
 static func arena_name(arena: Dictionary) -> String:
-	return LocaleManager.t(arena.get("name_key", arena["name"]))
+	return LocaleManager.t(arena["name_key"])
 
 static func player_color(pid: int) -> Color:
 	return P1 if pid == 1 else P2

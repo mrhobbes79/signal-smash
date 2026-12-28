@@ -129,3 +129,10 @@ func test_language_is_saved() -> void:
 	add_child(next_session)
 	ok(next_session.get_language() == "pt", "the next session starts in pt (%s)" % next_session.get_language())
 	next_session.free()
+
+func test_the_expo_arenas_in_three_languages() -> void:
+	var ui := load("res://scenes/ui/ui_kit.gd")
+	for language: String in LANGUAGES:
+		LocaleManager.set_language(language)
+		var shown: Array = [7, 8, 9].map(func(i: int) -> String: return ui.arena_name(GameMgr.ARENA_DATA[i]))
+		ok(shown == ["Expo WISP", "Gala WISP", "Expo Monterrey"], "%s: %s" % [language, shown])

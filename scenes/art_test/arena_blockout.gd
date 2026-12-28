@@ -60,7 +60,7 @@ const CITY_PALETTES := {
 		"ground": Color("#F97316"),
 		"infrastructure": Color("#F472B6"),
 	},
-	"WISPA": {
+	"Expo": {
 		"platform": Color("#1E3A5F"),
 		"platform_dark": Color("#0F1D32"),
 		"accent": Color("#F59E0B"),

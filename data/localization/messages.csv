@@ -568,6 +568,9 @@ ARENA_DATA_CENTER,Dallas Data Center,Centro de Datos Dallas,Data Center Dallas
 ARENA_JUNGLE,Bogotá Jungle,Selva Bogotá,Selva Bogotá
 ARENA_PAMPA,Buenos Aires Pampas,Pampa Buenos Aires,Pampa Buenos Aires
 ARENA_BEACH,Miami Beach,Playa Miami,Praia Miami
+ARENA_EXPO_WISP,Expo WISP,Expo WISP,Expo WISP
+ARENA_GALA_WISP,Gala WISP,Gala WISP,Gala WISP
+ARENA_EXPO_MTY,Expo Monterrey,Expo Monterrey,Expo Monterrey
 ARENA_INDOOR,INDOORS: NO WEATHER,BAJO TECHO: SIN CLIMA,COBERTA: SEM CLIMA
 ARENA_FIGHT,ENTER / A:  FIGHT,ENTER / A:  PELEAR,ENTER / A:  LUTAR
 UNLOCK_DANCE_SIGNAL_LOCK,Locked signal dance,Baile de la señal fija,Dança do sinal travado

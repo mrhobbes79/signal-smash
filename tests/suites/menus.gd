@@ -252,7 +252,7 @@ func test_editor_can_play_what_it_builds() -> void:
 
 func test_music_is_generated_off_the_main_thread() -> void:
 	var calls: Array = [["play_music_menu", []], ["play_music_select", []], ["play_music_loadout", []]]
-	for arena in ["monterrey", "cdmx", "rio", "dallas", "bogota", "buenos_aires", "miami", "wispa"]:
+	for arena in ["monterrey", "cdmx", "rio", "dallas", "bogota", "buenos_aires", "miami", "expo"]:
 		calls.append(["play_music_fight", [arena]])
 	for i in 3:
 		calls.append(["play_music_minigame", [i]])

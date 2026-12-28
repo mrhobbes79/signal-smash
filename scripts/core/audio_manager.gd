@@ -162,8 +162,8 @@ func play_music_fight(arena_key: String = "monterrey") -> void:
 			_play_music("_gen_fight_buenos_aires")
 		"miami":
 			_play_music("_gen_fight_miami")
-		"wispa":
-			_play_music("_gen_fight_wispa")
+		"expo":
+			_play_music("_gen_fight_expo")
 		_:
 			_play_music("_gen_monterrey_beat")
 
@@ -926,7 +926,7 @@ func _gen_fight_miami() -> AudioStreamWAV:
 	wav.loop_end = samples.size()
 	return wav
 
-func _gen_fight_wispa() -> AudioStreamWAV:
+func _gen_fight_expo() -> AudioStreamWAV:
 	## Epic orchestral + Latin percussion — grand tournament energy
 	var bpm := 135.0
 	var beat_dur := 60.0 / bpm

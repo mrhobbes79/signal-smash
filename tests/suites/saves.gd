@@ -300,3 +300,21 @@ func test_options_and_language_are_read_without_building_objects() -> void:
 		VisualQuality._static_init()
 		ok(VisualQuality.level == VisualQuality.MEDIUM and VisualQuality.is_auto and not VisualQuality.reduced_motion
 			and _next_language() == "es", "'%s': the default options" % damaged.c_escape())
+
+## Saves of 1.0 count the visits to the last three arenas under the names they had then
+func test_a_save_from_before_the_renames_is_kept_whole() -> void:
+	_write(SAVE, JSON.stringify(GOOD))
+	_write(UNLOCKS, JSON.stringify({"version": 1, "unlocked": ["emote_gg"],
+		"arenas_visited": {"wispa": true, "wispa_dallas": true, "wispmx": true}}))
+	var progress := _load_progress()
+	ok([progress.signal_points, progress.total_wins, progress.campaign_chapters_complete, progress.crew_name] == [2500, 20, [1, 2, 3], "WISPS"],
+		"progress loads as it was")
+	var unlocks := _load_unlocks()
+	ok("emote_gg" in unlocks.unlocked and unlocks.arenas_visited.size() == 3, "unlocks and visits load %s" % [unlocks.arenas_visited.keys()])
+	for i in [7, 8, 9]:
+		unlocks.record_arena_visit(GameMgr.ARENA_DATA[i]["city"])
+	unlocks.check_unlocks()
+	ok(unlocks.unlocked.filter(func(id: String) -> bool: return id.begins_with("uniform_")).is_empty(),
+		"the renamed arenas unlock no uniform, as before %s" % [unlocks.unlocked])
+	progress.record_fight_win(1.0)
+	ok(Array(DirAccess.get_files_at("user://")).all(func(file: String) -> bool: return not ".damaged" in file), "nothing is set aside")

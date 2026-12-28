@@ -189,9 +189,9 @@ func _build_arena() -> void:
 		4: _build_arena_bogota()
 		5: _build_arena_buenos_aires()
 		6: _build_arena_miami()
-		7: _build_arena_wispa()
-		8: _build_arena_wispa_2026()
-		9: _build_arena_wispmx()
+		7: _build_arena_expo()
+		8: _build_arena_gala()
+		9: _build_arena_feria()
 		_: _build_arena_monterrey()
 
 	add_child(ArenaLook.build_set(arena_id, GameMgr.selected_weather))
@@ -258,7 +258,7 @@ func _build_arena_miami() -> void:
 	_add_one_way_platform(Vector3(-5.0, 1.5, 0), Vector3(3.5, 0.3, 3.0), Color("#3FB7D9"))
 	_build_hazard()
 
-func _build_arena_wispa() -> void:
+func _build_arena_expo() -> void:
 	# Raised stage in the middle of the exhibition hall
 	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(18.0, 0.5, 9.0), Color("#3566B8"))
 	# Roofs of two booths
@@ -1194,7 +1194,7 @@ func _set_controls_locked(locked: bool) -> void:
 	_fighter1.controls_locked = locked
 	_fighter2.controls_locked = locked
 
-func _build_arena_wispa_2026() -> void:
+func _build_arena_gala() -> void:
 	# Dance floor of the gala
 	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(22.0, 0.5, 11.0), Color("#46287A"))
 	# Two opera boxes
@@ -1207,7 +1207,7 @@ func _build_arena_wispa_2026() -> void:
 	_add_one_way_platform(Vector3(0, 3.5, 0), Vector3(7.0, 0.5, 4.0), Color("#C9A2D8"))
 	_build_hazard()
 
-func _build_arena_wispmx() -> void:
+func _build_arena_feria() -> void:
 	# Square over the river
 	_add_solid_platform(Vector3(0, -0.25, 0), Vector3(20.0, 0.5, 10.0), Color("#B0664E"))
 	# Two stalls
