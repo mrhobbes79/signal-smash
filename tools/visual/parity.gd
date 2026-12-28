@@ -23,13 +23,15 @@ var worst := "none"
 var calm := {}
 var calm_speed := {}
 
-## Runs before the fight: keeps the speed that the storm is about to change
+## Runs before the fight: keeps the speed that the storm is about to change, and the hit-stop from ending by the clock
 class Before extends Node:
 	func _process(_delta: float) -> void:
 		var test: Node = get_parent()
 		if is_instance_valid(test.fight):
 			for f: CharacterBody3D in [test.fight._fighter1, test.fight._fighter2]:
 				test.calm_speed[f] = f.velocity.x
+			if test.fight._hit_stop_end_ms > 1:  # On a busy machine it could end by the clock before _process() moves it to frames
+				test.fight._hit_stop_end_ms = 1 << 60
 
 func _ready() -> void:
 	process_priority = 1000
@@ -39,6 +41,7 @@ func _ready() -> void:
 	process_physics_priority = 1000
 	set_physics_process(false)
 	var args := OS.get_cmdline_user_args()
+	VisualQuality.is_auto = false  # On a busy machine it would lower the level, that starts the countdown again
 	log = FileAccess.open(args[0], FileAccess.WRITE)
 	for weather in 3:
 		for arena in range(10):
