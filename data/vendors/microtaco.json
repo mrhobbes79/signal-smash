@@ -1,12 +1,12 @@
 {
-  "vendor": "Mikrotik",
+  "vendor": "Microtaco",
   "color": "#FF6600",
-  "description": "Known for deep configurability",
+  "description": "Deep configuration",
   "equipment": [
     {
-      "id": "mikrotik_radio_01",
+      "id": "microtaco_radio_01",
       "type": "radio",
-      "model_name": "hAP ac³",
+      "model_name": "Apapacho ac³",
       "stat_range": 5,
       "stat_speed": 5,
       "stat_stability": 10,
@@ -16,9 +16,9 @@
       "description": "GEAR_DUAL_BAND_AP"
     },
     {
-      "id": "mikrotik_antenna_01",
+      "id": "microtaco_antenna_01",
       "type": "antenna",
-      "model_name": "mANT 30",
+      "model_name": "Antojo 30",
       "stat_range": 20,
       "stat_speed": -5,
       "stat_stability": 10,
@@ -28,9 +28,9 @@
       "description": "GEAR_DISH"
     },
     {
-      "id": "mikrotik_router_01",
+      "id": "microtaco_router_01",
       "type": "router",
-      "model_name": "CCR2004",
+      "model_name": "Comal 2004",
       "stat_range": 0,
       "stat_speed": 15,
       "stat_stability": 10,

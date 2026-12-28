@@ -61,11 +61,11 @@ const PHASE_CHARACTER_UNLOCKS := {
 
 ## Vendors available per phase
 const PHASE_VENDOR_UNLOCKS := {
-	Phase.ROOKIE: ["Cambium", "Ubiquiti"],
-	Phase.TECNICO: ["Cambium", "Ubiquiti"],
-	Phase.SENIOR: ["Cambium", "Ubiquiti", "Mikrotik"],
-	Phase.INGENIERO: ["Cambium", "Ubiquiti", "Mikrotik", "Mimosa", "Telrad"],
-	Phase.LEYENDA: ["Cambium", "Ubiquiti", "Mikrotik", "Mimosa", "Telrad"],
+	Phase.ROOKIE: ["Cambalache", "Ubicuo"],
+	Phase.TECNICO: ["Cambalache", "Ubicuo"],
+	Phase.SENIOR: ["Cambalache", "Ubicuo", "Microtaco"],
+	Phase.INGENIERO: ["Cambalache", "Ubicuo", "Microtaco", "Michelada", "Telerayo"],
+	Phase.LEYENDA: ["Cambalache", "Ubicuo", "Microtaco", "Michelada", "Telerayo"],
 }
 
 ## SP rewards

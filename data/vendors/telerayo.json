@@ -1,12 +1,12 @@
 {
-  "vendor": "Telrad",
+  "vendor": "Telerayo",
   "color": "#0072BC",
   "description": "LTE reliability, stability",
   "equipment": [
     {
-      "id": "telrad_radio_01",
+      "id": "telerayo_radio_01",
       "type": "radio",
-      "model_name": "BreezeCOMPACT",
+      "model_name": "Ventarrón Compacto",
       "stat_range": 10,
       "stat_speed": 5,
       "stat_stability": 15,
@@ -16,9 +16,9 @@
       "description": "GEAR_LTE_BASE"
     },
     {
-      "id": "telrad_antenna_01",
+      "id": "telerayo_antenna_01",
       "type": "antenna",
-      "model_name": "CPE 8000",
+      "model_name": "Chispa 8000",
       "stat_range": 5,
       "stat_speed": 5,
       "stat_stability": 5,
@@ -28,9 +28,9 @@
       "description": "GEAR_LTE_CPE"
     },
     {
-      "id": "telrad_router_01",
+      "id": "telerayo_router_01",
       "type": "router",
-      "model_name": "Aradial",
+      "model_name": "Cobradial",
       "stat_range": 0,
       "stat_speed": 10,
       "stat_stability": 15,

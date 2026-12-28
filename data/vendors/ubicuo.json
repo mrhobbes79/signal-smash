@@ -1,12 +1,12 @@
 {
-  "vendor": "Ubiquiti",
+  "vendor": "Ubicuo",
   "color": "#3B82F6",
-  "description": "Known for speed and affordability",
+  "description": "Speed at a low price",
   "equipment": [
     {
-      "id": "ubiquiti_radio_01",
+      "id": "ubicuo_radio_01",
       "type": "radio",
-      "model_name": "airMAX LiteBeam",
+      "model_name": "aireMÁS Lucecita",
       "stat_range": 5,
       "stat_speed": 15,
       "stat_stability": -5,
@@ -16,9 +16,9 @@
       "description": "GEAR_LIGHT_CPE"
     },
     {
-      "id": "ubiquiti_antenna_01",
+      "id": "ubicuo_antenna_01",
       "type": "antenna",
-      "model_name": "airFiber 60",
+      "model_name": "SinFibra 60",
       "stat_range": 5,
       "stat_speed": 10,
       "stat_stability": 0,
@@ -28,9 +28,9 @@
       "description": "GEAR_60GHZ"
     },
     {
-      "id": "ubiquiti_router_01",
+      "id": "ubicuo_router_01",
       "type": "router",
-      "model_name": "EdgeRouter X",
+      "model_name": "Orillero X",
       "stat_range": 0,
       "stat_speed": 10,
       "stat_stability": 5,

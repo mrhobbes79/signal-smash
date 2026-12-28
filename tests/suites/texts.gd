@@ -136,3 +136,26 @@ func test_the_expo_arenas_in_three_languages() -> void:
 		LocaleManager.set_language(language)
 		var shown: Array = [7, 8, 9].map(func(i: int) -> String: return ui.arena_name(GameMgr.ARENA_DATA[i]))
 		ok(shown == ["Expo WISP", "Gala WISP", "Expo Monterrey"], "%s: %s" % [language, shown])
+
+## The builds take scenes, scripts and data: no real brand, model or association there, but the tribute of the menu
+func test_no_real_brands_or_associations() -> void:
+	var regex := RegEx.create_from_string("(?i)cambium|ubiquiti|mikrotik|mimosa|telrad|epmp\\b|cnpilot|\\bpmp 450|airmax|airfiber|litebeam|edgerouter|\\bhap ac|\\bmant 30|ccr2004|\\ba5x\\b|n5-360|breezecompact|cpe 8000|\\baradial|wispa|wispmx|abrint")
+	var folders := ["res://scenes", "res://scripts", "res://data"]
+	var read := 0
+	var found: PackedStringArray = []
+	while folders:
+		var folder: String = folders.pop_back()
+		for sub in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(sub))
+		for file in DirAccess.get_files_at(folder):
+			var path := folder.path_join(file)
+			if regex.search(path):
+				found.append(path)
+			if file.get_extension() not in ["gd", "tscn", "json", "csv", "gdshader", "glsl"]:
+				continue
+			read += 1
+			for line in FileAccess.get_file_as_string(path).split("\n"):
+				var match := regex.search(line)
+				if match and not line.begins_with("MENU_COMMUNITY,"):
+					found.append("%s: %s" % [path.trim_prefix("res://"), match.get_string()])
+	ok(read > 60 and found.is_empty(), "%d files read, %d old names %s" % [read, found.size(), found])

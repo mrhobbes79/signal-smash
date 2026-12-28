@@ -1,12 +1,12 @@
 {
-  "vendor": "Cambium",
+  "vendor": "Cambalache",
   "color": "#1E40AF",
-  "description": "Known for long-range reliability",
+  "description": "Long-range reliability",
   "equipment": [
     {
-      "id": "cambium_radio_01",
+      "id": "cambalache_radio_01",
       "type": "radio",
-      "model_name": "ePMP 3000",
+      "model_name": "ePampa 3000",
       "stat_range": 15,
       "stat_speed": -5,
       "stat_stability": 5,
@@ -16,9 +16,9 @@
       "description": "GEAR_LONG_AP"
     },
     {
-      "id": "cambium_antenna_01",
+      "id": "cambalache_antenna_01",
       "type": "antenna",
-      "model_name": "ePMP Force 300",
+      "model_name": "ePampa Fuerza 300",
       "stat_range": 10,
       "stat_speed": 0,
       "stat_stability": 5,
@@ -28,9 +28,9 @@
       "description": "GEAR_HIGH_GAIN"
     },
     {
-      "id": "cambium_router_01",
+      "id": "cambalache_router_01",
       "type": "router",
-      "model_name": "cnPilot R201",
+      "model_name": "Chofer R201",
       "stat_range": 0,
       "stat_speed": 5,
       "stat_stability": 10,
@@ -40,9 +40,9 @@
       "description": "GEAR_INDOOR_ROUTER"
     },
     {
-      "id": "cambium_radio_02",
+      "id": "cambalache_radio_02",
       "type": "radio",
-      "model_name": "PMP 450m",
+      "model_name": "Pampa 450",
       "stat_range": 20,
       "stat_speed": 0,
       "stat_stability": 10,

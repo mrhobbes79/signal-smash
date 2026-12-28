@@ -40,3 +40,42 @@ func test_vendor_data() -> void:
 			listed += json.data.equipment.size()
 	var items := EquipmentLoader.load_all_equipment()
 	ok(listed > 0 and items.size() == listed, "%d of %d equipment items loaded" % [items.size(), listed])
+
+## The gear was renamed: what each piece does is what it did
+func test_gear_stats_and_vendor_lists() -> void:
+	var expected := [
+		"antenna 5 10 0 5 common beam_focus GEAR_60GHZ",
+		"antenna 5 5 5 10 common beam_focus GEAR_LTE_CPE",
+		"antenna 10 0 5 5 common gps_sync GEAR_HIGH_GAIN",
+		"antenna 15 5 5 5 common massive_mimo GEAR_OMNI_BEAM",
+		"antenna 20 -5 10 0 common long_range_beam GEAR_DISH",
+		"radio 5 5 10 5 common stable_link GEAR_DUAL_BAND_AP",
+		"radio 5 15 -5 0 common quick_link GEAR_LIGHT_CPE",
+		"radio 10 5 15 0 common stable_link GEAR_LTE_BASE",
+		"radio 10 10 5 0 common gps_sync GEAR_MULTIUSER_AP",
+		"radio 15 -5 5 0 common long_range_beam GEAR_LONG_AP",
+		"radio 20 0 10 5 rare massive_mimo GEAR_MIMO_SECTOR",
+		"router 0 5 10 0 common stable_link GEAR_INDOOR_ROUTER",
+		"router 0 10 5 0 common fast_routing GEAR_BUDGET_ROUTER",
+		"router 0 10 15 0 rare edge_routing GEAR_BILLING_ROUTER",
+		"router 0 15 10 0 rare fast_routing GEAR_CORE_ROUTER",
+	]
+	var found: Array = []
+	var ids := {}
+	var vendors := {}
+	for item: Equipment in EquipmentLoader.load_all_equipment():
+		found.append("%s %d %d %d %d %s %s %s" % [item.type, item.stat_range, item.stat_speed, item.stat_stability,
+			item.stat_power, item.rarity, item.special_passive, item.description])
+		ids[item.id] = true
+		vendors[item.vendor] = true
+	found.sort()
+	expected.sort()
+	ok(found == expected, "the fifteen pieces keep their numbers")
+	ok(ids.size() == expected.size(), "%d different ids" % ids.size())
+	var made: Array = vendors.keys()
+	var listed: Array = Progression.PHASE_VENDOR_UNLOCKS[Progression.Phase.LEYENDA].duplicate()
+	made.sort()
+	listed.sort()
+	ok(made == listed, "the last rank lists the vendors of the data %s %s" % [listed, made])
+	for phase: int in Progression.PHASE_VENDOR_UNLOCKS:
+		ok(Progression.PHASE_VENDOR_UNLOCKS[phase].all(func(vendor: String) -> bool: return vendor in made), "rank %d lists vendors that exist" % phase)
