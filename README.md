@@ -25,6 +25,8 @@ En los menús: flechas o W/S para moverse, Enter o Espacio para elegir, Esc para
 
 Con Godot 4.6: `godot --path .` en la carpeta del proyecto, o abrir `project.godot` en el editor y presionar F5.
 
+Para publicar en macOS: `tools/release_macos.sh` crea `build/final/SignalSmash-macos.dmg` firmado y notarizado (`--dry`: solo firma); requiere `export_presets.cfg` y la firma de Mesquite Tech.
+
 ### Pruebas
 
 `tests/run.sh` corre todo; `tests/run.sh quick` no abre ventanas. Necesita Godot 4.6 y `rsync`. Trabajan sobre una copia, sin tocar la partida guardada.
@@ -63,6 +65,8 @@ In menus: arrows or W/S to move, Enter or Space to choose, Esc to go back, F10 i
 ### How to run it
 
 With Godot 4.6: `godot --path .` in the project folder, or open `project.godot` in the editor and press F5.
+
+To release on macOS: `tools/release_macos.sh` writes a signed and notarized `build/final/SignalSmash-macos.dmg` (`--dry`: sign only); it needs `export_presets.cfg` and the Mesquite Tech signing identity.
 
 ### Tests
 
