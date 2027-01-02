@@ -15,7 +15,7 @@ const UNLOCKABLES := [
 	{"id": "title_leyenda", "name": "Leyenda Viviente", "type": "title_card", "condition": "phase_5", "description": "Reached Leyenda rank"},
 	{"id": "uniform_monterrey", "name": "Monterrey Crew", "type": "uniform", "condition": "arena_monterrey", "description": "Regional uniform -- Monterrey"},
 	{"id": "uniform_cdmx", "name": "CDMX Tech", "type": "uniform", "condition": "arena_cdmx", "description": "Regional uniform -- Mexico City"},
-	{"id": "uniform_rio", "name": "Rio Wireless", "type": "uniform", "condition": "arena_rio", "description": "Regional uniform -- Rio de Janeiro"},
+	{"id": "uniform_rio", "name": "Rio Wireless", "type": "uniform", "condition": "arena_rio_de_janeiro", "description": "Regional uniform -- Rio de Janeiro"},
 	{"id": "uniform_miami", "name": "Miami Neon", "type": "uniform", "condition": "arena_miami", "description": "Regional uniform -- Miami"},
 	{"id": "emote_gg", "name": "GG Signal", "type": "emote", "condition": "win_10", "description": "Good game signal emote"},
 	{"id": "emote_ping", "name": "Low Ping", "type": "emote", "condition": "minigame_10", "description": "Show off low latency"},
@@ -91,6 +91,13 @@ func check_unlocks() -> Array[String]:
 
 	return newly_unlocked
 
+## Same check, as a line of text with the names. Empty if there is nothing new.
+func check_unlocks_text() -> String:
+	var new_ids := check_unlocks()
+	var names: Array = UNLOCKABLES.filter(func(item: Dictionary) -> bool: return item["id"] in new_ids) \
+		.map(func(item: Dictionary) -> String: return LocaleManager.t("UNLOCK_" + item["id"].to_upper()))
+	return "%s: %s" % [LocaleManager.t("UNLOCKED"), ", ".join(names)] if names else ""
+
 func _evaluate_condition(condition: String) -> bool:
 	# Get progression reference (autoload)
 	var prog: Node = get_node_or_null("/root/Progression")
@@ -127,31 +134,15 @@ func save_unlockables() -> void:
 		"unlocked": unlocked,
 		"arenas_visited": arenas_visited,
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-	if file:
-		file.store_string(JSON.stringify(data, "\t"))
-		file.close()
+	ProgressionManager.write_save(SAVE_PATH, data)
 
 func load_unlockables() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not file:
-		return
-	var json := JSON.new()
-	var err := json.parse(file.get_as_text())
-	file.close()
-	if err != OK:
-		push_warning("[UNLOCKABLES] Failed to parse save file")
-		return
-	if not json.data is Dictionary:
-		push_warning("[UNLOCKABLES] Save file data is not a Dictionary, resetting to defaults")
-		return
-	var data: Dictionary = json.data
-	# Restore unlocked list
-	var saved_unlocked: Array = data.get("unlocked", [])
+	var data := ProgressionManager.read_save(SAVE_PATH, {"unlocked": [TYPE_ARRAY, TYPE_STRING], "arenas_visited": [TYPE_DICTIONARY, TYPE_BOOL]})
 	unlocked.clear()
-	for id in saved_unlocked:
-		unlocked.append(str(id))
-	# Restore arena visits
-	arenas_visited = data.get("arenas_visited", {})
+	var saved_unlocked: Variant = data.get("unlocked")
+	if saved_unlocked is Array:
+		var known_ids: Array = UNLOCKABLES.map(func(item: Dictionary) -> String: return item["id"])
+		for id in saved_unlocked:
+			if id in known_ids and id not in unlocked:
+				unlocked.append(id)
+	arenas_visited = data["arenas_visited"] if data.get("arenas_visited") is Dictionary else {}

@@ -61,11 +61,11 @@ const PHASE_CHARACTER_UNLOCKS := {
 
 ## Vendors available per phase
 const PHASE_VENDOR_UNLOCKS := {
-	Phase.ROOKIE: ["Cambium", "Ubiquiti"],
-	Phase.TECNICO: ["Cambium", "Ubiquiti"],
-	Phase.SENIOR: ["Cambium", "Ubiquiti", "Mikrotik"],
-	Phase.INGENIERO: ["Cambium", "Ubiquiti", "Mikrotik", "Mimosa", "Telrad"],
-	Phase.LEYENDA: ["Cambium", "Ubiquiti", "Mikrotik", "Mimosa", "Telrad"],
+	Phase.ROOKIE: ["Cambalache", "Ubicuo"],
+	Phase.TECNICO: ["Cambalache", "Ubicuo"],
+	Phase.SENIOR: ["Cambalache", "Ubicuo", "Microtaco"],
+	Phase.INGENIERO: ["Cambalache", "Ubicuo", "Microtaco", "Michelada", "Telerayo"],
+	Phase.LEYENDA: ["Cambalache", "Ubicuo", "Microtaco", "Michelada", "Telerayo"],
 }
 
 ## SP rewards
@@ -78,7 +78,6 @@ const SP_MINIGAME_LOSE: int = 30
 ## KT rewards (mini-games only)
 const KT_MINIGAME_WIN: int = 15
 const KT_MINIGAME_LOSE: int = 5
-const KT_MINIGAME_PERFECT: int = 30  ## Top score threshold
 
 ## ═══════════ STATE ═══════════
 
@@ -195,15 +194,8 @@ func record_fight_loss(damage_dealt: float) -> Dictionary:
 
 func record_minigame_result(minigame_name: String, score: float, is_winner: bool) -> Dictionary:
 	total_minigames += 1
-	var perfect: bool = score >= 95.0
 	var sp: int = SP_MINIGAME_WIN if is_winner else SP_MINIGAME_LOSE
-	var kt: int
-	if perfect:
-		kt = KT_MINIGAME_PERFECT
-	elif is_winner:
-		kt = KT_MINIGAME_WIN
-	else:
-		kt = KT_MINIGAME_LOSE
+	var kt: int = KT_MINIGAME_WIN if is_winner else KT_MINIGAME_LOSE
 
 	signal_points += sp
 	knowledge_tokens += kt
@@ -214,7 +206,6 @@ func record_minigame_result(minigame_name: String, score: float, is_winner: bool
 
 	var result := {
 		"won": is_winner,
-		"perfect": perfect,
 		"sp_earned": sp,
 		"kt_earned": kt,
 		"score": score,
@@ -250,42 +241,121 @@ func save_game() -> void:
 		"crew_color_index": crew_color_index,
 		"crew_emblem_index": crew_emblem_index,
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	write_save(SAVE_PATH, data)
+
+func load_game() -> void:
+	var data := read_save(SAVE_PATH, {
+		"phase": TYPE_FLOAT, "sp": TYPE_FLOAT, "kt": TYPE_FLOAT, "wins": TYPE_FLOAT, "losses": TYPE_FLOAT, "fights": TYPE_FLOAT,
+		"minigames": TYPE_FLOAT, "best_scores": [TYPE_DICTIONARY, TYPE_FLOAT], "campaign_complete": [TYPE_ARRAY, TYPE_FLOAT], "tutorial_shown": TYPE_BOOL,
+		"crew_name": TYPE_STRING, "crew_color_index": TYPE_FLOAT, "crew_emblem_index": TYPE_FLOAT,
+	})
+	current_phase = _get_int(data, "phase", Phase.LEYENDA, Phase.ROOKIE)
+	signal_points = _get_int(data, "sp")
+	knowledge_tokens = _get_int(data, "kt")
+	total_wins = _get_int(data, "wins")
+	total_losses = _get_int(data, "losses")
+	total_fights = _get_int(data, "fights")
+	total_minigames = _get_int(data, "minigames")
+	best_minigame_scores = {}
+	var scores: Variant = data.get("best_scores")
+	if scores is Dictionary:
+		for key in scores:
+			if scores[key] is float:
+				best_minigame_scores[key] = scores[key]
+	campaign_chapters_complete = []
+	var chapters: Variant = data.get("campaign_complete")
+	if chapters is Array:
+		for ch in chapters:
+			if ch is float and ch >= 1.0 and ch <= 7.0 and int(ch) not in campaign_chapters_complete:
+				campaign_chapters_complete.append(int(ch))
+	tutorial_shown = data.get("tutorial_shown") is bool and data["tutorial_shown"]
+	crew_name = data["crew_name"].left(20) if data.get("crew_name") is String else ""  # MAX_NAME_LEN of the crew creator
+	crew_color_index = _get_int(data, "crew_color_index", GameManager.CREW_COLORS.size() - 1)
+	crew_emblem_index = _get_int(data, "crew_emblem_index", GameManager.CREW_EMBLEMS.size() - 1)
+
+## A value of the wrong type counts as missing; numbers are kept inside the range
+func _get_int(data: Dictionary, key: String, highest: int = 999_999_999, lowest: int = 0) -> int:
+	var value: Variant = data.get(key)
+	return int(clampf(value, lowest, highest)) if value is float else lowest
+
+## ═══════════ SAVE FILES (shared with Unlockables) ═══════════
+## path = current save, path.bak = the previous one, path.damagedN = files that were unreadable or had a wrong value, as found
+
+## Reads a save, or its backup if the save is missing or damaged. Returns {} if there is neither.
+## types = { key: TYPE_* }, or [TYPE_* of the list, TYPE_* of what is inside]. JSON only has TYPE_FLOAT for the numbers
+static func read_save(path: String, types: Dictionary = {}) -> Dictionary:
+	for candidate in [path, path + ".bak"]:
+		if not FileAccess.file_exists(candidate):
+			continue
+		var data: Variant = _parse_save(candidate)
+		if data != null:
+			return _repair(path, candidate, data, types)
+		_set_aside(candidate)
+	return {}
+
+## A value of the wrong type comes from the backup, if it is good there. The file found is kept apart and a good one written
+static func _repair(path: String, found: String, data: Dictionary, types: Dictionary) -> Dictionary:
+	var wrong: Array = types.keys().filter(func(key: String) -> bool: return key in data and not _is_type(data[key], types[key]))
+	if wrong.is_empty():
+		return data
+	var backup: Variant = _parse_save(path + ".bak") if FileAccess.file_exists(path + ".bak") else null
+	for key: String in wrong:
+		if backup and _is_type(backup.get(key), types[key]):
+			data[key] = backup[key]
+		elif types[key] is Array and typeof(data[key]) == types[key][0]:  # Only something inside: the rest is good
+			for i: Variant in (data[key].keys() if data[key] is Dictionary else range(data[key].size() - 1, -1, -1)):
+				if typeof(data[key][i]) != types[key][1]:
+					if data[key] is Dictionary:
+						data[key].erase(i)
+					else:
+						data[key].remove_at(i)
+		else:
+			data.erase(key)
+	if _set_aside(found):
+		write_save(path, data)
+	return data
+
+static func _is_type(value: Variant, type: Variant) -> bool:
+	if type is Array:
+		return typeof(value) == type[0] and (value.values() if value is Dictionary else value).all(
+			func(inside: Variant) -> bool: return typeof(inside) == type[1])
+	return typeof(value) == type
+
+## Writes to a temporary file first, so a crash never leaves a half-written save
+static func write_save(path: String, data: Dictionary) -> void:
+	var temp_path: String = path + ".tmp"
+	var file := FileAccess.open(temp_path, FileAccess.WRITE)
 	if file:
 		file.store_string(JSON.stringify(data, "\t"))
 		file.close()
-	else:
-		push_warning("[PROGRESSION] Failed to save game data")
+	if _parse_save(temp_path) == null:
+		push_warning("[SAVE] Could not write %s" % temp_path)
+		return
+	if FileAccess.file_exists(path):
+		var kept: bool
+		if _parse_save(path) == null:
+			kept = _set_aside(path)
+		else:
+			kept = DirAccess.rename_absolute(path, path + ".bak") == OK
+		if not kept:
+			push_warning("[SAVE] Could not back up %s, not overwriting it" % path)
+			return
+	if DirAccess.rename_absolute(temp_path, path) != OK:
+		push_warning("[SAVE] Could not replace %s" % path)
 
-func load_game() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
-		return
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
-	if not file:
-		return
+## The saved Dictionary, or null if the file is unreadable
+static func _parse_save(path: String) -> Variant:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return null
 	var json := JSON.new()
-	var err := json.parse(file.get_as_text())
-	file.close()
-	if err != OK:
-		push_warning("[PROGRESSION] Failed to parse save file")
-		return
-	if not json.data is Dictionary:
-		push_warning("[PROGRESSION] Save file data is not a Dictionary, resetting to defaults")
-		return
-	var data: Dictionary = json.data
-	current_phase = data.get("phase", Phase.ROOKIE)
-	signal_points = data.get("sp", 0)
-	knowledge_tokens = data.get("kt", 0)
-	total_wins = data.get("wins", 0)
-	total_losses = data.get("losses", 0)
-	total_fights = data.get("fights", 0)
-	total_minigames = data.get("minigames", 0)
-	best_minigame_scores = data.get("best_scores", {})
-	var loaded_campaign: Array = data.get("campaign_complete", [])
-	campaign_chapters_complete = []
-	for ch in loaded_campaign:
-		campaign_chapters_complete.append(int(ch))
-	tutorial_shown = data.get("tutorial_shown", false)
-	crew_name = data.get("crew_name", "")
-	crew_color_index = data.get("crew_color_index", 0)
-	crew_emblem_index = data.get("crew_emblem_index", 0)
+	if json.parse(file.get_as_text()) != OK or not json.data is Dictionary:
+		return null
+	return json.data
+
+static func _set_aside(path: String) -> bool:
+	var number: int = 1
+	while FileAccess.file_exists("%s.damaged%d" % [path, number]):
+		number += 1
+	push_warning("[SAVE] %s is damaged, kept as .damaged%d" % [path, number])
+	return DirAccess.rename_absolute(path, "%s.damaged%d" % [path, number]) == OK

@@ -6,6 +6,7 @@ extends Node3D
 ## Teaches: WiFi 7, Multi-Link Operation (MLO), 320MHz channels, band steering
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const BAND_NAMES := ["2.4 GHz", "5 GHz", "6 GHz"]
 const BAND_COLORS := [Color("#F59E0B"), Color("#3B82F6"), Color("#8B5CF6")]
@@ -73,7 +74,7 @@ func _start_game() -> void:
 
 func _build_environment() -> void:
 	# Ground
-	var ground := ProceduralMesh.create_platform(20.0, 20.0, 0.2, Color("#0F172A"))
+	var ground := ProceduralMesh.create_platform(20.0, 20.0, 0.2, Color("#4B1C8C"))
 	ground.position.y = -0.1
 	add_child(ground)
 
@@ -98,7 +99,7 @@ func _build_environment() -> void:
 		add_child(tower)
 		var label := Label3D.new()
 		label.text = BAND_NAMES[i]
-		label.font_size = 24
+		label.font_size = 64
 		label.position = Vector3(-4.0 + i * 4.0, 2.5, 0.0)
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		label.modulate = BAND_COLORS[i]
@@ -115,7 +116,7 @@ func _build_environment() -> void:
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#0F172A")
+	env.background_color = Color("#2A0A5E")
 	env.ambient_light_color = Color("#06B6D4")
 	env.ambient_light_energy = 0.2
 	env_node.environment = env
@@ -227,60 +228,27 @@ class _WiFi7Overlay extends Control:
 	var game: Node
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
+		var area := UI.play_area(self)
+		for pid in game._base.player_ids:
+			var color: Color = UI.player_color(pid)
+			var card := Rect2(30 if pid == 1 else area.size.x - 730, area.position.y + 24, 700, 660)
+			var x: float = card.position.x + 36
+			var width: float = card.size.x - 72
+			UI.card(self, card, color)
 
-		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-
-		# Draw per-player band meters
-		for p_idx in range(game._base.player_ids.size()):
-			var pid: int = game._base.player_ids[p_idx]
-			var base_x: float = 30.0 if p_idx == 0 else s.x - 260.0
-			var base_y: float = s.y * 0.3
-
-			var name_str: String = "P%d %s" % [pid, "RICO" if pid == 1 else "VERO"]
-			var name_col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			draw_string(font, Vector2(base_x, base_y - 10), name_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, name_col)
-
-			# Band load bars
-			for i in range(3):
-				var bar_y: float = base_y + i * 55
-				var bar_w: float = 200.0
-				var bar_h: float = 20.0
-				var loads: Array = game._player_band_load[pid]
-				var ratio: float = clampf(loads[i] / BAND_MAX_CAPACITY[i], 0.0, 1.0)
-
-				# Band label
-				draw_string(font, Vector2(base_x, bar_y + 15), BAND_NAMES[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, BAND_COLORS[i])
-
-				# Bar background
-				var bar_x: float = base_x + 60
-				draw_rect(Rect2(bar_x, bar_y, bar_w, bar_h), Color(0.1, 0.1, 0.15))
-
-				# Bar fill
-				var bar_color: Color = BAND_COLORS[i]
-				if ratio >= PACKET_LOSS_THRESHOLD:
-					bar_color = Color("#EF4444")
-				elif ratio >= OVERLOAD_THRESHOLD:
-					bar_color = Color("#F59E0B")
-				draw_rect(Rect2(bar_x, bar_y, bar_w * ratio, bar_h), bar_color)
-
-				# Capacity text
-				draw_string(font, Vector2(bar_x + bar_w + 5, bar_y + 15), "%d/%d" % [int(loads[i]), int(BAND_MAX_CAPACITY[i])], HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0"))
-
-				# Active band indicator
-				if game._player_active_band[pid] == i:
-					draw_rect(Rect2(bar_x - 3, bar_y - 3, bar_w + 6, bar_h + 6), Color.WHITE, false, 2.0)
-					draw_string(font, Vector2(base_x - 15, bar_y + 15), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color.WHITE)
-
-			# Pending traffic
 			var pending: float = game._pending_traffic[pid]
-			var pending_y: float = base_y + 175
-			draw_string(font, Vector2(base_x, pending_y), "QUEUE: %.0f MHz" % pending, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#F59E0B") if pending > 50 else Color("#E2E8F0"))
-
-			# Stats
-			draw_string(font, Vector2(base_x, pending_y + 25), "Routed: %d  Lost: %d" % [game._player_packets_routed[pid], game._player_packet_losses[pid]], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9CA3AF"))
-
-		# Instructions
-		draw_string(font, Vector2(s.x / 2.0 - 200, s.y - 30), "P1: A/D band, SPACE route  |  P2: ←/→ band, SHIFT route", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#9CA3AF"))
+			UI.title(self, Vector2(x, card.position.y + 60), "%s: %d MHz" % [LocaleManager.t("MG_QUEUE"), pending], 42, UI.SUN if pending > 50.0 else UI.TEXT)
+			for i in range(3):
+				var y: float = card.position.y + 96 + i * 150
+				var load_ratio: float = game._player_band_load[pid][i] / BAND_MAX_CAPACITY[i]
+				var is_active: bool = game._player_active_band[pid] == i
+				var row := Rect2(x - 12, y, width + 24, 136)
+				draw_rect(row, Color("#2B1650"))
+				if is_active:
+					draw_rect(row, color, false, 8.0)
+				UI.title(self, Vector2(x + 14, y + 52), ("▶ " if is_active else "") + BAND_NAMES[i], 40, color if is_active else UI.TEXT)
+				UI.text(self, Vector2(x, y + 50), "%d / %d MHz" % [game._player_band_load[pid][i], BAND_MAX_CAPACITY[i]], 32, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, width - 16)
+				UI.bar(self, Rect2(x + 6, y + 74, width - 30, 42), load_ratio, Color("#FF5C6C") if load_ratio >= OVERLOAD_THRESHOLD else BAND_COLORS[i])
+			UI.text(self, Vector2(x, card.position.y + 600), LocaleManager.t("MG_ROUTED") % [game._player_packets_routed[pid], game._player_packet_losses[pid]], 34, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, width)

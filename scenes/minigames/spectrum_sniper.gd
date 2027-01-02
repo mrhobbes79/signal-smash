@@ -5,6 +5,7 @@ extends Node3D
 ## Teaches: Spectrum analysis, channel selection, interference
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const NUM_CHANNELS: int = 12
 const CHANNEL_CHANGE_INTERVAL: float = 5.0
@@ -101,19 +102,21 @@ func _process_inputs(delta: float) -> void:
 			_player_lock_timer[1] = 0.0
 			if AudioManager:
 				AudioManager.play_sfx("align_beep")
-		if Input.is_action_pressed("attack"):
+		if Input.is_action_pressed("attack") or Input.is_action_pressed("jump"):
 			_try_lock(1, delta)
 
 	# P2
 	if 2 in _base.player_ids:
-		if Input.is_key_pressed(KEY_LEFT) and not Input.is_key_pressed(KEY_RIGHT):
-			if Engine.get_physics_frames() % 10 == 0:
-				_player_cursor[2] = maxi(_player_cursor[2] - 1, 0)
-				_player_lock_timer[2] = 0.0
-		if Input.is_key_pressed(KEY_RIGHT) and not Input.is_key_pressed(KEY_LEFT):
-			if Engine.get_physics_frames() % 10 == 0:
-				_player_cursor[2] = mini(_player_cursor[2] + 1, NUM_CHANNELS - 1)
-				_player_lock_timer[2] = 0.0
+		if _base._p2_just_pressed(KEY_LEFT):
+			_player_cursor[2] = maxi(_player_cursor[2] - 1, 0)
+			_player_lock_timer[2] = 0.0
+			if AudioManager:
+				AudioManager.play_sfx("align_beep")
+		if _base._p2_just_pressed(KEY_RIGHT):
+			_player_cursor[2] = mini(_player_cursor[2] + 1, NUM_CHANNELS - 1)
+			_player_lock_timer[2] = 0.0
+			if AudioManager:
+				AudioManager.play_sfx("align_beep")
 		if Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_L):
 			_try_lock(2, delta)
 
@@ -154,92 +157,42 @@ func _enter_tree() -> void:
 class _SpectrumDraw extends Control:
 	var game: Node
 
-	func _process(_d: float) -> void:
+	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
-
-		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-		var ch_width: float = (s.x - 80) / game.NUM_CHANNELS
-		var graph_y: float = s.y * 0.25
-		var graph_h: float = s.y * 0.45
-
-		# Background
-		draw_rect(Rect2(0, 0, s.x, s.y), Color("#0F172A"))
-
-		# Title
-		draw_string(font, Vector2(s.x / 2.0 - 100, 35), "SPECTRUM SNIPER", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#06B6D4"))
-		draw_string(font, Vector2(s.x / 2.0 - 130, 60), "Find the clean channel! Hold J/L to lock", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#E2E8F0", 0.5))
-
-		# Timer
-		var time_left: int = ceili(game._base.time_remaining)
-		var timer_col: Color = Color("#22C55E") if time_left > 10 else (Color("#F59E0B") if time_left > 5 else Color("#EF4444"))
-		draw_string(font, Vector2(s.x - 80, 35), "%d" % time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, timer_col)
+		var area := UI.play_area(self, true)
+		var channel_w: float = (area.size.x - 80.0) / game.NUM_CHANNELS
+		var graph := Rect2(40, area.position.y + 160, area.size.x - 80, 610)
 
 		# Channel change warning
 		if game._change_timer < 1.5:
-			var flash: float = absf(sin(game._change_timer * 8.0))
-			draw_string(font, Vector2(s.x / 2.0 - 80, 85), "CHANNELS SHIFTING!", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(Color("#EF4444"), flash))
+			UI.title(self, Vector2(200, area.position.y + 46), LocaleManager.t("MG_SHIFTING"), 44, UI.BAD, HORIZONTAL_ALIGNMENT_CENTER, area.size.x - 400)
 
-		# Spectrum waterfall
+		# Tall and red is noisy, short and green is clean
 		for i in range(game.NUM_CHANNELS):
-			var x: float = 40 + i * ch_width
+			var x: float = graph.position.x + i * channel_w
 			var noise: float = game._channel_noise[i]
+			var color: Color = UI.GOOD if noise < 0.2 else (UI.SUN if noise < 0.5 else Color("#FF5C6C"))
+			var height: float = graph.size.y * clampf(noise + sin(Time.get_ticks_msec() * 0.006 + i * 0.5) * 0.03, 0.03, 1.0)
+			draw_rect(Rect2(x + 6, graph.position.y, channel_w - 12, graph.size.y), Color(UI.INK, 0.55))
+			draw_rect(Rect2(x + 6, graph.end.y - height, channel_w - 12, height), color)
+			UI.text(self, Vector2(x, graph.end.y + 38), "CH %d" % (i + 1), 30, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, channel_w)
+			UI.text(self, Vector2(x, graph.end.y + 76), "%d%%" % (noise * 100), 28, color, HORIZONTAL_ALIGNMENT_CENTER, channel_w)
 
-			# Channel bar (height = noise level, inverted — tall = noisy = bad)
-			var bar_h: float = graph_h * noise
-			var bar_color: Color
-			if noise < 0.2:
-				bar_color = Color("#22C55E")  # Clean = green
-			elif noise < 0.5:
-				bar_color = Color("#F59E0B")  # Medium = yellow
-			else:
-				bar_color = Color("#EF4444")  # Noisy = red
-
-			# Animated noise effect
-			var noise_offset: float = sin(Time.get_ticks_msec() * 0.01 + i * 0.5) * graph_h * 0.05
-			draw_rect(Rect2(x + 2, graph_y + graph_h - bar_h + noise_offset, ch_width - 4, bar_h), Color(bar_color, 0.7))
-
-			# Channel label
-			draw_string(font, Vector2(x + ch_width / 2.0 - 10, graph_y + graph_h + 20), "CH%d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.5))
-
-			# Noise percentage
-			draw_string(font, Vector2(x + ch_width / 2.0 - 15, graph_y + graph_h + 38), "%.0f%%" % (noise * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, bar_color)
-
-		# Player cursors
 		for pid in game._base.player_ids:
-			var cursor_ch: int = game._player_cursor.get(pid, 0)
-			var cx: float = 40 + cursor_ch * ch_width
-			var cursor_color: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var label: String = "P%d" % pid
-
-			# Cursor triangle above channel
-			var tri_y: float = graph_y - 25
-			draw_rect(Rect2(cx, tri_y, ch_width, 18), Color(cursor_color, 0.8))
-			draw_string(font, Vector2(cx + 5, tri_y + 14), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.WHITE)
-
-			# Lock progress bar
-			var lock_pct: float = game._player_lock_timer.get(pid, 0.0) / game.LOCK_TIME
-			if lock_pct > 0.0:
-				draw_rect(Rect2(cx, tri_y - 6, ch_width * lock_pct, 4), Color("#22C55E"))
-
-			# Locked indicator
-			var locked_ch: int = game._player_locked_channel.get(pid, -1)
-			if locked_ch >= 0:
-				var lx: float = 40 + locked_ch * ch_width
-				draw_rect(Rect2(lx, graph_y + graph_h + 45, ch_width, 3), cursor_color)
-
-		# Scores
-		for pid in game._base.player_ids:
-			var score: float = game._base.scores.get(pid, 0.0)
-			var name_str: String = "RICO" if pid == 1 else "VERO"
-			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var sx: float = 40 if pid == 1 else s.x - 200
-			draw_string(font, Vector2(sx, s.y - 40), "%s: %.0f pts" % [name_str, score], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
-
-		# Controls reminder
-		draw_string(font, Vector2(40, s.y - 15), "P1: A/D move | J lock", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 220, s.y - 15), "P2: ←/→ move | L lock", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
+			var color: Color = UI.player_color(pid)
+			var x: float = graph.position.x + game._player_cursor[pid] * channel_w
+			var y: float = area.position.y + 12 + pid * 44
+			draw_rect(Rect2(x + 4, y, channel_w - 8, 40), color)
+			UI.ink_title(self, Vector2(x + 6, y + 32), "P%d" % pid, 32, HORIZONTAL_ALIGNMENT_CENTER, channel_w - 12)
+			draw_rect(Rect2(x + 4, y, 4, graph.end.y - y), color)
+			draw_rect(Rect2(x + channel_w - 8, y, 4, graph.end.y - y), color)
+			# Hold to lock
+			var progress: float = game._player_lock_timer[pid] / game.LOCK_TIME
+			if progress > 0.0:
+				draw_rect(Rect2(x + 14, graph.end.y - 60 + pid * 16, (channel_w - 28) * minf(progress, 1.0), 14), color)
+			if game._player_locked_channel[pid] >= 0:
+				draw_rect(Rect2(graph.position.x + game._player_locked_channel[pid] * channel_w + 4, graph.end.y + 80 + pid * 12, channel_w - 8, 9), color)

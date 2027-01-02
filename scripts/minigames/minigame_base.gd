@@ -18,12 +18,6 @@ var time_remaining: float = 0.0
 var is_running: bool = false
 var is_finished: bool = false
 
-## UI references (created by subclass or framework)
-var _timer_label: Label3D
-var _score_labels: Dictionary = {}  # { player_id: Label3D }
-var _title_label: Label3D
-var _instruction_label: Label3D
-
 ## P2 key tracking for just-pressed detection
 var _p2_prev_keys: Dictionary = {}
 
@@ -46,7 +40,6 @@ func start(p_player_ids: Array) -> void:
 	time_remaining = duration_seconds
 	is_running = true
 	is_finished = false
-	_build_common_ui()
 	# Play classical background music
 	if AudioManager:
 		AudioManager.play_music_minigame(music_index)
@@ -69,8 +62,6 @@ func _process(delta: float) -> void:
 		return
 
 	time_remaining -= delta
-	_update_timer_display()
-	_update_score_display()
 	_on_update(delta)
 
 	# Read input for each player
@@ -125,7 +116,7 @@ func _finish() -> void:
 
 	# Determine winner (handle ties)
 	var winner_id: int = -1
-	var best_score: float = -1.0
+	var best_score: float = -INF  # Scores can be negative
 	var is_tie: bool = false
 	for pid in scores:
 		if scores[pid] > best_score:
@@ -168,66 +159,3 @@ func _on_finish(_winner_id: int) -> void:
 func add_score(player_id: int, amount: float) -> void:
 	if player_id in scores:
 		scores[player_id] += amount
-
-## Common UI elements
-func _build_common_ui() -> void:
-	# Title
-	_title_label = Label3D.new()
-	_title_label.text = game_name.to_upper()
-	_title_label.font_size = 64
-	_title_label.position = Vector3(0, 5.0, 0)
-	_title_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_title_label.modulate = Color("#06B6D4")
-	_title_label.outline_size = 6
-	_title_label.outline_modulate = Color.BLACK
-	add_child(_title_label)
-
-	# Concept taught
-	_instruction_label = Label3D.new()
-	_instruction_label.text = "Learn: %s" % concept_taught
-	_instruction_label.font_size = 28
-	_instruction_label.position = Vector3(0, 4.3, 0)
-	_instruction_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_instruction_label.modulate = Color("#F59E0B")
-	_instruction_label.outline_size = 3
-	_instruction_label.outline_modulate = Color.BLACK
-	add_child(_instruction_label)
-
-	# Timer
-	_timer_label = Label3D.new()
-	_timer_label.font_size = 48
-	_timer_label.position = Vector3(0, 6.0, 0)
-	_timer_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_timer_label.modulate = Color("#22C55E")
-	_timer_label.outline_size = 5
-	_timer_label.outline_modulate = Color.BLACK
-	add_child(_timer_label)
-
-	# Score labels per player
-	for i in range(player_ids.size()):
-		var pid: int = player_ids[i]
-		var label := Label3D.new()
-		label.font_size = 36
-		var x_offset: float = -3.0 if i == 0 else 3.0
-		label.position = Vector3(x_offset, 4.8, 0)
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.modulate = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-		label.outline_size = 4
-		label.outline_modulate = Color.BLACK
-		add_child(label)
-		_score_labels[pid] = label
-
-func _update_timer_display() -> void:
-	if _timer_label:
-		var secs: int = ceili(time_remaining)
-		_timer_label.text = "%d" % secs
-		if time_remaining <= 5.0:
-			_timer_label.modulate = Color("#EF4444")
-		elif time_remaining <= 10.0:
-			_timer_label.modulate = Color("#F59E0B")
-
-func _update_score_display() -> void:
-	for pid in _score_labels:
-		var label: Label3D = _score_labels[pid]
-		var name_str: String = "RICO" if pid == 1 else "VERO"
-		label.text = "%s: %.0f" % [name_str, scores.get(pid, 0.0)]

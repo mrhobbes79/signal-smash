@@ -1,18 +1,14 @@
 extends Control
 ## Loadout Locker — Equip vendor gear before fighting.
-## Warehouse-style UI. Each player picks equipment for 3 slots.
-## Press ENTER when both players ready to fight.
+## Each player picks equipment for 3 slots.
+## Continues when both players are ready.
 
-const BG := Color("#0F172A")
-const ACCENT := Color("#06B6D4")
-const WARN := Color("#F59E0B")
-const TEXT := Color("#E2E8F0")
-const GOOD := Color("#22C55E")
-const CRIT := Color("#EF4444")
+const UI = preload("res://scenes/ui/ui_kit.gd")
+
 const SLOT_COLORS := {
-	"radio": Color("#3B82F6"),
-	"antenna": Color("#F59E0B"),
-	"router": Color("#22C55E"),
+	"radio": Color("#6FA3FF"),
+	"antenna": Color("#FFB84D"),
+	"router": Color("#3DF58C"),
 }
 
 const EquipmentLoaderScript = preload("res://scripts/equipment/equipment_loader.gd")
@@ -46,11 +42,6 @@ func _ready() -> void:
 		# Add "None" option at beginning
 		_items_by_type[slot].insert(0, null)
 
-	var bg_rect := ColorRect.new()
-	bg_rect.color = BG
-	bg_rect.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(bg_rect)
-
 	_draw_node = _LoadoutDraw.new()
 	_draw_node.screen = self
 	_draw_node.set_anchors_preset(PRESET_FULL_RECT)
@@ -63,7 +54,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	InputManager.lone_pad_as_p1 = _p2_ready and not _p1_ready
 	_draw_node.queue_redraw()
+
+func _exit_tree() -> void:
+	InputManager.lone_pad_as_p1 = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed:
@@ -156,171 +151,78 @@ class _LoadoutDraw extends Control:
 	var screen: Node
 
 	func _draw() -> void:
-		if screen == null:
+		UI.background(self, screen._time)
+		UI.header(self, LocaleManager.t("LOADOUT_TITLE"))
+		_draw_player_panel(0, 36.0, GameMgr.get_p1(), screen._p1_slot_index, screen._p1_equipped, screen._p1_ready, screen._p1_item_index)
+		_draw_player_panel(1, 974.0, GameMgr.get_p2(), screen._p2_slot_index, screen._p2_equipped, screen._p2_ready, screen._p2_item_index)
+		UI.join_prompt(self, screen._time, screen._p1_ready, screen._p2_ready, "LOADOUT_READY_P2")
+		UI.footer(self, [[LocaleManager.t("LOADOUT_P1_KEYS"), UI.P1], [LocaleManager.t("LOADOUT_P2_KEYS"), UI.P2]])
+
+	func _draw_player_panel(player: int, x: float, character: Dictionary, active_slot: int, equipped: Dictionary,
+			is_ready: bool, item_indices: Dictionary) -> void:
+		var color: Color = [UI.P1, UI.P2][player]
+		var width: float = 884.0
+		UI.panel(self, Rect2(x, 128, width, 736), color)
+		UI.head(self, character["name"], Vector2(x + 92, 182), 44, color, player == 1)
+		UI.title(self, Vector2(x + 154, 198), "P%d %s" % [player + 1, character["name"]], 42, color, HORIZONTAL_ALIGNMENT_LEFT, 440)
+		if is_ready:
+			UI.title(self, Vector2(x + 600, 198), LocaleManager.t("SELECT_READY"), 42, UI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, 260)
+
+		for i in range(screen._slot_names.size()):
+			_draw_slot(player, Rect2(x + 26, 236 + i * 176, width - 40, 166), screen._slot_names[i], i == active_slot and not is_ready,
+				equipped, item_indices[screen._slot_names[i]])
+
+		# Total of the three slots
+		var totals: Dictionary = screen._get_total_stats(equipped)
+		UI.title(self, Vector2(x + 26, 834), LocaleManager.t("LOADOUT_TOTAL"), 28, UI.SUN)
+		_draw_stats(Vector2(x + 150, 834), {"RNG": totals["range"], "SPD": totals["speed"], "DEF": totals["stability"], "PWR": totals["power"]}, 24)
+
+	func _draw_stats(pos: Vector2, stats: Dictionary, size: int) -> void:
+		for stat in stats:
+			var value: int = stats[stat]
+			var string: String = "%s %+d" % [LocaleManager.t("STAT_" + stat), value]
+			UI.text(self, pos, string, size, UI.GOOD if value > 0 else (UI.BAD if value < 0 else UI.SOFT))
+			pos.x += ThemeDB.fallback_font.get_string_size(string, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x + 28.0
+
+	func _draw_slot(player: int, rect: Rect2, slot: String, is_active: bool, equipped: Dictionary, index: int) -> void:
+		var item: Equipment = equipped[slot]
+		var color: Color = SLOT_COLORS[slot]
+		draw_rect(rect, Color("#2B1650"))
+		draw_rect(rect, UI.SUN if is_active else Color(color, 0.5), false, 6.0 if is_active else 2.0)
+
+		# Icon
+		var icon := Rect2(rect.position + Vector2(14, 14), Vector2(138, 138))
+		draw_rect(icon, UI.INK)
+		var center: Vector2 = icon.get_center()
+		var icon_color: Color = item.color if item else Color(color, 0.25)
+		var icon_accent: Color = color if item else Color(color, 0.2)
+		match slot:
+			"radio": _draw_radio_icon(center.x, center.y, 138, icon_color, icon_accent)
+			"antenna": _draw_antenna_icon(center.x, center.y, 138, icon_color, icon_accent)
+			"router": _draw_router_icon(center.x, center.y, 138, icon_color, icon_accent)
+
+		var x: float = icon.end.x + 18
+		var width: float = rect.end.x - x - 16
+		var y: float = rect.position.y
+		UI.title(self, Vector2(x, y + 34), LocaleManager.t("SLOT_" + slot.to_upper()), 26, color)
+		var count: String = "◀ %d/%d ▶" % [index, screen._items_by_type[slot].size() - 1]
+		UI.text(self, Vector2(x, y + 34), count, 24, UI.SUN if is_active else UI.SOFT, HORIZONTAL_ALIGNMENT_RIGHT, width)
+		if item == null:
+			UI.text(self, Vector2(x, y + 78), LocaleManager.t("LOADOUT_EMPTY"), 28, UI.TEXT)
+			UI.text(self, Vector2(x, y + 116), LocaleManager.t("LOADOUT_BROWSE") % ["A/D", "←/→"][player], 24, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, width)
 			return
 
-		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-
-		# Header
-		draw_rect(Rect2(0, 0, s.x, 55), BG)
-		draw_string(font, Vector2(s.x / 2.0 - 120, 38), "LOADOUT LOCKER", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, ACCENT)
-		draw_rect(Rect2(0, 55, s.x, 2), Color(ACCENT, 0.3))
-
-		# P1 panel (left half)
-		var p1_data := GameMgr.get_p1()
-		_draw_player_panel(Vector2(15, 70), s.x / 2.0 - 25, s.y - 150, "P1 " + p1_data["name"], p1_data["color"],
-			screen._p1_slot_index, screen._p1_equipped, screen._p1_ready, screen._items_by_type, screen._p1_item_index)
-
-		# P2 panel (right half)
-		var p2_data := GameMgr.get_p2()
-		_draw_player_panel(Vector2(s.x / 2.0 + 10, 70), s.x / 2.0 - 25, s.y - 150, "P2 " + p2_data["name"], p2_data["color"],
-			screen._p2_slot_index, screen._p2_equipped, screen._p2_ready, screen._items_by_type, screen._p2_item_index)
-
-		# Bottom controls
-		var bottom_y := s.y - 65
-		draw_rect(Rect2(0, bottom_y, s.x, 65), BG)
-		draw_rect(Rect2(0, bottom_y, s.x, 1), Color(ACCENT, 0.3))
-		draw_string(font, Vector2(20, bottom_y + 25), "P1: W/S slot | A/D equip | SPACE ready", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#2563EB"))
-		draw_string(font, Vector2(20, bottom_y + 48), "P2: ↑/↓ slot | ←/→ equip | SHIFT ready", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#7C3AED"))
-		draw_string(font, Vector2(s.x - 200, bottom_y + 25), "ESC = Back", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(TEXT, 0.4))
-
-		if screen._p1_ready and screen._p2_ready:
-			var pulse: float = (sin(screen._time * 6.0) + 1.0) / 2.0
-			draw_string(font, Vector2(s.x / 2.0 - 50, bottom_y + 40), "FIGHT!", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(GOOD, 0.5 + pulse * 0.5))
-
-	func _draw_player_panel(pos: Vector2, width: float, height: float, title: String, color: Color,
-			active_slot: int, equipped: Dictionary, is_ready: bool, items_by_type: Dictionary, item_indices: Dictionary) -> void:
-		var font := ThemeDB.fallback_font
-		var slot_names: Array[String] = ["radio", "antenna", "router"]
-
-		# Panel border
-		draw_rect(Rect2(pos.x, pos.y, width, height), Color(BG, 0.95))
-		draw_rect(Rect2(pos.x, pos.y, width, height), color, false, 2.0)
-
-		# Title
-		draw_string(font, Vector2(pos.x + 15, pos.y + 35), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, color)
-		if is_ready:
-			draw_string(font, Vector2(pos.x + width - 110, pos.y + 35), "READY!", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, GOOD)
-
-		# Equipment slots
-		var slot_y: float = pos.y + 55
-		var slot_h: float = (height - 140) / 3.0
-		var icon_size: float = minf(slot_h - 16, 120)
-
-		for i in range(3):
-			var slot_name: String = slot_names[i]
-			var is_active: bool = i == active_slot and not is_ready
-			var slot_color: Color = SLOT_COLORS.get(slot_name, ACCENT)
-			var item = equipped.get(slot_name)
-
-			# Slot background
-			var slot_rect := Rect2(pos.x + 10, slot_y, width - 20, slot_h - 8)
-			draw_rect(slot_rect, Color(slot_color, 0.06))
-			if is_active:
-				draw_rect(slot_rect, Color(slot_color, 0.35), false, 3.0)
-				draw_string(font, Vector2(pos.x + 16, slot_y + 28), "▶", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, slot_color)
-
-			# ═══ EQUIPMENT ICON (BIG) ═══
-			var icon_x: float = pos.x + 20
-			var icon_y: float = slot_y + 6
-			var ic := icon_size
-			var item_color: Color = item.color if item != null else Color(slot_color, 0.2)
-			var icon_cx: float = icon_x + ic / 2.0
-			var icon_cy: float = icon_y + ic / 2.0
-
-			# Icon background box
-			draw_rect(Rect2(icon_x, icon_y, ic, ic), Color(0.08, 0.08, 0.12))
-			draw_rect(Rect2(icon_x, icon_y, ic, ic), Color(slot_color, 0.35), false, 2.0)
-
-			if item != null:
-				match slot_name:
-					"radio":
-						_draw_radio_icon(icon_cx, icon_cy, ic, item_color, slot_color)
-					"antenna":
-						_draw_antenna_icon(icon_cx, icon_cy, ic, item_color, slot_color)
-					"router":
-						_draw_router_icon(icon_cx, icon_cy, ic, item_color, slot_color)
-			else:
-				match slot_name:
-					"radio":
-						_draw_radio_icon(icon_cx, icon_cy, ic, Color(slot_color, 0.15), Color(slot_color, 0.1))
-					"antenna":
-						_draw_antenna_icon(icon_cx, icon_cy, ic, Color(slot_color, 0.15), Color(slot_color, 0.1))
-					"router":
-						_draw_router_icon(icon_cx, icon_cy, ic, Color(slot_color, 0.15), Color(slot_color, 0.1))
-
-			# ═══ TEXT INFO (offset right for icon) ═══
-			var text_x: float = icon_x + ic + 16
-			var text_w: float = width - ic - 60
-
-			# Slot label
-			draw_string(font, Vector2(text_x, slot_y + 26), slot_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 20, slot_color)
-
-			if item != null:
-				# Equipped item name (BIG)
-				draw_string(font, Vector2(text_x, slot_y + 52), "%s %s" % [item.vendor, item.model_name], HORIZONTAL_ALIGNMENT_LEFT, int(text_w), 20, TEXT)
-
-				# Stat bars (visual, bigger)
-				var bar_y: float = slot_y + 60
-				var bar_w: float = minf(text_w - 10, 200)
-				var bar_h: float = 12.0
-				var stats_arr := [
-					["RNG", item.stat_range, Color("#3B82F6")],
-					["SPD", item.stat_speed, Color("#22C55E")],
-					["DEF", item.stat_stability, Color("#F59E0B")],
-					["PWR", item.stat_power, Color("#EF4444")],
-				]
-				for stat in stats_arr:
-					var val: int = stat[1]
-					if val == 0:
-						continue
-					bar_y += 18
-					draw_string(font, Vector2(text_x, bar_y), stat[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(TEXT, 0.5))
-					draw_rect(Rect2(text_x + 38, bar_y - 10, bar_w, bar_h), Color(0.12, 0.12, 0.15))
-					var fill: float = clampf(absf(val) / 20.0, 0.05, 1.0) * bar_w
-					var bar_col: Color = stat[2] if val > 0 else CRIT
-					draw_rect(Rect2(text_x + 38, bar_y - 10, fill, bar_h), bar_col)
-					draw_string(font, Vector2(text_x + 42 + fill, bar_y), "%+d" % val, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, bar_col)
-
-				# Rarity badge
-				var rarity_color: Color = WARN if item.rarity == "rare" else Color(TEXT, 0.4)
-				draw_string(font, Vector2(pos.x + width - 100, slot_y + 26), "[%s]" % item.rarity.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, rarity_color)
-
-				# Special passive (if any)
-				if item.special_passive != "":
-					var sp_name: String = item.special_passive.replace("_", " ").to_upper()
-					var sp_y: float = slot_y + slot_h - 42
-					draw_string(font, Vector2(text_x, sp_y), "Q SPECIAL:", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, WARN)
-					draw_string(font, Vector2(text_x + 85, sp_y), sp_name, HORIZONTAL_ALIGNMENT_LEFT, int(text_w - 85), 13, Color(WARN, 0.8))
-
-				# Description
-				draw_string(font, Vector2(text_x, slot_y + slot_h - 22), item.description, HORIZONTAL_ALIGNMENT_LEFT, int(text_w), 14, Color(TEXT, 0.4))
-			else:
-				draw_string(font, Vector2(text_x, slot_y + 52), "< Empty >", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TEXT, 0.3))
-				draw_string(font, Vector2(text_x, slot_y + 76), "Browse with A/D or ←/→", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(TEXT, 0.2))
-
-			# Item counter
-			if is_active and slot_name in items_by_type:
-				var idx: int = item_indices.get(slot_name, 0)
-				var total: int = items_by_type[slot_name].size()
-				draw_string(font, Vector2(pos.x + width - 100, slot_y + 50), "%d / %d" % [idx, total - 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
-
-			slot_y += slot_h
-
-		# Total stat modifiers
-		var stats: Dictionary = screen._get_total_stats(equipped)
-		var stats_y: float = pos.y + height - 70
-		draw_rect(Rect2(pos.x + 10, stats_y, width - 20, 60), Color(ACCENT, 0.06))
-		draw_string(font, Vector2(pos.x + 15, stats_y + 22), "TOTAL MODIFIERS:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, ACCENT)
-
-		var stat_x: float = pos.x + 15
-		for stat_name in ["range", "speed", "stability", "power"]:
-			var val: int = stats[stat_name]
-			var stat_label: String = stat_name.substr(0, 3).to_upper()
-			var stat_col: Color = GOOD if val > 0 else (CRIT if val < 0 else Color(TEXT, 0.4))
-			draw_string(font, Vector2(stat_x, stats_y + 48), "%s: %+d" % [stat_label, val], HORIZONTAL_ALIGNMENT_LEFT, -1, 18, stat_col)
-			stat_x += (width - 30) / 4.0
+		UI.text(self, Vector2(x, y + 68), "%s %s   (%s)" % [item.vendor, item.model_name, LocaleManager.t("RARITY_" + item.rarity.to_upper())],
+			26, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, width)
+		var stats := {"RNG": item.stat_range, "SPD": item.stat_speed, "DEF": item.stat_stability, "PWR": item.stat_power}
+		for stat in stats.keys():
+			if stats[stat] == 0:
+				stats.erase(stat)
+		_draw_stats(Vector2(x, y + 98), stats, 24)
+		if item.special_passive != "":
+			UI.text(self, Vector2(x, y + 126), LocaleManager.t("LOADOUT_SPECIAL") % [["Q", "K"][player],
+				LocaleManager.t("SPECIAL_" + item.special_passive.to_upper())], 24, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, width)
+		UI.text(self, Vector2(x, y + 153), LocaleManager.t(item.description), 24, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, width)
 
 	## ═══════════ EQUIPMENT ICONS ═══════════
 

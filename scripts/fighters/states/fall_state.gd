@@ -8,8 +8,8 @@ func physics_update(delta: float) -> void:
 	fighter.read_input()
 
 	# Air movement
-	fighter.velocity.x = lerpf(fighter.velocity.x, fighter.input_direction.x * fighter.MOVE_SPEED, 0.1)
-	fighter.velocity.z = lerpf(fighter.velocity.z, fighter.input_direction.z * fighter.MOVE_SPEED, 0.1)
+	fighter.velocity.x = lerpf(fighter.velocity.x, fighter.input_direction.x * fighter.get_move_speed(), 0.1)
+	fighter.velocity.z = lerpf(fighter.velocity.z, fighter.input_direction.z * fighter.get_move_speed(), 0.1)
 
 	# Landed
 	if fighter.is_on_floor():

@@ -7,6 +7,7 @@ extends Node3D
 ## Teaches: RF alignment, dBm readings, azimuth/elevation
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const TARGET_AZIMUTH: float = 0.0    # Degrees — randomized on start
 const TARGET_ELEVATION: float = 0.0  # Degrees — randomized on start
@@ -26,6 +27,7 @@ var _player_elevation: Dictionary = {}  # { pid: float }
 var _player_dishes: Dictionary = {}     # { pid: Node3D }
 var _player_meters: Dictionary = {}     # { pid: Label3D }
 var _player_locked: Dictionary = {}     # { pid: bool }
+var _player_signal: Dictionary = {}     # { pid: float } — 0 to 1, for the bar
 var _player_beep_timer: Dictionary = {} # { pid: float }
 
 var _target_az: float = 0.0
@@ -60,6 +62,7 @@ func _start_game() -> void:
 
 	# Build scene
 	_build_environment()
+	_build_signal_bars()
 
 	for pid in _base.player_ids:
 		_player_azimuth[pid] = randf_range(-80.0, 80.0)
@@ -70,7 +73,7 @@ func _start_game() -> void:
 
 func _build_environment() -> void:
 	# Ground
-	var ground := ProceduralMesh.create_platform(20.0, 20.0, 0.2, Color("#1F2937"))
+	var ground := ProceduralMesh.create_platform(20.0, 20.0, 0.2, Color("#4B1C8C"))
 	ground.position.y = -0.1
 	add_child(ground)
 
@@ -98,11 +101,26 @@ func _build_environment() -> void:
 	var env_node := WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#0F172A")
+	env.background_color = Color("#2A0A5E")
 	env.ambient_light_color = Color("#06B6D4")
 	env.ambient_light_energy = 0.3
 	env_node.environment = env
 	add_child(env_node)
+
+func _build_signal_bars() -> void:
+	var canvas := CanvasLayer.new()
+	add_child(canvas)
+	var bars := Control.new()
+	bars.set_anchors_preset(Control.PRESET_FULL_RECT)
+	bars.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvas.add_child(bars)
+	bars.draw.connect(func() -> void:
+		for pid in _player_signal:
+			var x: float = 90.0 if pid == 1 else 1010.0
+			UI.card(bars, Rect2(x, 880, 820, 130), UI.player_color(pid))
+			UI.title(bars, Vector2(x + 30, 930), "%s %d%%" % [LocaleManager.t("FIGHT_SIGNAL").to_upper(), _player_signal[pid] * 100.0], 40, UI.TEXT)
+			UI.bar(bars, Rect2(x + 26, 948, 750, 40), _player_signal[pid], UI.GOOD if _player_locked[pid] else UI.SUN))
+	get_tree().process_frame.connect(bars.queue_redraw)
 
 func _build_player_dish(pid: int) -> void:
 	var x_offset: float = -3.5 if pid == 1 else 3.5
@@ -117,6 +135,7 @@ func _build_player_dish(pid: int) -> void:
 	dish.position = Vector3(x_offset, 2.2, 0.0)
 
 	var dish_mesh := ProceduralMesh.create_cone(0.6, 0.4, 8, Color("#E2E8F0"))
+	Surfaces.dress(dish_mesh, Color("#E2E8F0"), MeshKit.PLASTIC, 0.0, 0.4, 0.6)  # Self-lit: its color tells how good the signal is
 	dish_mesh.rotation_degrees.x = -90.0
 	dish.add_child(dish_mesh)
 
@@ -131,38 +150,25 @@ func _build_player_dish(pid: int) -> void:
 
 	# Signal meter label
 	var meter := Label3D.new()
-	meter.font_size = 32
+	meter.font = UI.display_font()
+	meter.font_size = 72
 	meter.position = Vector3(x_offset, 3.2, 0.0)
 	meter.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	meter.outline_size = 4
-	meter.outline_modulate = Color.BLACK
+	meter.outline_size = 22
+	meter.outline_modulate = UI.INK
 	add_child(meter)
 	_player_meters[pid] = meter
 
-	# Player label
 	var name_label := Label3D.new()
-	name_label.text = "P%d %s" % [pid, "RICO" if pid == 1 else "VERO"]
-	name_label.font_size = 28
-	name_label.position = Vector3(x_offset, 0.3, 1.5)
+	name_label.text = "P%d" % pid
+	name_label.font = UI.display_font()
+	name_label.font_size = 96
+	name_label.position = Vector3(x_offset, 0.4, 1.5)
 	name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	name_label.modulate = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-	name_label.outline_size = 3
-	name_label.outline_modulate = Color.BLACK
+	name_label.modulate = UI.player_color(pid)
+	name_label.outline_size = 26
+	name_label.outline_modulate = UI.INK
 	add_child(name_label)
-
-	# Instructions
-	var instr := Label3D.new()
-	if pid == 1:
-		instr.text = "A/D = Azimuth\nW/S = Elevation"
-	else:
-		instr.text = "←/→ = Azimuth\n↑/↓ = Elevation"
-	instr.font_size = 18
-	instr.position = Vector3(x_offset, 0.0, 1.5)
-	instr.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	instr.modulate = Color("#9CA3AF")
-	instr.outline_size = 2
-	instr.outline_modulate = Color.BLACK
-	add_child(instr)
 
 func _process(delta: float) -> void:
 	if not _base.is_running:
@@ -221,6 +227,7 @@ func _update_player(pid: int, delta: float) -> void:
 	# Check if locked
 	var is_locked: bool = total_error < LOCK_THRESHOLD
 	_player_locked[pid] = is_locked
+	_player_signal[pid] = 1.0 - error_ratio
 
 	# Score while locked
 	if is_locked:
@@ -237,12 +244,12 @@ func _update_player(pid: int, delta: float) -> void:
 	if meter:
 		meter.text = "%.0f dBm" % dbm
 		if is_locked:
-			meter.modulate = Color("#22C55E")
-			meter.text += " LOCKED!"
+			meter.modulate = UI.GOOD
+			meter.text += "\n%s" % LocaleManager.t("MG_LOCKED")
 		elif dbm > -55.0:
-			meter.modulate = Color("#F59E0B")
+			meter.modulate = UI.SUN
 		else:
-			meter.modulate = Color("#EF4444")
+			meter.modulate = UI.BAD
 
 	# Beep sound simulation (visual flash since no audio yet)
 	_player_beep_timer[pid] -= delta
@@ -252,11 +259,10 @@ func _update_player(pid: int, delta: float) -> void:
 		# Flash the dish color briefly
 		if dish and dish.get_child_count() > 0:
 			var dish_mesh: MeshInstance3D = dish.get_child(0) as MeshInstance3D
-			if dish_mesh and dish_mesh.material_override:
-				var mat: StandardMaterial3D = dish_mesh.material_override as StandardMaterial3D
+			if dish_mesh:
+				var tint := Color("#E2E8F0")
 				if is_locked:
-					mat.albedo_color = Color("#22C55E")
+					tint = Color("#22C55E")
 				elif dbm > -55.0:
-					mat.albedo_color = Color("#F59E0B")
-				else:
-					mat.albedo_color = Color("#E2E8F0")
+					tint = Color("#F59E0B")
+				dish_mesh.set_instance_shader_parameter("tint", tint)  # The material is shared

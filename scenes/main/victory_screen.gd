@@ -2,26 +2,26 @@ extends Control
 ## Victory Screen — Shown after a fight ends.
 ## Displays winner, SP/KT earned, phase progress, and options.
 
-const BG := Color("#0F172A")
-const ACCENT := Color("#06B6D4")
-const WARN := Color("#F59E0B")
-const TEXT := Color("#E2E8F0")
-const GOOD := Color("#22C55E")
-const CRIT := Color("#EF4444")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
+## The first one is the main button
+const OPTIONS: Array[Array] = [
+	["RESULT_REMATCH", "res://scenes/main/versus_card.tscn"],
+	["RESULT_CHANGE", "res://scenes/main/character_select.tscn"],
+	["RESULT_MENU", "res://scenes/main/main_menu.tscn"],
+]
+
+var _selected: int = 0
 var _time: float = 0.0
+var _frames: int = 0  # The first ones add a part each: the letters of all of them at once would freeze the screen
 var _draw_node: Control
 var _result: Dictionary = {}
 var _phase_before: int = 0
 var _phase_after: int = 0
 var _leveled_up: bool = false
+var _unlock_text: String = ""
 
 func _ready() -> void:
-	var bg_rect := ColorRect.new()
-	bg_rect.color = BG
-	bg_rect.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(bg_rect)
-
 	_draw_node = _VictoryDraw.new()
 	_draw_node.screen = self
 	_draw_node.set_anchors_preset(PRESET_FULL_RECT)
@@ -34,6 +34,7 @@ func _ready() -> void:
 		_phase_before = _result.get("phase_before", Progression.current_phase)
 		_phase_after = Progression.current_phase
 		_leveled_up = _phase_after > _phase_before
+		_unlock_text = Unlocks.check_unlocks_text()
 
 	if AudioManager:
 		if _result.get("won", false):
@@ -43,6 +44,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_frames += 1
 	_draw_node.queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -52,126 +54,109 @@ func _unhandled_input(event: InputEvent) -> void:
 		return  # Prevent accidental skip
 
 	match event.keycode:
+		KEY_UP, KEY_W, KEY_LEFT, KEY_A:
+			_selected = (_selected - 1 + OPTIONS.size()) % OPTIONS.size()
+			AudioManager.play_sfx("menu_move")
+		KEY_DOWN, KEY_S, KEY_RIGHT, KEY_D:
+			_selected = (_selected + 1) % OPTIONS.size()
+			AudioManager.play_sfx("menu_move")
 		KEY_ENTER, KEY_SPACE:
-			# Rematch — go back to character select
-			get_tree().change_scene_to_file("res://scenes/main/character_select.tscn")
+			AudioManager.play_sfx("menu_select")
+			get_tree().change_scene_to_file(OPTIONS[_selected][1])
 		KEY_ESCAPE:
-			# Main menu
 			get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
+
+## What the winner did in the fight, best first
+func _get_medals() -> Array[String]:
+	var won: bool = _result.get("won", false)
+	var stats: Dictionary = _result.get("stats", [{}, {}])[0 if won else 1]
+	var medals: Array[String] = []
+	if _result.get("perfect", false):
+		medals.append(LocaleManager.t("RESULT_PERFECT"))
+	medals.append(LocaleManager.t("MEDAL_SWEEP" if mini(_result.get("p1_rounds", 0), _result.get("p2_rounds", 0)) == 0 else "MEDAL_CLOSE"))
+	if stats.get("combos", 0) > 0:
+		medals.append(LocaleManager.t("MEDAL_COMBO") % stats["combos"])
+	medals.append(LocaleManager.t("MEDAL_HITS") % stats.get("hits", 0))
+	return medals.slice(0, 3)
 
 
 class _VictoryDraw extends Control:
 	var screen: Node
 
 	func _draw() -> void:
-		if screen == null:
-			return
-
 		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
 		var t: float = screen._time
 		var result: Dictionary = screen._result
+		var is_draw: bool = result.get("draw", false)
 		var won: bool = result.get("won", false)
-		var perfect: bool = result.get("perfect", false)
+		var winner: String = (GameMgr.get_p1() if won else GameMgr.get_p2())["name"]
+		var color: Color = UI.SUN if is_draw else (UI.P1 if won else UI.P2)
 
-		# ═══════════ HEADER ═══════════
-		var header_color: Color = GOOD if won else CRIT
-		var pulse: float = (sin(t * 3.0) + 1.0) / 2.0
+		UI.background(self, t)
 
-		# Round score
-		var p1r: int = result.get("p1_rounds", 0)
-		var p2r: int = result.get("p2_rounds", 0)
-		var round_text: String = "  [%d - %d]" % [p1r, p2r] if p1r + p2r > 0 else ""
-
-		if won:
-			draw_string(font, Vector2(s.x / 2.0 - 180, s.y * 0.12), "SIGNAL LOCKED!", HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color(header_color, 0.7 + pulse * 0.3))
-			if round_text:
-				draw_string(font, Vector2(s.x / 2.0 - 60, s.y * 0.18), round_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(ACCENT, 0.7))
-			if perfect:
-				draw_string(font, Vector2(s.x / 2.0 - 130, s.y * 0.22), "ZERO PACKET LOSS!", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(WARN, 0.5 + pulse * 0.5))
+		# Winner, or both on a draw
+		if is_draw:
+			UI.pose(self, GameMgr.get_p1()["name"], "attack", Vector2(270, 480), 470)
+			UI.pose(self, GameMgr.get_p2()["name"], "attack", Vector2(660, 700), 470, true)
 		else:
-			draw_string(font, Vector2(s.x / 2.0 - 160, s.y * 0.12), "LINK DOWN", HORIZONTAL_ALIGNMENT_LEFT, -1, 48, Color(header_color, 0.7 + pulse * 0.3))
-			if round_text:
-				draw_string(font, Vector2(s.x / 2.0 - 60, s.y * 0.18), round_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(ACCENT, 0.7))
-			draw_string(font, Vector2(s.x / 2.0 - 140, s.y * 0.22), "Signal lost. Retry?", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(TEXT, 0.5))
+			UI.pose(self, winner, "win", Vector2(460, 580 - absf(sin(t * 4.0)) * 30.0), 660)
 
-		# Divider
-		draw_rect(Rect2(s.x * 0.1, s.y * 0.22, s.x * 0.8, 2), Color(ACCENT, 0.3))
+		var banner := Rect2(-40, 40, s.x + 40, 150)
+		UI.panel(self, banner, color, UI.INK, 8.0)
+		UI.title(self, Vector2(60, 146), LocaleManager.t("RESULT_DRAW") if is_draw else LocaleManager.t("RESULT_WINS") % winner,
+			104, color, HORIZONTAL_ALIGNMENT_LEFT, 1300)
+		UI.title(self, Vector2(1400, 146), "%d - %d" % [result.get("p1_rounds", 0), result.get("p2_rounds", 0)], 104, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, 440)
 
-		# ═══════════ REWARDS ═══════════
-		var ry: float = s.y * 0.28
-		draw_string(font, Vector2(s.x * 0.15, ry), "REWARDS", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, ACCENT)
-		ry += 40
+		if screen._frames < 2:
+			return
+		_draw_result(Rect2(960, 226, 880, 596), result, is_draw)
+		if screen._frames < 3:
+			return
+		UI.button(self, Rect2(960, 838, 870, 84), LocaleManager.t(OPTIONS[0][0]), screen._selected == 0, t, 54)
+		for i in [1, 2]:
+			UI.button(self, Rect2(956 + (i - 1) * 440, 938, 420, 60), LocaleManager.t(OPTIONS[i][0]), screen._selected == i, t, 32)
+		if screen._unlock_text:
+			UI.panel(self, Rect2(60, 930, 830, 66), UI.INK, UI.SUN)
+			UI.ink_title(self, Vector2(90, 975), screen._unlock_text, 34, HORIZONTAL_ALIGNMENT_CENTER, 790)
+		UI.footer(self, [[LocaleManager.t("RESULT_KEYS"), UI.TEXT]])
 
-		# SP earned
-		var sp: int = result.get("sp_earned", 0)
-		draw_string(font, Vector2(s.x * 0.15, ry), "Signal Points:", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, TEXT)
-		draw_string(font, Vector2(s.x * 0.55, ry), "+%d SP" % sp, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, GOOD)
-		ry += 35
+	## Medals of the winner, and below what the saved profile gained. The profile is always P1's.
+	func _draw_result(rect: Rect2, result: Dictionary, is_draw: bool) -> void:
+		var won: bool = result.get("won", false)
+		var color: Color = UI.SUN if is_draw else (UI.P1 if won else UI.P2)
+		UI.panel(self, rect, color)
+		var x: float = rect.position.x + 56
+		var width: float = rect.size.x - 100
+		var y: float = rect.position.y
+		if is_draw:
+			UI.title(self, Vector2(x, y + 130), LocaleManager.t("RESULT_EVEN"), 44, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, width)
+		else:
+			UI.title(self, Vector2(x, y + 62), LocaleManager.t("RESULT_MEDALS") % (GameMgr.get_p1() if won else GameMgr.get_p2())["name"], 42, color, HORIZONTAL_ALIGNMENT_LEFT, width)
+			var medals: Array[String] = screen._get_medals()
+			for i in range(medals.size()):
+				var row: float = y + 122 + i * 60
+				draw_circle(Vector2(x + 20, row - 12), 22, UI.SUN)
+				UI.ink_title(self, Vector2(x + 6, row), "★", 32)
+				UI.title(self, Vector2(x + 60, row), medals[i], 36, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, width - 60)
 
-		# KT earned
-		var kt: int = result.get("kt_earned", 0)
-		if kt > 0:
-			draw_string(font, Vector2(s.x * 0.15, ry), "Knowledge Tokens:", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, TEXT)
-			draw_string(font, Vector2(s.x * 0.55, ry), "+%d KT" % kt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, WARN)
-			ry += 35
+		draw_line(Vector2(x, y + 276), Vector2(x + width, y + 276), UI.PINK, 4.0)
+		UI.title(self, Vector2(x, y + 324), LocaleManager.t("RESULT_PROFILE"), 30, UI.SUN, HORIZONTAL_ALIGNMENT_LEFT, width)
+		var gains: String = "+%d SP" % result.get("sp_earned", 0)
+		if result.get("kt_earned", 0) > 0:
+			gains += "   +%d KT" % result["kt_earned"]
+		UI.title(self, Vector2(x, y + 374), gains, 40, UI.GOOD)
+		UI.text(self, Vector2(x, y + 374), "%d SP   |   %d KT" % [Progression.signal_points, Progression.knowledge_tokens], 28, UI.SOFT, HORIZONTAL_ALIGNMENT_RIGHT, width)
 
-		# Totals
-		ry += 15
-		draw_rect(Rect2(s.x * 0.1, ry - 10, s.x * 0.8, 1), Color(ACCENT, 0.15))
-		ry += 10
-		draw_string(font, Vector2(s.x * 0.15, ry), "Total SP: %d" % Progression.signal_points, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TEXT, 0.5))
-		draw_string(font, Vector2(s.x * 0.5, ry), "Total KT: %d" % Progression.knowledge_tokens, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TEXT, 0.5))
-		ry += 25
-		draw_string(font, Vector2(s.x * 0.15, ry), "Wins: %d" % Progression.total_wins, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TEXT, 0.5))
-		draw_string(font, Vector2(s.x * 0.5, ry), "Fights: %d" % Progression.total_fights, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TEXT, 0.5))
-
-		# ═══════════ PHASE PROGRESS ═══════════
-		ry += 50
-		draw_rect(Rect2(s.x * 0.1, ry - 10, s.x * 0.8, 1), Color(ACCENT, 0.15))
-
-		var phase_color: Color = Progression.get_phase_color()
-		draw_string(font, Vector2(s.x * 0.15, ry + 10), "RANK:", HORIZONTAL_ALIGNMENT_LEFT, -1, 20, ACCENT)
-		draw_string(font, Vector2(s.x * 0.28, ry + 10), Progression.get_phase_name().to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 28, phase_color)
-
-		# Phase-up celebration
+		UI.text(self, Vector2(x, y + 430), "%s: %s" % [LocaleManager.t("RANK"), LocaleManager.t("RANK_%d" % Progression.current_phase)], 32, UI.TEXT)
 		if screen._leveled_up:
-			var lu_pulse: float = (sin(t * 5.0) + 1.0) / 2.0
-			draw_string(font, Vector2(s.x * 0.55, ry + 10), "RANK UP!", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color(WARN, 0.5 + lu_pulse * 0.5))
-
-		# Progress bar toward next phase
-		ry += 40
-		var progress: float = Progression.get_phase_progress()
-		var reqs := Progression.get_next_phase_requirements()
-
-		if not reqs.get("maxed", false):
-			draw_string(font, Vector2(s.x * 0.15, ry), "Next rank progress:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.4))
-			ry += 18
-
-			# Progress bar bg
-			var bar_x: float = s.x * 0.15
-			var bar_w: float = s.x * 0.7
-			var bar_h: float = 18.0
-			draw_rect(Rect2(bar_x, ry, bar_w, bar_h), Color(0.1, 0.1, 0.15))
-			# Progress bar fill
-			var fill_w: float = bar_w * clampf(progress, 0.0, 1.0)
-			draw_rect(Rect2(bar_x, ry, fill_w, bar_h), phase_color)
-			# Percentage
-			draw_string(font, Vector2(bar_x + bar_w + 10, ry + 14), "%d%%" % int(progress * 100), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, phase_color)
-
-			# Requirements
-			ry += 30
-			draw_string(font, Vector2(s.x * 0.15, ry), "Need: %d/%d SP | %d/%d KT | %d/%d Wins" % [
-				Progression.signal_points, reqs["sp"],
-				Progression.knowledge_tokens, reqs["kt"],
-				Progression.total_wins, reqs["wins"],
-			], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(TEXT, 0.35))
-		else:
-			draw_string(font, Vector2(s.x * 0.15, ry), "MAX RANK — LEYENDA", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(WARN, 0.7 + pulse * 0.3))
-
-		# ═══════════ BOTTOM CONTROLS ═══════════
-		var bottom_y: float = s.y - 80
-		draw_rect(Rect2(0, bottom_y, s.x, 80), BG)
-		draw_rect(Rect2(0, bottom_y, s.x, 1), Color(ACCENT, 0.3))
-		draw_string(font, Vector2(s.x / 2.0 - 180, bottom_y + 35), "ENTER = Rematch", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, GOOD)
-		draw_string(font, Vector2(s.x / 2.0 + 40, bottom_y + 35), "ESC = Menu", HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(TEXT, 0.4))
+			UI.title(self, Vector2(x, y + 430), LocaleManager.t("RESULT_RANK_UP"), 36, UI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, width)
+		var needs := Progression.get_next_phase_requirements()
+		if needs.get("maxed", false):
+			UI.text(self, Vector2(x, y + 484), LocaleManager.t("RESULT_MAX_RANK"), 30, UI.TEXT)
+			return
+		if not screen._leveled_up:
+			UI.text(self, Vector2(x, y + 430), LocaleManager.t("RESULT_NEXT_RANK") % LocaleManager.t("RANK_%d" % (Progression.current_phase + 1)), 28, UI.SOFT, HORIZONTAL_ALIGNMENT_RIGHT, width)
+		UI.bar(self, Rect2(x - 8, y + 456, width, 34), Progression.get_phase_progress(), UI.PINK)
+		UI.text(self, Vector2(x, y + 540), "%d/%d SP   |   %d/%d KT   |   %s" % [Progression.signal_points, needs["sp"],
+			Progression.knowledge_tokens, needs["kt"], LocaleManager.t("RESULT_WIN_COUNT") % [Progression.total_wins, needs["wins"]]],
+			28, UI.SOFT, HORIZONTAL_ALIGNMENT_LEFT, width)

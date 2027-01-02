@@ -1,12 +1,9 @@
 extends Control
 ## SIGNAL SMASH — Custom Company Crew Creator
-## NOC Dashboard aesthetic. Players create their own WISP company crew.
+## Players create their own WISP company crew.
 ## Enter company name, select color and emblem, preview and save.
 
-const BG := Color("#0F172A")
-const ACCENT := Color("#06B6D4")
-const WARN := Color("#F59E0B")
-const TEXT := Color("#E2E8F0")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 var _time: float = 0.0
 var _draw_node: Control
@@ -22,12 +19,6 @@ var _save_flash: float = 0.0
 const MAX_NAME_LEN: int = 20
 
 func _ready() -> void:
-	# Background color
-	var bg_rect := ColorRect.new()
-	bg_rect.color = BG
-	bg_rect.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(bg_rect)
-
 	# Custom draw layer
 	_draw_node = _CrewDraw.new()
 	_draw_node.creator = self
@@ -65,12 +56,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Text input mode — when typing company name, capture ALL letters first
 	if _active_field == 0:
 		match event.keycode:
-			KEY_UP, KEY_W:
+			KEY_UP:
 				_active_field = 2
 				if AudioManager:
 					AudioManager.play_sfx("menu_move")
 				return
-			KEY_DOWN, KEY_S:
+			KEY_DOWN:
 				_active_field = 1
 				if AudioManager:
 					AudioManager.play_sfx("menu_move")
@@ -88,7 +79,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_tree().change_scene_to_file("res://scenes/main/main_menu.tscn")
 				return
 			_:
-				# ALL other keys go to text input (including A and D!)
+				# ALL other keys go to text input (including WASD!)
 				_handle_text_input(event)
 				return
 
@@ -168,143 +159,61 @@ class _CrewDraw extends Control:
 	var creator: Node
 
 	func _draw() -> void:
-		if creator == null:
-			return
-
-		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
 		var t: float = creator._time
-		var crew_color: Color = creator._get_current_color()
-		var emblem_name: String = creator._get_current_emblem()
+		var color: Color = creator._get_current_color()
+		UI.background(self, t)
+		UI.header(self, LocaleManager.t("MENU_CREW"))
 
-		# ═══════════ TITLE ═══════════
-		var title_y: float = s.y * 0.08
-		var pulse: float = (sin(t * 2.0) + 1.0) / 2.0
-		draw_rect(Rect2(s.x * 0.15, title_y - 10, s.x * 0.7, 2), Color(ACCENT, 0.3 + pulse * 0.3))
-		draw_string(font, Vector2(s.x / 2.0 - 180, title_y + 20), "CREW CREATOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 48, ACCENT)
-		draw_string(font, Vector2(s.x / 2.0 - 180, title_y + 45), "Build your WISP company crew", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(TEXT, 0.5))
-		draw_rect(Rect2(s.x * 0.15, title_y + 55, s.x * 0.7, 2), Color(ACCENT, 0.3 + pulse * 0.3))
-
-		# ═══════════ FIELDS ═══════════
-		var field_start_y: float = s.y * 0.22
-		var field_height: float = 80.0
-		var field_x: float = s.x * 0.1
-		var field_w: float = s.x * 0.45
-
-		# --- Company Name ---
-		var name_y: float = field_start_y
-		var name_selected: bool = creator._active_field == 0
-		_draw_field_box(field_x, name_y, field_w, 60.0, name_selected, t)
-		draw_string(font, Vector2(field_x + 10, name_y + 18), "COMPANY NAME", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(WARN, 0.8))
-		var display_name: String = creator._company_name
-		if name_selected:
-			var cursor_visible: bool = fmod(t, 1.0) < 0.5
-			if cursor_visible:
-				display_name += "_"
-		if display_name.is_empty() and not name_selected:
-			display_name = "(enter name)"
-		var name_color: Color = ACCENT if name_selected else Color(TEXT, 0.6)
-		draw_string(font, Vector2(field_x + 10, name_y + 45), display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, name_color)
-
-		# --- Crew Color ---
-		var color_y: float = field_start_y + field_height
-		var color_selected: bool = creator._active_field == 1
-		_draw_field_box(field_x, color_y, field_w, 60.0, color_selected, t)
-		draw_string(font, Vector2(field_x + 10, color_y + 18), "CREW COLOR  (A/D to cycle)", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(WARN, 0.8))
-		# Color swatches
-		for i in range(GameMgr.CREW_COLORS.size()):
-			var swatch_x: float = field_x + 10 + i * 32.0
-			var swatch_y: float = color_y + 28
-			var swatch_col: Color = GameMgr.CREW_COLORS[i]
-			draw_rect(Rect2(swatch_x, swatch_y, 26, 22), swatch_col)
-			if i == creator._color_index:
-				draw_rect(Rect2(swatch_x - 2, swatch_y - 2, 30, 26), Color.WHITE, false, 2.0)
-				# Arrow above
-				draw_string(font, Vector2(swatch_x + 4, swatch_y - 4), "▼", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
-
-		# --- Emblem ---
-		var emblem_y: float = field_start_y + field_height * 2
-		var emblem_selected: bool = creator._active_field == 2
-		_draw_field_box(field_x, emblem_y, field_w, 60.0, emblem_selected, t)
-		draw_string(font, Vector2(field_x + 10, emblem_y + 18), "CREW EMBLEM  (A/D to cycle)", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(WARN, 0.8))
-		# Emblem icons as text
-		var emblem_symbols := ["●", "■", "▲", "★", "⌇", "〜", "◈", "⊤"]
-		for i in range(mini(emblem_symbols.size(), GameMgr.CREW_EMBLEMS.size())):
-			var emb_x: float = field_x + 10 + i * 50.0
-			var emb_y: float = emblem_y + 46
-			var emb_color: Color = Color.WHITE if i == creator._emblem_index else Color(TEXT, 0.4)
-			draw_string(font, Vector2(emb_x, emb_y), emblem_symbols[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 28, emb_color)
-			# Label below
-			draw_string(font, Vector2(emb_x - 4, emb_y + 16), GameMgr.CREW_EMBLEMS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 10, Color(TEXT, 0.3))
-			if i == creator._emblem_index:
-				draw_rect(Rect2(emb_x - 4, emb_y - 28, 40, 50), Color.WHITE, false, 2.0)
-
-		# ═══════════ PREVIEW CARD ═══════════
-		var card_x: float = s.x * 0.6
-		var card_y: float = s.y * 0.2
-		var card_w: float = s.x * 0.32
-		var card_h: float = 300.0
-
-		# Card background
-		draw_rect(Rect2(card_x, card_y, card_w, card_h), Color(0.05, 0.05, 0.1, 0.9))
-		draw_rect(Rect2(card_x, card_y, card_w, card_h), crew_color, false, 3.0)
-
-		# Card header band
-		draw_rect(Rect2(card_x, card_y, card_w, 40), Color(crew_color, 0.3))
-		draw_string(font, Vector2(card_x + 15, card_y + 28), "COMPANY CARD", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, crew_color)
-
-		# Company name on card
-		var card_name: String = creator._company_name if not creator._company_name.is_empty() else "YOUR COMPANY"
-		draw_string(font, Vector2(card_x + 15, card_y + 80), card_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color.WHITE)
-
-		# Emblem display (large)
-		var emblem_cx: float = card_x + card_w / 2.0
-		var emblem_cy: float = card_y + 160.0
-		var emblem_size: float = 40.0
-		_draw_emblem(emblem_cx, emblem_cy, emblem_size, emblem_name, crew_color)
-
-		# Emblem name label
-		draw_string(font, Vector2(emblem_cx - 40, emblem_cy + emblem_size + 20), emblem_name.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.5))
-
-		# Color swatch on card
-		draw_rect(Rect2(card_x + 15, card_y + card_h - 50, card_w - 30, 30), crew_color)
-		draw_string(font, Vector2(card_x + 20, card_y + card_h - 28), "CREW COLOR", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color.BLACK)
-
-		# ═══════════ SAVE STATUS ═══════════
-		if creator._save_flash > 0.0:
-			var flash_alpha: float = clampf(creator._save_flash, 0.0, 1.0)
-			draw_string(font, Vector2(s.x / 2.0 - 100, s.y * 0.82), "CREW SAVED!", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, Color(Color("#22C55E"), flash_alpha))
-
-		# ═══════════ BOTTOM INFO ═══════════
-		var bottom_y := s.y - 80
-		draw_rect(Rect2(0, bottom_y, s.x, 80), Color(BG, 0.9))
-		draw_rect(Rect2(0, bottom_y, s.x, 1), Color(ACCENT, 0.3))
-		draw_string(font, Vector2(20, bottom_y + 30), "↑↓ Field  |  A/D Cycle  |  Type Name  |  ENTER Save  |  ESC Back", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(TEXT, 0.4))
-		draw_string(font, Vector2(20, bottom_y + 55), "Custom Company Crews — SIGNAL SMASH", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(ACCENT, 0.4))
-
-		# ═══════════ DECORATIVE ═══════════
-		var scan_y: float = fmod(t * 100.0, s.y)
-		draw_rect(Rect2(0, scan_y, s.x, 1), Color(ACCENT, 0.05))
-		# Corner brackets
-		var bracket_size: float = 30.0
-		var m: float = 15.0
-		draw_line(Vector2(m, m), Vector2(m + bracket_size, m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, m), Vector2(m, m + bracket_size), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, m), Vector2(s.x - m - bracket_size, m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, m), Vector2(s.x - m, m + bracket_size), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, s.y - m), Vector2(m + bracket_size, s.y - m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(m, s.y - m), Vector2(m, s.y - m - bracket_size), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m - bracket_size, s.y - m), Color(ACCENT, 0.3), 2.0)
-		draw_line(Vector2(s.x - m, s.y - m), Vector2(s.x - m, s.y - m - bracket_size), Color(ACCENT, 0.3), 2.0)
-
-	func _draw_field_box(x: float, y: float, w: float, h: float, selected: bool, t: float) -> void:
-		draw_rect(Rect2(x, y, w, h), Color(0.05, 0.05, 0.1, 0.8))
-		if selected:
-			var sel_pulse: float = (sin(t * 4.0) + 1.0) / 2.0
-			draw_rect(Rect2(x, y, w, h), Color(ACCENT, 0.1 + sel_pulse * 0.1))
-			draw_rect(Rect2(x, y, w, h), ACCENT, false, 2.0)
+		# Name
+		var box := _draw_field(0, 140, 190, "CREW_NAME")
+		var typed: String = creator._company_name
+		if creator._active_field == 0 and fmod(t, 1.0) < 0.5:
+			typed += "_"
+		draw_rect(Rect2(box.position + Vector2(36, 78), Vector2(930, 84)), Color("#2B1650"))
+		if typed.is_empty():
+			UI.text(self, box.position + Vector2(56, 136), LocaleManager.t("CREW_TYPE"), 40, UI.SOFT)
 		else:
-			draw_rect(Rect2(x, y, w, h), Color(TEXT, 0.15), false, 1.0)
+			UI.title(self, box.position + Vector2(56, 138), typed, 52, UI.TEXT, HORIZONTAL_ALIGNMENT_LEFT, 890)
+
+		# Color
+		box = _draw_field(1, 356, 210, "CREW_COLOR")
+		for i in range(GameMgr.CREW_COLORS.size()):
+			var swatch := Rect2(box.position + Vector2(36 + i * 78, 90), Vector2(68, 86))
+			draw_rect(swatch, GameMgr.CREW_COLORS[i])
+			if i == creator._color_index:
+				draw_rect(swatch.grow(6), UI.TEXT, false, 7.0)
+
+		# Emblem
+		box = _draw_field(2, 592, 300, "CREW_EMBLEM")
+		for i in range(GameMgr.CREW_EMBLEMS.size()):
+			var cell := Rect2(box.position + Vector2(36 + i * 117, 86), Vector2(108, 108))
+			var is_chosen: bool = i == creator._emblem_index
+			draw_rect(cell, UI.SUN if is_chosen else Color("#2B1650"))
+			_draw_emblem(cell.get_center().x, cell.get_center().y, 32.0, GameMgr.CREW_EMBLEMS[i], UI.INK if is_chosen else UI.TEXT)
+		UI.title(self, box.position + Vector2(36, 260), LocaleManager.t("EMBLEM_" + creator._get_current_emblem().to_upper()), 38, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, 930)
+
+		# How it looks
+		var card := Rect2(1160, 140, 680, 752)
+		UI.panel(self, card, color, Color(UI.INK, 0.94), 10.0)
+		draw_circle(card.position + Vector2(350, 300), 216, UI.INK)
+		draw_circle(card.position + Vector2(350, 300), 204, color)
+		draw_circle(card.position + Vector2(350, 300), 176, UI.INK)
+		_draw_emblem(card.position.x + 350, card.position.y + 300, 104.0, creator._get_current_emblem(), color)
+		var crew_name: String = creator._company_name
+		UI.title(self, card.position + Vector2(40, 620), crew_name if crew_name else LocaleManager.t("CREW_YOURS"), 76, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 600)
+		draw_rect(Rect2(card.position + Vector2(50, 664), Vector2(580, 22)), color)
+
+		if creator._save_flash > 0.0:
+			UI.panel(self, Rect2(1190, 906, 600, 66), UI.INK, Color(UI.GOOD, clampf(creator._save_flash * 2.0, 0.0, 1.0)))
+			UI.ink_title(self, Vector2(1220, 953), LocaleManager.t("CREW_SAVED"), 40, HORIZONTAL_ALIGNMENT_CENTER, 550)
+		UI.footer(self, [[LocaleManager.t("CREW_KEYS"), UI.TEXT], [LocaleManager.t("CREW_PAD"), UI.SOFT]])
+
+	func _draw_field(index: int, y: float, height: float, label: String) -> Rect2:
+		var box := Rect2(60, y, 1004, height)
+		var is_active: bool = creator._active_field == index
+		UI.card(self, box, UI.SUN if is_active else Color(UI.PINK, 0.8))
+		UI.title(self, box.position + Vector2(36, 54), ("▶ " if is_active else "") + LocaleManager.t(label), 36, UI.SUN if is_active else UI.TEXT)
+		return box
 
 	func _draw_emblem(cx: float, cy: float, size: float, emblem: String, color: Color) -> void:
 		match emblem:

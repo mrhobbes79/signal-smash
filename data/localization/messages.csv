@@ -1,56 +1,35 @@
 keys,en,es,pt
 GAME_TITLE,SIGNAL SMASH,SIGNAL SMASH,SIGNAL SMASH
-GAME_SUBTITLE,The Connectathon // WISP Tournament,El Connectathon // Torneo WISP,O Connectathon // Torneio WISP
-MENU_TOURNAMENT,TOURNAMENT,TORNEO,TORNEIO
-MENU_CONFERENCE,CONFERENCE MODE,MODO CONFERENCIA,MODO CONFERÊNCIA
-MENU_MINIGAME,MINI-GAME,MINI-JUEGO,MINI-JOGO
-MENU_EDITOR,MINI-GAME EDITOR,EDITOR MINI-JUEGO,EDITOR MINI-JOGO
-MENU_ART_TEST,ART TEST,PRUEBA ARTE,TESTE ARTE
+GAME_SUBTITLE,Two crews. One signal.,Dos crews. Una señal.,Dois crews. Um sinal.
+MENU_CONFERENCE,CONFERENCE DEMO,DEMO DE CONFERENCIA,DEMO DE CONFERÊNCIA
+MENU_MINIGAME,MINI-GAMES,MINIJUEGOS,MINIJOGOS
+MENU_EDITOR,MINI-GAME EDITOR,EDITOR DE MINIJUEGOS,EDITOR DE MINIJOGOS
 MENU_NAV,Navigate,Navegar,Navegar
 MENU_SELECT,Select,Seleccionar,Selecionar
 MENU_QUIT,Quit,Salir,Sair
 MENU_BACK,Back,Atrás,Voltar
 MENU_COMMUNITY,For WISPA WISPMX & ABRINT Communities,Para las comunidades WISPA WISPMX y ABRINT,Para as comunidades WISPA WISPMX e ABRINT
-SELECT_TITLE,SELECT YOUR CREW,SELECCIONA TU CREW,SELECIONE SEU CREW
-SELECT_READY,READY!,LISTO!,PRONTO!
+SELECT_TITLE,SELECT YOUR FIGHTER,ELIGE A TU PELEADOR,ESCOLHA SEU LUTADOR
+SELECT_READY,READY!,¡LISTO!,PRONTO!
 SELECT_COMING_SOON,COMING SOON,PRÓXIMAMENTE,EM BREVE
-SELECT_P1_CONTROLS,P1: A/D select | SPACE ready,P1: A/D seleccionar | ESPACIO listo,P1: A/D selecionar | ESPAÇO pronto
-SELECT_P2_CONTROLS,P2: LEFT/RIGHT select | SHIFT ready,P2: IZQ/DER seleccionar | SHIFT listo,P2: ESQ/DIR selecionar | SHIFT pronto
-LOADOUT_TITLE,LOADOUT LOCKER,CASILLERO DE EQUIPO,ARMÁRIO DE EQUIPAMENTO
+LOADOUT_TITLE,GEAR LOCKER,CASILLERO DE EQUIPO,ARMÁRIO DE EQUIPAMENTO
 LOADOUT_EMPTY,Empty,Vacío,Vazio
-LOADOUT_TOTAL,TOTAL MODIFIERS,MODIFICADORES TOTALES,MODIFICADORES TOTAIS
-LOADOUT_P1,P1: W/S slot | A/D equip | SPACE ready,P1: W/S ranura | A/D equipar | ESPACIO listo,P1: W/S slot | A/D equipar | ESPAÇO pronto
-LOADOUT_P2,P2: UP/DOWN slot | LEFT/RIGHT equip | SHIFT ready,P2: ARRIBA/ABAJO ranura | IZQ/DER equipar | SHIFT listo,P2: CIMA/BAIXO slot | ESQ/DIR equipar | SHIFT pronto
+LOADOUT_TOTAL,TOTAL,TOTAL,TOTAL
 FIGHT_SIGNAL,Signal,Señal,Sinal
 FIGHT_DAMAGE,Damage,Daño,Dano
-FIGHT_STATE,State,Estado,Estado
-FIGHT_RESET,Reset fighters,Reiniciar peleadores,Reiniciar lutadores
-FIGHT_TAB_SPECTATOR,TAB = NOC Dashboard Spectator,TAB = Espectador Panel NOC,TAB = Espectador Painel NOC
-FIGHT_CONTROLS_P1,P1: WASD move | SPACE jump | J attack,P1: WASD mover | ESPACIO saltar | J atacar,P1: WASD mover | ESPAÇO pular | J atacar
-FIGHT_CONTROLS_P2,P2: Arrows move | Shift jump | Ctrl/L attack,P2: Flechas mover | Shift saltar | Ctrl/L atacar,P2: Setas mover | Shift pular | Ctrl/L atacar
-LINK_DOWN,LINK DOWN,ENLACE CAÍDO,LINK CAIU
-FULL_SIGNAL,FULL SIGNAL ACHIEVED,SEÑAL COMPLETA LOGRADA,SINAL COMPLETO ALCANÇADO
-FIVE_NINES,FIVE NINES!,CINCO NUEVES!,CINCO NOVES!
+FULL_SIGNAL,FULL SIGNAL!,¡SEÑAL COMPLETA!,SINAL COMPLETO!
 NOC_DASHBOARD,NOC DASHBOARD,PANEL NOC,PAINEL NOC
 NOC_UPTIME,UPTIME,TIEMPO ACTIVO,TEMPO ATIVO
-NOC_PKT_LOSS,PKT LOSS,PÉRDIDA PKT,PERDA PKT
-NOC_THROUGHPUT,THROUGHPUT,RENDIMIENTO,THROUGHPUT
+NOC_PKT_LOSS,PACKET LOSS,PAQUETES PERDIDOS,PACOTES PERDIDOS
+NOC_THROUGHPUT,THROUGHPUT,VELOCIDAD,VELOCIDADE
 NOC_LATENCY,LATENCY,LATENCIA,LATÊNCIA
 NOC_ROUND,ROUND,RONDA,RODADA
-CONF_PRESS_START,PRESS ENTER TO START TOURNAMENT,PRESIONA ENTER PARA INICIAR TORNEO,PRESSIONE ENTER PARA INICIAR TORNEIO
-CONF_BRACKET,4-PLAYER BRACKET,BRACKET 4 JUGADORES,CHAVE 4 JOGADORES
+CONF_PRESS_START,ENTER / A:  START THE DEMO,ENTER / A:  INICIAR LA DEMO,ENTER / A:  INICIAR A DEMO
+CONF_BRACKET,DEMO BRACKET,LLAVES DE LA DEMO,CHAVES DA DEMO
 CONF_SEMIFINAL,SEMIFINAL,SEMIFINAL,SEMIFINAL
 CONF_GRAND_FINAL,GRAND FINAL,GRAN FINAL,GRANDE FINAL
-CONF_CHAMPION,CONNECTATHON CHAMPION,CAMPEÓN DEL CONNECTATHON,CAMPEÃO DO CONNECTATHON
-CONF_NEW_TOURNAMENT,New Tournament,Nuevo Torneo,Novo Torneio
-MINI_ANTENNA,ANTENNA ALIGN-OFF,ALINEACIÓN DE ANTENA,ALINHAMENTO DE ANTENA
-MINI_ANTENNA_DESC,Align your dish antenna to the target signal,Alinea tu antena al objetivo,Alinhe sua antena ao alvo
-MINI_SPECTRUM,SPECTRUM SNIPER,FRANCOTIRADOR DE ESPECTRO,SNIPER DE ESPECTRO
-MINI_SPECTRUM_DESC,Find the cleanest channel in the spectrum,Encuentra el canal más limpio,Encontre o canal mais limpo
-MINI_CABLE,CABLE RUN,CARRERA DE CABLE,CORRIDA DE CABO
-MINI_CABLE_DESC,Route a cable through the maze,Rutea un cable por el laberinto,Roteie um cabo pelo labirinto
-MINI_LEARN,Learn,Aprende,Aprenda
-MINI_LOCKED,LOCKED!,FIJADO!,TRAVADO!
+CONF_CHAMPION,DEMO CHAMPION,CAMPEÓN DE LA DEMO,CAMPEÃO DA DEMO
+MINI_LEARN,You learn,Aprendes,Você aprende
 CHAR_RICO,RICO,RICO,RICO
 CHAR_RICO_ROLE,Cable Specialist,Especialista en Cable,Especialista em Cabo
 CHAR_RICO_PHRASE,Signal confirmed!,Señal confirmada!,Sinal confirmado!
@@ -67,3 +46,567 @@ SETTINGS_LANGUAGE,Language,Idioma,Idioma
 SETTINGS_ENGLISH,English,Inglés,Inglês
 SETTINGS_SPANISH,Español,Español,Espanhol
 SETTINGS_PORTUGUESE,Português,Portugués,Português
+MENU_VERSUS,VERSUS (2 PLAYERS),VERSUS (2 JUGADORES),VERSUS (2 JOGADORES)
+MENU_VERSUS_DESC,"Pick a character, gear and arena, then fight a friend","Elige personaje, equipo y arena, y pelea contra un amigo","Escolha personagem, equipamento e arena, e lute contra um amigo"
+MENU_CONFERENCE_DESC,Simulated fights for a booth screen: nobody plays,Peleas simuladas para la pantalla de un stand: nadie juega,Lutas simuladas para a tela de um estande: ninguém joga
+MENU_ACADEMY,ACADEMY,ACADEMIA,ACADEMIA
+MENU_ACADEMY_DESC,Practice the mini-games and check your records,Practica los minijuegos y revisa tus récords,Pratique os minijogos e veja seus recordes
+MENU_CAMPAIGN,CAMPAIGN,CAMPAÑA,CAMPANHA
+MENU_CAMPAIGN_DESC,The story of Don Aurelio in seven chapters,La historia de Don Aurelio en siete capítulos,A história de Don Aurelio em sete capítulos
+MENU_MINIGAME_DESC,Twelve quick challenges for two,Doce retos rápidos para dos,Doze desafios rápidos para dois
+MENU_CREW,CREATE YOUR CREW,CREA TU CREW,CRIE SEU CREW
+MENU_CREW_DESC,"Name, color and emblem of your crew","Nombre, color y emblema de tu crew","Nome, cor e emblema do seu crew"
+MENU_EDITOR_DESC,Build your own grid and test it,Arma tu propia cuadrícula y pruébala,Monte sua própria grade e teste
+RANK,RANK,RANGO,NÍVEL
+RANK_1,Rookie,Novato,Novato
+RANK_2,Technician,Técnico,Técnico
+RANK_3,Senior,Sénior,Sênior
+RANK_4,Engineer,Ingeniero,Engenheiro
+RANK_5,Legend,Leyenda,Lenda
+RECORD,Wins: %d   Losses: %d,Ganadas: %d   Perdidas: %d,Vitórias: %d   Derrotas: %d
+CONF_NOTE,Simulated fights: the results are random,Peleas simuladas: los resultados son al azar,Lutas simuladas: os resultados são aleatórios
+CONF_AGAIN,ENTER / A  Run again   |   ESC / B  Back to menu,ENTER / A  Repetir   |   ESC / B  Volver al menú,ENTER / A  Repetir   |   ESC / B  Voltar ao menu
+CONF_START_HELP,ENTER / A  Start   |   ESC / B  Back to menu,ENTER / A  Iniciar   |   ESC / B  Volver al menú,ENTER / A  Iniciar   |   ESC / B  Voltar ao menu
+CONF_WINS,%s WINS!,¡GANA %s!,%s VENCE!
+CONF_NEXT,"Next: %s, %s vs %s","Sigue: %s, %s vs %s","A seguir: %s, %s vs %s"
+CONF_SCORE,Score: %d,Puntos: %d,Pontos: %d
+HUD_KEYS,ESC / START  Pause   |   TAB  NOC panel,ESC / START  Pausa   |   TAB  Panel NOC,ESC / START  Pausa   |   TAB  Painel NOC
+HUD_COMBO_READY,FULL SIGNAL! PRESS %s,¡SEÑAL COMPLETA! PRESIONA %s,SINAL COMPLETO! APERTE %s
+CALLOUT_CRITICAL,SIGNAL CRITICAL!,¡SEÑAL CRÍTICA!,SINAL CRÍTICO!
+CALLOUT_1,MASSIVE SIGNAL DROP!,¡CAÍDA BRUTAL DE SEÑAL!,QUEDA BRUTAL DE SINAL!
+CALLOUT_2,CRITICAL INTERFERENCE!,¡INTERFERENCIA CRÍTICA!,INTERFERÊNCIA CRÍTICA!
+CALLOUT_3,WHAT A HIT!,¡QUÉ GOLPAZO!,QUE PANCADA!
+CALLOUT_4,BANDWIDTH CRUSHED!,¡ANCHO DE BANDA APLASTADO!,BANDA ESMAGADA!
+CALLOUT_5,PACKET STORM!,¡TORMENTA DE PAQUETES!,TEMPESTADE DE PACOTES!
+CALLOUT_6,SIGNAL SHREDDED!,¡SEÑAL HECHA TRIZAS!,SINAL EM PEDAÇOS!
+COMMENT_HIT_1,Ouch! {name} loses {damage}% of signal!,¡Auch! ¡{name} pierde {damage}% de señal!,Ai! {name} perde {damage}% de sinal!
+COMMENT_HIT_2,Direct hit on {name}! Clean as a new channel!,¡Golpe directo a {name}! ¡Limpio como canal nuevo!,Golpe direto em {name}! Limpo como canal novo!
+COMMENT_HIT_3,{name} drops {damage}% of the packets in one shot!,¡{name} tira {damage}% de los paquetes de un golpe!,{name} perde {damage}% dos pacotes de uma vez!
+COMMENT_HIT_4,{rival} is jamming {name}'s frequency!,¡{rival} le satura la frecuencia a {name}!,{rival} congestiona a frequência de {name}!
+COMMENT_HIT_5,{name} just got rebooted! {damage}% damage!,¡A {name} lo reiniciaron! ¡{damage}% de daño!,{name} foi reiniciado! {damage}% de dano!
+COMMENT_CRITICAL_1,{name} is hanging by one bar of signal!,¡A {name} le queda una rayita de señal!,{name} está com um pontinho de sinal!
+COMMENT_CRITICAL_2,One more hit and {name} goes offline!,¡Un golpe más y {name} se desconecta!,Mais um golpe e {name} fica offline!
+COMMENT_KO_1,{name} is offline! {rival} takes the round!,¡{name} fuera de línea! ¡{rival} se lleva la ronda!,{name} offline! {rival} leva a rodada!
+COMMENT_KO_2,Zero bars for {name}! {rival} dominates!,¡Cero rayitas para {name}! ¡Domina {rival}!,Zero sinal para {name}! {rival} domina!
+PAUSE_TITLE,PAUSE,PAUSA,PAUSA
+PAUSE_RESUME,RESUME,CONTINUAR,CONTINUAR
+PAUSE_CONTROLS,CONTROLS,CONTROLES,CONTROLES
+PAUSE_EXIT,EXIT TO MENU,SALIR AL MENÚ,SAIR PARA O MENU
+PAUSE_HELP,↑↓ Navigate   |   ENTER / A  Select   |   ESC / START  Resume,↑↓ Navegar   |   ENTER / A  Elegir   |   ESC / START  Continuar,↑↓ Navegar   |   ENTER / A  Escolher   |   ESC / START  Continuar
+PAUSE_BACK,ESC / B  Back   |   START  Resume,ESC / B  Atrás   |   START  Continuar,ESC / B  Voltar   |   START  Continuar
+ACTION_MOVE,Move,Moverse,Mover
+ACTION_JUMP,Jump (twice: double),Saltar (dos veces: doble),Pular (duas vezes: duplo)
+ACTION_ATTACK,Attack,Atacar,Atacar
+ACTION_SPECIAL,Special,Especial,Especial
+ACTION_COMBO,Full signal combo,Combo señal completa,Combo sinal completo
+ACTION_DROP,Drop through platform,Bajar de la plataforma,Descer da plataforma
+ACTION_PAUSE,Pause,Pausa,Pausa
+KEY_SPACE_NAME,SPACE,ESPACIO,ESPAÇO
+PAD_NAME,GAMEPAD,MANDO,CONTROLE
+PAD_STICK,Left stick,Stick izquierdo,Analógico esq.
+PAD_DOWN,D-pad ↓,Cruceta ↓,Direcional ↓
+COUNTDOWN_FIGHT,FIGHT!,¡PELEEN!,LUTEM!
+KO_WINS_ROUND,%s WINS THE ROUND!,¡%s GANA LA RONDA!,%s VENCE A RODADA!
+KO_WINS_MATCH,%s WINS THE FIGHT!,¡%s GANA LA PELEA!,%s VENCE A LUTA!
+KO_DOUBLE,DOUBLE KO!,¡DOBLE KO!,DUPLO KO!
+KO_DRAW_MATCH,DRAW!,¡EMPATE!,EMPATE!
+SELECT_P1_KEYS,P1:  A/D choose   |   SPACE ready,P1:  A/D elegir   |   ESPACIO listo,P1:  A/D escolher   |   ESPAÇO pronto
+SELECT_P2_KEYS,"P2:  ←/→ choose   |   SHIFT ready   |   ESC back   |   Gamepad: A ready, B back","P2:  ←/→ elegir   |   SHIFT listo   |   ESC atrás   |   Mando: A listo, B atrás","P2:  ←/→ escolher   |   SHIFT pronto   |   ESC voltar   |   Controle: A pronto, B voltar"
+SELECT_JOIN_P2,P2: PRESS %s TO JOIN,P2: PRESIONA %s PARA UNIRTE,P2: APERTE %s PARA ENTRAR
+SELECT_JOIN_P1,P1: PRESS %s WHEN READY,P1: PRESIONA %s CUANDO ESTÉS LISTO,P1: APERTE %s QUANDO ESTIVER PRONTO
+SELECT_LONE_PAD,GAMEPAD: NOW CHOOSE FOR P1 AND PRESS A,MANDO: AHORA ELIGE POR P1 Y PRESIONA A,CONTROLE: AGORA ESCOLHA PELO P1 E APERTE A
+LOADOUT_P1_KEYS,P1:  W/S slot   |   A/D gear   |   SPACE ready,P1:  W/S ranura   |   A/D equipo   |   ESPACIO listo,P1:  W/S espaço   |   A/D equipamento   |   ESPAÇO pronto
+LOADOUT_P2_KEYS,"P2:  ↑/↓ slot   |   ←/→ gear   |   SHIFT ready   |   ESC back   |   Gamepad: A ready, B back","P2:  ↑/↓ ranura   |   ←/→ equipo   |   SHIFT listo   |   ESC atrás   |   Mando: A listo, B atrás","P2:  ↑/↓ espaço   |   ←/→ equipamento   |   SHIFT pronto   |   ESC voltar   |   Controle: A pronto, B voltar"
+LOADOUT_BROWSE,Browse with %s,Busca con %s,Procure com %s
+LOADOUT_SPECIAL,SPECIAL (%s): %s,ESPECIAL (%s): %s,ESPECIAL (%s): %s
+SLOT_RADIO,RADIO,RADIO,RÁDIO
+SLOT_ANTENNA,ANTENNA,ANTENA,ANTENA
+SLOT_ROUTER,ROUTER,ROUTER,ROTEADOR
+RARITY_COMMON,Common,Común,Comum
+RARITY_RARE,Rare,Raro,Raro
+RARITY_LEGENDARY,Legendary,Legendario,Lendário
+STAT_SPD,SPEED,VELOCIDAD,VELOCIDADE
+STAT_PWR,POWER,FUERZA,FORÇA
+STAT_RNG,RANGE,ALCANCE,ALCANCE
+STAT_DEF,DEFENSE,DEFENSA,DEFESA
+SPECIAL_LONG_RANGE_BEAM,Long range beam,Haz de largo alcance,Feixe de longo alcance
+SPECIAL_MASSIVE_MIMO,Massive burst,Ráfaga masiva,Rajada massiva
+SPECIAL_STABLE_LINK,Stable link shield,Escudo de enlace estable,Escudo de link estável
+SPECIAL_GPS_SYNC,GPS sprint,Sprint GPS,Sprint GPS
+SPECIAL_BEAM_FOCUS,Focused beam,Haz concentrado,Feixe concentrado
+SPECIAL_EDGE_ROUTING,Signal recovery,Recupera señal,Recupera sinal
+SPECIAL_QUICK_LINK,Quick dash,Embestida rápida,Investida rápida
+SPECIAL_FAST_ROUTING,Untouchable rush,Carrera intocable,Corrida intocável
+GEAR_LONG_AP,Long-range access point with GPS sync,Punto de acceso de largo alcance con sincronía GPS,Ponto de acesso de longo alcance com sincronia GPS
+GEAR_HIGH_GAIN,High-gain integrated antenna,Antena integrada de alta ganancia,Antena integrada de alto ganho
+GEAR_INDOOR_ROUTER,Enterprise-grade indoor router,Router de interior de nivel empresarial,Roteador interno de nível empresarial
+GEAR_MIMO_SECTOR,MU-MIMO sector with 14 antenna elements,Sector MU-MIMO con 14 elementos de antena,Setor MU-MIMO com 14 elementos de antena
+GEAR_MULTIUSER_AP,Multi-user MIMO access point with GPS sync,Punto de acceso MIMO multiusuario con sincronía GPS,Ponto de acesso MIMO multiusuário com sincronia GPS
+GEAR_OMNI_BEAM,360-degree beamforming antenna,Antena de 360 grados que dirige el haz,Antena de 360 graus que direciona o feixe
+GEAR_DUAL_BAND_AP,Triple-chain dual-band AP,Punto de acceso doble banda de tres cadenas,Ponto de acesso banda dupla de três cadeias
+GEAR_DISH,30dBi parabolic dish antenna,Antena parabólica de 30 dBi,Antena parabólica de 30 dBi
+GEAR_CORE_ROUTER,Core router with 10G ports,Router central con puertos de 10G,Roteador central com portas de 10G
+GEAR_LTE_BASE,Compact LTE base station,Estación base LTE compacta,Estação base LTE compacta
+GEAR_LTE_CPE,High-power LTE CPE with integrated antenna,CPE LTE de alta potencia con antena integrada,CPE LTE de alta potência com antena integrada
+GEAR_BILLING_ROUTER,AAA and billing router platform,Plataforma de router con AAA y cobranza,Plataforma de roteador com AAA e cobrança
+GEAR_LIGHT_CPE,Lightweight high-speed CPE,CPE ligero de alta velocidad,CPE leve de alta velocidade
+GEAR_60GHZ,60 GHz point-to-point link,Enlace punto a punto de 60 GHz,Link ponto a ponto de 60 GHz
+GEAR_BUDGET_ROUTER,Budget-friendly gigabit router,Router gigabit económico,Roteador gigabit econômico
+ARENA_TITLE,SELECT ARENA,ELIGE LA ARENA,ESCOLHA A ARENA
+ARENA_HAZARD,HAZARD,PELIGRO,PERIGO
+HAZARD_ROTATING_ANTENNA,rotating antenna,antena giratoria,antena giratória
+ARENA_WEATHER,WEATHER,CLIMA,CLIMA
+WEATHER_0,NORMAL,NORMAL,NORMAL
+WEATHER_1,NIGHT,NOCHE,NOITE
+WEATHER_2,STORM,TORMENTA,TEMPESTADE
+ARENA_KEYS,Arrows  Choose   |   W/S  Weather   |   ENTER  Fight   |   R  Random   |   ESC  Back,Flechas  Elegir   |   W/S  Clima   |   ENTER  Pelear   |   R  Al azar   |   ESC  Atrás,Setas  Escolher   |   W/S  Clima   |   ENTER  Lutar   |   R  Aleatória   |   ESC  Voltar
+ARENA_PAD,Gamepad:  stick choose   |   LB / RB weather   |   A fight   |   B back,Mando:  stick elegir   |   LB / RB clima   |   A pelear   |   B atrás,Controle:  analógico escolher   |   LB / RB clima   |   A lutar   |   B voltar
+RESULT_WINS,%s WINS!,¡GANA %s!,%s VENCE!
+RESULT_DRAW,DRAW!,¡EMPATE!,EMPATE!
+RESULT_EVEN,Nobody gave up an inch of spectrum,Nadie cedió ni un canal,Ninguém cedeu um canal
+RESULT_PERFECT,ZERO PACKET LOSS!,¡CERO PAQUETES PERDIDOS!,ZERO PACOTES PERDIDOS!
+RESULT_RANK_UP,RANK UP!,¡SUBISTE DE RANGO!,SUBIU DE NÍVEL!
+RESULT_NEXT_RANK,Next rank: %s,Siguiente rango: %s,Próximo nível: %s
+RESULT_WIN_COUNT,Wins: %d/%d,Ganadas: %d/%d,Vitórias: %d/%d
+RESULT_MAX_RANK,Highest rank reached,Rango máximo alcanzado,Nível máximo alcançado
+RESULT_KEYS,Arrows / Stick  Choose   |   ENTER / A  Confirm   |   ESC / B  Menu,Flechas / Stick  Elegir   |   ENTER / A  Confirmar   |   ESC / B  Menú,Setas / Analógico  Escolher   |   ENTER / A  Confirmar   |   ESC / B  Menu
+UNLOCKED,UNLOCKED,DESBLOQUEASTE,DESBLOQUEADO
+TUTORIAL_TITLE,TRAINING,ENTRENAMIENTO,TREINO
+TUTORIAL_STEP,STEP %d OF %d,PASO %d DE %d,PASSO %d DE %d
+TUTORIAL_1_TITLE,"WELCOME, TECHNICIAN","BIENVENIDO, TÉCNICO","BEM-VINDO, TÉCNICO"
+TUTORIAL_1_TEXT,Your training starts now.,Tu entrenamiento empieza ahora.,Seu treino começa agora.
+TUTORIAL_3_TITLE,MOVE,MUÉVETE,MOVA-SE
+TUTORIAL_3_TEXT,Move around the arena. Try it!,Muévete por la arena. ¡Pruébalo!,Mova-se pela arena. Experimente!
+TUTORIAL_4_TITLE,JUMP,SALTA,PULE
+TUTORIAL_4_TEXT,Press again in the air for a double jump.,Presiona otra vez en el aire para un doble salto.,Aperte de novo no ar para um pulo duplo.
+TUTORIAL_5_TITLE,ATTACK,ATACA,ATAQUE
+TUTORIAL_5_TEXT,Every hit takes signal away from your rival.,Cada golpe le quita señal a tu rival.,Cada golpe tira sinal do seu rival.
+TUTORIAL_6_TITLE,SPECIAL,ESPECIAL,ESPECIAL
+TUTORIAL_6_TEXT,Each character and each piece of gear has its own.,Cada personaje y cada equipo tiene el suyo.,Cada personagem e cada equipamento tem o seu.
+TUTORIAL_7_TITLE,FULL SIGNAL COMBO,COMBO SEÑAL COMPLETA,COMBO SINAL COMPLETO
+TUTORIAL_7_TEXT,"Fight to fill the meter, then let it go!",Pelea para llenar el medidor ¡y suéltalo!,Lute para encher o medidor e solte!
+TUTORIAL_8_TITLE,YOU ARE READY!,¡ESTÁS LISTO!,VOCÊ ESTÁ PRONTO!
+TUTORIAL_8_TEXT,Choose %s in the menu and fight.,Elige %s en el menú y pelea.,Escolha %s no menu e lute.
+TUTORIAL_CONTINUE,ENTER / A  Continue,ENTER / A  Continuar,ENTER / A  Continuar
+TUTORIAL_TRY,Press any of these,Presiona cualquiera de estas,Aperte qualquer uma destas
+TUTORIAL_KEYS,ESC / B  Skip the training,ESC / B  Saltar el entrenamiento,ESC / B  Pular o treino
+COMBO_RICO,CABLE WHIP!,¡LATIGAZO DE CABLE!,CHICOTADA DE CABO!
+COMBO_VERO,INTERFERENCE BLAST!,¡ONDA DE INTERFERENCIA!,ONDA DE INTERFERÊNCIA!
+COMBO_AURELIO,TOWER SLAM!,¡TORRAZO!,TORRE NA CABEÇA!
+COMBO_MORXEL,PACKET SWARM!,¡ENJAMBRE DE PAQUETES!,ENXAME DE PACOTES!
+MINI_KEYS_ANTENNA_ALIGN_P1,A/D azimuth   |   W/S elevation,A/D azimut   |   W/S elevación,A/D azimute   |   W/S elevação
+MINI_KEYS_ANTENNA_ALIGN_P2,←/→ azimuth   |   ↑/↓ elevation,←/→ azimut   |   ↑/↓ elevación,←/→ azimute   |   ↑/↓ elevação
+MINI_KEYS_SPECTRUM_SNIPER_P1,A/D channel   |   hold J (X) to lock,A/D canal   |   mantén J (X) para fijar,A/D canal   |   segure J (X) para travar
+MINI_KEYS_SPECTRUM_SNIPER_P2,←/→ channel   |   hold L (X) to lock,←/→ canal   |   mantén L (X) para fijar,←/→ canal   |   segure L (X) para travar
+MINI_KEYS_CABLE_RUN_P1,WASD move   |   J (X) choose connector,WASD mover   |   J (X) elegir conector,WASD mover   |   J (X) escolher conector
+MINI_KEYS_CABLE_RUN_P2,↑↓←→ move   |   L (X) choose connector,↑↓←→ mover   |   L (X) elegir conector,↑↓←→ mover   |   L (X) escolher conector
+MINI_KEYS_TOWER_CLIMB_P1,J (X) climb   |   SPACE (A) secure,J (X) trepar   |   ESPACIO (A) asegurar,J (X) subir   |   ESPAÇO (A) prender
+MINI_KEYS_TOWER_CLIMB_P2,L (X) climb   |   SHIFT (A) secure,L (X) trepar   |   SHIFT (A) asegurar,L (X) subir   |   SHIFT (A) prender
+MINI_KEYS_PING_PONG_P1,W/S move the paddle,W/S mover la paleta,W/S mover a raquete
+MINI_KEYS_PING_PONG_P2,↑/↓ move the paddle,↑/↓ mover la paleta,↑/↓ mover a raquete
+MINI_KEYS_FIREWALL_FRENZY_P1,W/S lane   |   J (X) allow or block,W/S carril   |   J (X) permitir o bloquear,W/S faixa   |   J (X) permitir ou bloquear
+MINI_KEYS_FIREWALL_FRENZY_P2,↑/↓ lane   |   L (X) allow or block,↑/↓ carril   |   L (X) permitir o bloquear,↑/↓ faixa   |   L (X) permitir ou bloquear
+MINI_KEYS_IP_PUZZLE_P1,A/D number   |   W/S change   |   J (X) send,A/D número   |   W/S cambiar   |   J (X) enviar,A/D número   |   W/S mudar   |   J (X) enviar
+MINI_KEYS_IP_PUZZLE_P2,←/→ number   |   ↑/↓ change   |   L (X) send,←/→ número   |   ↑/↓ cambiar   |   L (X) enviar,←/→ número   |   ↑/↓ mudar   |   L (X) enviar
+MINI_KEYS_WEATHER_DODGE_P1,W/S transmit power,W/S potencia de transmisión,W/S potência de transmissão
+MINI_KEYS_WEATHER_DODGE_P2,↑/↓ transmit power,↑/↓ potencia de transmisión,↑/↓ potência de transmissão
+MINI_KEYS_BANDWIDTH_AUCTION_P1,W/S bid   |   J (X) lock the bid,W/S oferta   |   J (X) fijar la oferta,W/S oferta   |   J (X) fixar a oferta
+MINI_KEYS_BANDWIDTH_AUCTION_P2,↑/↓ bid   |   L (X) lock the bid,↑/↓ oferta   |   L (X) fijar la oferta,↑/↓ oferta   |   L (X) fixar a oferta
+MINI_KEYS_TROUBLESHOOTER_P1,W/S option   |   J (X) answer,W/S opción   |   J (X) responder,W/S opção   |   J (X) responder
+MINI_KEYS_TROUBLESHOOTER_P2,↑/↓ option   |   L (X) answer,↑/↓ opción   |   L (X) responder,↑/↓ opção   |   L (X) responder
+MINI_KEYS_WIFI7_CHANNELS_P1,A/D band   |   SPACE (A) route,A/D banda   |   ESPACIO (A) enrutar,A/D banda   |   ESPAÇO (A) rotear
+MINI_KEYS_WIFI7_CHANNELS_P2,←/→ band   |   SHIFT (A) route,←/→ banda   |   SHIFT (A) enrutar,←/→ banda   |   SHIFT (A) rotear
+MINI_KEYS_CBRS_DEPLOY_P1,A/D block   |   W/S bid   |   SPACE (A) act   |   J (X) mode,A/D bloque   |   W/S oferta   |   ESPACIO (A) actuar   |   J (X) modo,A/D bloco   |   W/S oferta   |   ESPAÇO (A) agir   |   J (X) modo
+MINI_KEYS_CBRS_DEPLOY_P2,←/→ block   |   ↑/↓ bid   |   SHIFT (A) act   |   L (X) mode,←/→ bloque   |   ↑/↓ oferta   |   SHIFT (A) actuar   |   L (X) modo,←/→ bloco   |   ↑/↓ oferta   |   SHIFT (A) agir   |   L (X) modo
+MINI_GRID_KEYS,Arrows / WASD  Navigate   |   ENTER  Play   |   ESC  Back,Flechas / WASD  Navegar   |   ENTER  Jugar   |   ESC  Atrás,Setas / WASD  Navegar   |   ENTER  Jogar   |   ESC  Voltar
+MINI_GRID_PAD,Gamepad:  A confirm   |   X action   |   B exit,Mando:  A confirmar   |   X acción   |   B salir,Controle:  A confirmar   |   X ação   |   B sair
+BOSS_LOST,LINK DOWN,ENLACE CAÍDO,LINK CAIU
+BOSS_LOST_NOTE,Antenna installed: %d%%,Antena instalada: %d%%,Antena instalada: %d%%
+BOSS_RETRY,ENTER / START  TRY AGAIN,ENTER / START  REINTENTAR,ENTER / START  TENTAR DE NOVO
+BOSS_EXIT,ESC / B  Back to the chapters,ESC / B  Volver a los capítulos,ESC / B  Voltar aos capítulos
+EDITOR_RACE,Reach the end!,¡Llega a la meta!,Chegue ao fim!
+EDITOR_COLLECT,Gather every item!,¡Junta todos los objetos!,Pegue todos os itens!
+EDITOR_NO_START,Set a start first (1),Pon primero un inicio (1),Coloque primeiro um início (1)
+EDITOR_NO_END,Set an end first (2),Pon primero una meta (2),Coloque primeiro um fim (2)
+EDITOR_NO_ITEMS,Place at least one item first (3),Pon primero al menos un objeto (3),Coloque primeiro pelo menos um item (3)
+EDITOR_WIN,YOU WIN! Back to editing,¡GANASTE! De vuelta a editar,VOCÊ VENCEU! De volta à edição
+EDITOR_PLAY_KEYS,PLAY TEST:  Arrows / WASD move   |   ESC back to editing,PRUEBA:  Flechas / WASD mover   |   ESC volver a editar,TESTE:  Setas / WASD mover   |   ESC voltar a editar
+RESULT_MEDALS,MEDALS OF %s,MEDALLAS DE %s,MEDALHAS DE %s
+MEDAL_SWEEP,"Clean sweep, no rounds lost",Barrida: ni una ronda perdida,Varrida: nenhuma rodada perdida
+MEDAL_CLOSE,Won in the last round,Ganó en la última ronda,Venceu na última rodada
+MEDAL_COMBO,Full signal combos: %d,Combos de señal completa: %d,Combos de sinal completo: %d
+MEDAL_HITS,Hits landed: %d,Golpes acertados: %d,Golpes acertados: %d
+RESULT_PROFILE,SAVED PROFILE (P1),PERFIL GUARDADO (P1),PERFIL SALVO (P1)
+RESULT_REMATCH,REMATCH,REVANCHA,REVANCHE
+RESULT_CHANGE,CHANGE FIGHTERS,CAMBIAR PELEADORES,TROCAR LUTADORES
+RESULT_MENU,MAIN MENU,MENÚ PRINCIPAL,MENU PRINCIPAL
+MINI_ANTENNA_ALIGN_NAME,ANTENNA ALIGN,ALINEA LA ANTENA,ALINHE A ANTENA
+MINI_ANTENNA_ALIGN_GOAL,"Move your antenna until the signal bar is full, and hold it there to score.",Mueve tu antena hasta llenar la barra de señal y mantenla ahí para sumar puntos.,Mova sua antena até encher a barra de sinal e segure ali para marcar pontos.
+MINI_ANTENNA_ALIGN_LEARN,"dBm, azimuth and elevation","dBm, azimut y elevación","dBm, azimute e elevação"
+MINI_SPECTRUM_SNIPER_NAME,SPECTRUM SNIPER,CAZA CANALES,CAÇA CANAIS
+MINI_SPECTRUM_SNIPER_GOAL,"Find the lowest bar, the clean channel, and hold to lock it before it changes.","Busca la barra más baja, el canal limpio, y mantén para fijarlo antes de que cambie.","Ache a barra mais baixa, o canal limpo, e segure para travar antes que mude."
+MINI_SPECTRUM_SNIPER_LEARN,noise and channel choice,ruido y elección de canal,ruído e escolha de canal
+MINI_CABLE_RUN_NAME,CABLE RUN,TIRA EL CABLE,PUXE O CABO
+MINI_CABLE_RUN_GOAL,"Take your cable from START to END without touching the red cells, then choose its connector.",Lleva tu cable del INICIO al FIN sin tocar las celdas rojas y elige su conector.,Leve seu cabo do INÍCIO ao FIM sem tocar as células vermelhas e escolha o conector.
+MINI_CABLE_RUN_LEARN,routes and connector types,rutas y tipos de conector,rotas e tipos de conector
+MINI_TOWER_CLIMB_NAME,TOWER CLIMB,SUBE LA TORRE,SUBA A TORRE
+MINI_TOWER_CLIMB_GOAL,Climb with rhythm to the top. Secure your harness at each mark or you will fall.,Trepa con ritmo hasta la cima. Asegura tu arnés en cada marca o te caes.,Suba com ritmo até o topo. Prenda o cinto em cada marca ou você cai.
+MINI_TOWER_CLIMB_LEARN,safety when working at heights,seguridad en trabajos de altura,segurança no trabalho em altura
+MINI_PING_PONG_NAME,PACKET PONG,PING PONG DE PAQUETES,PINGUE-PONGUE
+MINI_PING_PONG_GOAL,"Return the packet with your paddle. If your rival misses it, you score.","Regresa el paquete con tu paleta. Si a tu rival se le va, es punto tuyo.","Devolva o pacote com sua raquete. Se o rival perder, o ponto é seu."
+MINI_PING_PONG_LEARN,"routes, latency and timing","rutas, latencia y tiempos","rotas, latência e tempo"
+MINI_FIREWALL_FRENZY_NAME,FIREWALL FRENZY,LOCURA DE FIREWALL,FIREWALL MALUCO
+MINI_FIREWALL_FRENZY_GOAL,"Block the red packets with an X and let the green ones pass, lane by lane.","Bloquea los paquetes rojos con X y deja pasar los verdes, carril por carril.","Bloqueie os pacotes vermelhos com X e deixe passar os verdes, faixa por faixa."
+MINI_FIREWALL_FRENZY_LEARN,firewall rules,reglas de firewall,regras de firewall
+MINI_IP_PUZZLE_NAME,IP PUZZLE,ARMA LA IP,MONTE O IP
+MINI_IP_PUZZLE_GOAL,Copy the yellow address number by number and send it. Five and you are done.,Copia la dirección amarilla número por número y envíala. Son cinco.,Copie o endereço amarelo número por número e envie. São cinco.
+MINI_IP_PUZZLE_LEARN,IP addresses and masks,direcciones IP y máscaras,endereços IP e máscaras
+MINI_WEATHER_DODGE_NAME,BEAT THE WEATHER,VENCE AL CLIMA,VENÇA O CLIMA
+MINI_WEATHER_DODGE_GOAL,"When the storm reaches your antenna, move the power to the green zone to keep the link.","Cuando el clima llegue a tu antena, mueve la potencia a la zona verde para no perder el enlace.","Quando o clima chegar à sua antena, leve a potência à zona verde para não perder o link."
+MINI_WEATHER_DODGE_LEARN,rain fade and power,desvanecimiento y potencia,desvanecimento e potência
+MINI_BANDWIDTH_AUCTION_NAME,SPECTRUM AUCTION,SUBASTA DE ESPECTRO,LEILÃO DE ESPECTRO
+MINI_BANDWIDTH_AUCTION_GOAL,"Bid for each block. The highest bid takes it, but your money has to last eight rounds.","Ofrece por cada bloque. Gana la oferta más alta, pero tu dinero debe durar ocho rondas.","Dê lances por cada bloco. Vence o maior, mas seu dinheiro deve durar oito rodadas."
+MINI_BANDWIDTH_AUCTION_LEARN,licenses and costs,licencias y costos,licenças e custos
+MINI_TROUBLESHOOTER_NAME,TECH SUPPORT,SOPORTE TÉCNICO,SUPORTE TÉCNICO
+MINI_TROUBLESHOOTER_GOAL,"Read the complaint and the clues, and choose what is failing. Fast answers score more.","Lee la queja y las pistas, y elige qué está fallando. Responder rápido da más puntos.","Leia a queixa e as pistas, e escolha o que está falhando. Resposta rápida vale mais."
+MINI_TROUBLESHOOTER_LEARN,diagnosis of faults,diagnóstico de fallas,diagnóstico de falhas
+MINI_WIFI7_CHANNELS_NAME,THREE BANDS,TRES BANDAS,TRÊS BANDAS
+MINI_WIFI7_CHANNELS_GOAL,Traffic piles up: send it to a band with free space. A band that turns red loses packets.,El tráfico se acumula: mándalo a una banda con espacio. La que se pone roja pierde paquetes.,O tráfego se acumula: mande para uma banda com espaço. A que fica vermelha perde pacotes.
+MINI_WIFI7_CHANNELS_LEARN,WiFi 7 links in parallel,enlaces WiFi 7 en paralelo,links WiFi 7 em paralelo
+MINI_CBRS_DEPLOY_NAME,SHARED BAND,BANDA COMPARTIDA,BANDA COMPARTILHADA
+MINI_CBRS_DEPLOY_GOAL,"Bid for blocks, then change mode and place cells. The radar takes blocks that are not safe.","Compra bloques, cambia de modo y coloca celdas. El radar quita los que no están protegidos.","Compre blocos, troque de modo e instale células. O radar tira os que não estão protegidos."
+MINI_CBRS_DEPLOY_LEARN,shared and protected spectrum,espectro compartido y protegido,espectro compartilhado e protegido
+MINI_START,ENTER / A:  START,ENTER / A:  EMPEZAR,ENTER / A:  COMEÇAR
+MINI_BACK,ESC / B  Back to the mini-games   |   Gamepad: stick or D-pad to move,ESC / B  Volver a los minijuegos   |   Mando: stick o cruceta para mover,ESC / B  Voltar aos minijogos   |   Controle: analógico ou direcional para mover
+MG_SHIFTING,THE CHANNELS ARE ABOUT TO CHANGE!,¡LOS CANALES VAN A CAMBIAR!,OS CANAIS VÃO MUDAR!
+MG_START,START,INICIO,INÍCIO
+MG_END,END,FIN,FIM
+MG_WHICH_CONNECTOR,WHICH CONNECTOR?,¿QUÉ CONECTOR?,QUAL CONECTOR?
+MG_CORRECT,CORRECT!,¡CORRECTO!,CERTO!
+MG_WRONG,WRONG,INCORRECTO,ERRADO
+MG_IT_WAS,It was %s,Era %s,Era %s
+MG_SECURED,SECURED,ASEGURADO,PRESO
+MG_SECURE_HERE,SECURE HERE,ASEGURA AQUÍ,PRENDA AQUI
+MG_TOP,TOP,CIMA,TOPO
+MG_SLIP,YOU SLIPPED!,¡RESBALÓN!,ESCORREGOU!
+MG_ARRIVED,AT THE TOP!,¡EN LA CIMA!,NO TOPO!
+MG_RHYTHM,One press at a time: too fast and you slip,"Toque a toque: muy rápido, te resbalas","Um toque por vez: rápido demais, escorrega"
+MG_RALLY,RALLY,PELOTEO,TROCA
+MG_POINT,POINT P%d!,¡PUNTO P%d!,PONTO P%d!
+MG_BLOCKS,BLOCKS,BLOQUEA,BLOQUEIA
+MG_ALLOWS,ALLOWS,DEJA PASAR,DEIXA PASSAR
+MG_ALL_DONE,ALL DONE!,¡TODAS LISTAS!,TUDO PRONTO!
+MG_ADDRESS_N,Address %d of %d,Dirección %d de %d,Endereço %d de %d
+MG_HINT_HOME,Typical home network,Red típica de casa,Rede típica de casa
+MG_HINT_CLASS_A,"Private network, class A","Red privada, clase A","Rede privada, classe A"
+MG_HINT_CLASS_B,Gateway of a private class B network,Puerta de enlace de una red privada clase B,Gateway de uma rede privada classe B
+MG_HINT_MASK,Subnet with mask /25,Subred con máscara /25,Sub-rede com máscara /25
+MG_HINT_LAST,Last usable address of 10.0.0.0/8,Última dirección útil de 10.0.0.0/8,Último endereço útil de 10.0.0.0/8
+MG_RAIN,RAIN,LLUVIA,CHUVA
+MG_SNOW,SNOW,NIEVE,NEVE
+MG_SOLAR_FLARE,SOLAR FLARE,TORMENTA SOLAR,TEMPESTADE SOLAR
+MG_LINK_OF,P%d's ANTENNA,ANTENA P%d,ANTENA P%d
+MG_SCORING,SCORING,SUMA PUNTOS,MARCA PONTOS
+MG_NO_LINK,NO LINK,SIN ENLACE,SEM LINK
+MG_POWER,POWER,POTENCIA,POTÊNCIA
+MG_POWER_OK,"GOOD, HOLD IT THERE","BIEN, MANTENLA AHÍ","BOM, SEGURE AÍ"
+MG_POWER_UP,MORE POWER ▲,SUBE LA POTENCIA ▲,AUMENTE A POTÊNCIA ▲
+MG_POWER_DOWN,LESS POWER ▼,BAJA LA POTENCIA ▼,DIMINUA A POTÊNCIA ▼
+MG_AUCTION_OVER,AUCTION OVER!,¡FIN DE LA SUBASTA!,FIM DO LEILÃO!
+MG_LOT_N,Block %d of %d,Bloque %d de %d,Bloco %d de %d
+MG_WORTH,"WORTH, IN POINTS","VALE, EN PUNTOS","VALE, EM PONTOS"
+MG_SOLD,P%d takes it for $%d,P%d se lo lleva por $%d,P%d leva por $%d
+MG_UNSOLD,Nobody wins: tie or no bids,Nadie gana: empate o sin ofertas,Ninguém vence: empate ou sem lances
+MG_BUDGET,Money: $%d,Dinero: $%d,Dinheiro: $%d
+MG_BID_LOCKED,BID LOCKED,OFERTA FIJADA,LANCE FIXADO
+MG_BID_NOW,RAISE AND LOCK YOUR BID,SUBE Y FIJA TU OFERTA,AUMENTE E FIXE SEU LANCE
+MG_YOUR_LOTS,Your blocks:,Tus bloques:,Seus blocos:
+MG_CASES_CLOSED,ALL CASES CLOSED!,¡CASOS CERRADOS!,CASOS ENCERRADOS!
+MG_CASE_N,Case %d of %d,Caso %d de %d,Caso %d de %d
+MG_SPEED_BONUS,ANSWER NOW: +50,RESPONDE YA: +50,RESPONDA JÁ: +50
+MG_ANSWERED,ANSWER LOCKED,RESPUESTA FIJADA,RESPOSTA FIXADA
+MG_CHOOSE,CHOOSE AND CONFIRM,ELIGE Y CONFIRMA,ESCOLHA E CONFIRME
+MG_BAND,3.5 GHz BAND,BANDA DE 3.5 GHz,BANDA DE 3.5 GHz
+MG_BAND_LEGEND,Bid under $30: shared. From $30: safe from the radar,Menos de $30: compartido. Desde $30: a salvo del radar,Menos de $30: compartilhado. Desde $30: a salvo do radar
+MG_SAFE,safe,a salvo,a salvo
+MG_SHARED,shared,comp.,comp.
+MG_MODE_BID,MODE: BUY BLOCKS,MODO: COMPRAR,MODO: COMPRAR
+MG_MODE_DEPLOY,MODE: PLACE CELLS,MODO: COLOCAR CELDAS,MODO: INSTALAR CÉLULAS
+MG_BLOCK_N,Block %d,Bloque %d,Bloco %d
+MG_BID,Bid,Oferta,Lance
+MG_CELLS,Cells,Celdas,Células
+MG_DEPLOY_WAIT,Preparing the next cell,Preparando la siguiente celda,Preparando a próxima célula
+MG_DEPLOY_READY,Cell ready,Celda lista,Célula pronta
+MG_RADAR,RADAR DETECTED!,¡RADAR DETECTADO!,RADAR DETECTADO!
+MG_RADAR_NOTE,The shared blocks in red are lost,Se pierden los bloques compartidos en rojo,Os blocos compartilhados em vermelho se perdem
+MG_QUEUE,WAITING,EN ESPERA,NA FILA
+MG_ROUTED,Sent: %d   |   Lost: %d,Enviados: %d   |   Perdidos: %d,Enviados: %d   |   Perdidos: %d
+MG_LOCKED,LOCKED!,¡FIJADA!,TRAVADA!
+CASE_1_COMPLAINT,"The internet is very slow, pages take forever.","El internet va lentísimo, las páginas tardan años.","A internet está lentíssima, as páginas demoram muito."
+CASE_1_CLUE_1,Ping: 250 ms (normally 15 ms),Ping: 250 ms (lo normal es 15 ms),Ping: 250 ms (o normal é 15 ms)
+CASE_1_CLUE_2,Signal: -52 dBm (good),Señal: -52 dBm (buena),Sinal: -52 dBm (bom)
+CASE_1_CLUE_3,Errors: 0.1% (normal),Errores: 0.1% (normal),Erros: 0.1% (normal)
+CASE_1_OPTION_1,Congestion,Saturación,Congestionamento
+CASE_1_OPTION_2,Damaged cable,Cable dañado,Cabo danificado
+CASE_1_OPTION_3,Interference,Interferencia,Interferência
+CASE_1_OPTION_4,Alignment,Alineación,Alinhamento
+CASE_1_ANSWER,High ping with good signal: the network is overloaded,Ping alto con buena señal: la red está saturada,Ping alto com bom sinal: a rede está congestionada
+CASE_2_COMPLAINT,I have no connection. Nothing works at all.,No tengo nada de conexión. No jala nada.,Estou sem conexão. Nada funciona.
+CASE_2_CLUE_1,Ping: no answer,Ping: sin respuesta,Ping: sem resposta
+CASE_2_CLUE_2,Signal: none,Señal: ninguna,Sinal: nenhum
+CASE_2_CLUE_3,Errors: cannot be measured,Errores: no se puede medir,Erros: não dá para medir
+CASE_2_OPTION_1,Wrong channel,Canal equivocado,Canal errado
+CASE_2_OPTION_2,Unplugged cable,Cable desconectado,Cabo desconectado
+CASE_2_OPTION_3,Interference,Interferencia,Interferência
+CASE_2_OPTION_4,Congestion,Saturación,Congestionamento
+CASE_2_ANSWER,No signal at all: check the physical connection,Cero señal: revisa la conexión física,Zero sinal: verifique a conexão física
+CASE_3_COMPLAINT,It drops at random during the day and then comes back.,Se cae a ratos durante el día y luego regresa.,Cai de vez em quando durante o dia e depois volta.
+CASE_3_CLUE_1,"Ping: 12 ms, or no answer","Ping: 12 ms, o sin respuesta","Ping: 12 ms, ou sem resposta"
+CASE_3_CLUE_2,Signal: jumps between -55 and -78 dBm,Señal: brinca entre -55 y -78 dBm,Sinal: oscila entre -55 e -78 dBm
+CASE_3_CLUE_3,Errors: 8.5% (very high),Errores: 8.5% (muy alto),Erros: 8.5% (muito alto)
+CASE_3_OPTION_1,Congestion,Saturación,Congestionamento
+CASE_3_OPTION_2,Wrong firmware,Firmware equivocado,Firmware errado
+CASE_3_OPTION_3,Interference,Interferencia,Interferência
+CASE_3_OPTION_4,Wrong password,Contraseña incorrecta,Senha incorreta
+CASE_3_ANSWER,Random drops and a jumping signal: interference,Cortes a ratos y señal que brinca: interferencia,Quedas aleatórias e sinal oscilando: interferência
+CASE_4_COMPLAINT,I pay for 100 Mbps and I only get 20.,Pago 100 Mbps y solo me llegan 20.,Pago 100 Mbps e só recebo 20.
+CASE_4_CLUE_1,Ping: 8 ms (excellent),Ping: 8 ms (excelente),Ping: 8 ms (excelente)
+CASE_4_CLUE_2,Signal: -48 dBm (excellent),Señal: -48 dBm (excelente),Sinal: -48 dBm (excelente)
+CASE_4_CLUE_3,Channel width: 20 MHz (should be 80),Ancho de canal: 20 MHz (debería ser 80),Largura do canal: 20 MHz (deveria ser 80)
+CASE_4_OPTION_1,Damaged cable,Cable dañado,Cabo danificado
+CASE_4_OPTION_2,Alignment,Alineación,Alinhamento
+CASE_4_OPTION_3,Congestion,Saturación,Congestionamento
+CASE_4_OPTION_4,Narrow channel,Canal muy angosto,Canal estreito demais
+CASE_4_ANSWER,"Good signal, low speed: the channel is too narrow","Buena señal, poca velocidad: falta ancho de canal","Bom sinal, pouca velocidade: falta largura de canal"
+CASE_5_COMPLAINT,Calls break up and video freezes.,Las llamadas se cortan y el video se congela.,As chamadas falham e o vídeo trava.
+CASE_5_CLUE_1,Ping: 18 ms (good),Ping: 18 ms (bueno),Ping: 18 ms (bom)
+CASE_5_CLUE_2,Signal: -61 dBm (just enough),Señal: -61 dBm (apenas alcanza),Sinal: -61 dBm (no limite)
+CASE_5_CLUE_3,Packet loss: 4.2% (should be under 0.5%),Paquetes perdidos: 4.2% (debe ser menos de 0.5%),Pacotes perdidos: 4.2% (deve ser menos de 0.5%)
+CASE_5_OPTION_1,Alignment,Alineación,Alinhamento
+CASE_5_OPTION_2,Congestion,Saturación,Congestionamento
+CASE_5_OPTION_3,Wrong channel,Canal equivocado,Canal errado
+CASE_5_OPTION_4,Damaged cable,Cable dañado,Cabo danificado
+CASE_5_ANSWER,Weak signal and lost packets: align the antenna again,Señal justa y paquetes perdidos: hay que realinear la antena,Sinal fraco e pacotes perdidos: realinhe a antena
+ACADEMY_TRAINING,PRACTICE,PRÁCTICA,PRÁTICA
+ACADEMY_CREW,FIGHTERS,PELEADORES,LUTADORES
+ACADEMY_RECORDS,RECORDS,RÉCORDS,RECORDES
+ACADEMY_WORKSHOP,WORKSHOP,TALLER,OFICINA
+ACADEMY_BEST,Best: %d,Récord: %d,Recorde: %d
+ACADEMY_NEW,Not played yet,Sin jugar,Ainda não jogado
+ACADEMY_WORKSHOP_TEXT,"Radios, antennas and routers change your speed, power, range, defense and special.","Los radios, antenas y routers cambian tu velocidad, fuerza, alcance, defensa y especial.","Rádios, antenas e roteadores mudam sua velocidade, força, alcance, defesa e especial."
+ACADEMY_OPEN,ENTER / A:  OPEN,ENTER / A:  ABRIR,ENTER / A:  ABRIR
+ACADEMY_KEYS,←/→  Section   |   ↑/↓  Choose   |   ENTER  Open   |   ESC  Back,←/→  Sección   |   ↑/↓  Elegir   |   ENTER  Abrir   |   ESC  Atrás,←/→  Seção   |   ↑/↓  Escolher   |   ENTER  Abrir   |   ESC  Voltar
+ACADEMY_PAD,Gamepad:  stick move   |   A open   |   B back,Mando:  stick mover   |   A abrir   |   B atrás,Controle:  analógico mover   |   A abrir   |   B voltar
+RECORDS_WINS,Fights won,Peleas ganadas,Lutas vencidas
+RECORDS_LOSSES,Fights lost,Peleas perdidas,Lutas perdidas
+RECORDS_FIGHTS,Fights in total,Peleas en total,Lutas no total
+RECORDS_MINIGAMES,Mini-games played,Minijuegos jugados,Minijogos jogados
+RESULT_SP,Signal points (SP),Puntos de señal (SP),Pontos de sinal (SP)
+RESULT_KT,Knowledge tokens (KT),Fichas de conocimiento (KT),Fichas de conhecimento (KT)
+CAMPAIGN_TITLE,THE STORY OF DON AURELIO,LA HISTORIA DE DON AURELIO,A HISTÓRIA DE DON AURELIO
+CAMPAIGN_PROGRESS,%d of %d complete,%d de %d completos,%d de %d completos
+CAMPAIGN_KEYS,↑/↓ / Stick  Choose   |   ENTER / A  Play   |   ESC / B  Back,↑/↓ / Stick  Elegir   |   ENTER / A  Jugar   |   ESC / B  Atrás,↑/↓ / Analógico  Escolher   |   ENTER / A  Jogar   |   ESC / B  Voltar
+CHAPTER,CHAPTER,CAPÍTULO,CAPÍTULO
+CHAPTER_1_NAME,The first signal,La primera señal,O primeiro sinal
+CHAPTER_2_NAME,Radio waves,Ondas de radio,Ondas de rádio
+CHAPTER_3_NAME,Tower builder,Constructor de torres,Construtor de torres
+CHAPTER_4_NAME,The wireless revolution,La revolución inalámbrica,A revolução sem fio
+CHAPTER_5_NAME,The broadband wars,La guerra de la banda ancha,A guerra da banda larga
+CHAPTER_6_NAME,Pioneer of the towers,Pionero de las torres,Pioneiro das torres
+CHAPTER_7_NAME,5G and beyond,5G y lo que sigue,5G e além
+CHAPTER_1_DESC,The telegraph: tap to the rhythm of the wire.,El telégrafo: toca al ritmo del cable.,O telégrafo: toque no ritmo do fio.
+CHAPTER_2_DESC,AM radio: find the stations hidden in the noise.,Radio AM: encuentra las estaciones escondidas en el ruido.,Rádio AM: ache as estações escondidas no ruído.
+CHAPTER_3_DESC,Microwaves: join four cities with five towers.,Microondas: une cuatro ciudades con cinco torres.,Micro-ondas: una quatro cidades com cinco torres.
+CHAPTER_4_DESC,The first WiFi: prove what you know.,El primer WiFi: demuestra lo que sabes.,O primeiro WiFi: mostre o que você sabe.
+CHAPTER_5_DESC,"DSL, cable or wireless: share out your resources.","DSL, cable o inalámbrico: reparte tus recursos.","DSL, cabo ou sem fio: distribua seus recursos."
+CHAPTER_6_DESC,Your own network: align three antennas.,Tu propia red: alinea tres antenas.,Sua própria rede: alinhe três antenas.
+CHAPTER_7_DESC,Today: install the last antenna despite El Regulador.,Hoy: instala la última antena a pesar de El Regulador.,Hoje: instale a última antena apesar de El Regulador.
+CHAPTER_1_GOAL,Tap when each beat is inside the ring,Toca cuando cada pulso esté dentro del aro,Toque quando cada pulso estiver dentro do aro
+CHAPTER_2_GOAL,"Tune until the signal goes up, and lock five stations",Sintoniza hasta que suba la señal y fija cinco estaciones,Sintonize até o sinal subir e fixe cinco estações
+CHAPTER_3_GOAL,Place towers near the four cities and finish,Pon torres cerca de las cuatro ciudades y termina,Ponha torres perto das quatro cidades e termine
+CHAPTER_4_GOAL,Choose the right answer to five questions,Elige la respuesta correcta en cinco preguntas,Escolha a resposta certa em cinco perguntas
+CHAPTER_5_GOAL,Share ten tokens among three technologies,Reparte diez fichas entre tres tecnologías,Distribua dez fichas entre três tecnologias
+CHAPTER_6_GOAL,Turn each antenna to its blue mark,Gira cada antena hasta su marca azul,Gire cada antena até sua marca azul
+CHAPTER_7_GOAL,Hold to install and let go to dodge: each hit undoes your work,Mantén para instalar y suelta para esquivar: cada golpe deshace tu avance,Segure para instalar e solte para desviar: cada golpe desfaz seu avanço
+CHAPTER_1_KEYS,SPACE / A  Tap,ESPACIO / A  Tocar,ESPAÇO / A  Tocar
+CHAPTER_2_KEYS,A/D / Stick  Tune   |   ENTER / A  Lock the station,A/D / Stick  Sintonizar   |   ENTER / A  Fijar la estación,A/D / Analógico  Sintonizar   |   ENTER / A  Fixar a estação
+CHAPTER_3_KEYS,Arrows / Stick  Move   |   SPACE / A  Place   |   BACKSPACE / Y  Undo   |   TAB / X  Finish,Flechas / Stick  Mover   |   ESPACIO / A  Poner   |   RETROCESO / Y  Deshacer   |   TAB / X  Terminar,Setas / Analógico  Mover   |   ESPAÇO / A  Pôr   |   BACKSPACE / Y  Desfazer   |   TAB / X  Terminar
+CHAPTER_4_KEYS,↑/↓ / Stick  Choose   |   ENTER / A  Answer,↑/↓ / Stick  Elegir   |   ENTER / A  Responder,↑/↓ / Analógico  Escolher   |   ENTER / A  Responder
+CHAPTER_5_KEYS,↑/↓  Technology   |   ←/→  Remove or add   |   ENTER / A  Confirm,↑/↓  Tecnología   |   ←/→  Quitar o poner   |   ENTER / A  Confirmar,↑/↓  Tecnologia   |   ←/→  Tirar ou pôr   |   ENTER / A  Confirmar
+CHAPTER_6_KEYS,A/D / Stick  Turn   |   TAB / X  Another antenna,A/D / Stick  Girar   |   TAB / X  Otra antena,A/D / Analógico  Girar   |   TAB / X  Outra antena
+CHAPTER_7_KEYS,A/D / Stick  Dodge   |   Hold SPACE / A  Install,A/D / Stick  Esquivar   |   Mantén ESPACIO / A  Instalar,A/D / Analógico  Desviar   |   Segure ESPAÇO / A  Instalar
+CHAPTER_STATIONS,Stations,Estaciones,Estações
+CHAPTER_TIME,Time,Tiempo,Tempo
+CHAPTER_TOWERS,Towers left,Torres que quedan,Torres restantes
+CHAPTER_CITIES,Cities joined,Ciudades unidas,Cidades unidas
+CHAPTER_RIGHT,Right answers: %d,Aciertos: %d,Acertos: %d
+CHAPTER_DSL,DSL,DSL,DSL
+CHAPTER_CABLE,CABLE,CABLE,CABO
+CHAPTER_WIRELESS,WIRELESS,INALÁMBRICO,SEM FIO
+CHAPTER_TOKENS,Tokens left,Fichas que quedan,Fichas restantes
+CHAPTER_5_HINT,"Don Aurelio: ""The future has no wires""","Don Aurelio: ""El futuro no lleva cables""","Don Aurelio: ""O futuro não tem fios"""
+CHAPTER_DONE,CHAPTER COMPLETE!,¡CAPÍTULO COMPLETO!,CAPÍTULO COMPLETO!
+CHAPTER_SCORE,Score,Puntos,Pontos
+CHAPTER_ONCE,Only the first time you finish it,Solo la primera vez que lo terminas,Só na primeira vez que você termina
+CHAPTER_CONTINUE,ENTER / A:  CONTINUE,ENTER / A:  CONTINUAR,ENTER / A:  CONTINUAR
+STORY_KEYS,ENTER / A  Continue   |   ESC / B  Skip,ENTER / A  Continuar   |   ESC / B  Saltar,ENTER / A  Continuar   |   ESC / B  Pular
+STORY_NEXT,ENTER / A  Next question,ENTER / A  Siguiente pregunta,ENTER / A  Próxima pergunta
+BOSS_NAME,EL REGULADOR,EL REGULADOR,EL REGULADOR
+BOSS_INSTALLING,INSTALLING...,INSTALANDO...,INSTALANDO...
+BOSS_HITS,Hits taken: %d,Golpes recibidos: %d,Golpes recebidos: %d
+STORY_1_INTRO_1,In the early 1900s I was a young telegraph operator.,A principios de 1900 yo era un joven telegrafista.,No começo de 1900 eu era um jovem telegrafista.
+STORY_1_INTRO_2,The world talked in dots and dashes: Morse code.,El mundo hablaba con puntos y rayas: la clave Morse.,O mundo falava com pontos e traços: o código Morse.
+STORY_1_INTRO_3,Let me show you how it all began. Listen to the rhythm...,Te enseño cómo empezó todo. Escucha el ritmo...,Vou mostrar como tudo começou. Ouça o ritmo...
+STORY_1_OUTRO_1,The telegraph taught me patience. Every signal counts.,El telégrafo me enseñó paciencia. Cada señal cuenta.,O telégrafo me ensinou paciência. Cada sinal conta.
+STORY_1_OUTRO_2,And that was only the beginning...,Y eso fue apenas el principio...,E isso foi só o começo...
+STORY_2_INTRO_1,"By the 1920s, radio changed everything.","Para 1920, la radio lo cambió todo.","Em 1920, o rádio mudou tudo."
+STORY_2_INTRO_2,"Families sat around the receiver, looking for a voice in the static.",Las familias se juntaban frente al aparato a buscar una voz entre la estática.,As famílias se juntavam em volta do aparelho procurando uma voz na estática.
+STORY_2_INTRO_3,Find the stations hidden in the noise.,Encuentra las estaciones escondidas en el ruido.,Ache as estações escondidas no ruído.
+STORY_2_OUTRO_1,Radio showed me that the air belongs to everyone.,La radio me enseñó que el aire es de todos.,O rádio me mostrou que o ar é de todos.
+STORY_2_OUTRO_2,And that is a responsibility.,Y eso es una responsabilidad.,E isso é uma responsabilidade.
+STORY_3_INTRO_1,The 1960s brought microwaves: towers that joined cities far apart.,Los sesenta trajeron las microondas: torres que unían ciudades lejanas.,Os anos 60 trouxeram as micro-ondas: torres que uniam cidades distantes.
+STORY_3_INTRO_2,I helped to build some of those first chains.,Yo ayudé a levantar algunas de esas primeras cadenas.,Eu ajudei a levantar algumas dessas primeiras cadeias.
+STORY_3_INTRO_3,"Place your towers well. Money is short, but the cities must be joined.","Pon bien tus torres. Hay poco dinero, pero las ciudades deben unirse.","Ponha bem suas torres. O dinheiro é curto, mas as cidades devem se unir."
+STORY_3_OUTRO_1,Those towers are still standing. What is built well lasts for generations.,Esas torres siguen en pie. Lo bien hecho dura generaciones.,Essas torres continuam de pé. O que é bem feito dura gerações.
+STORY_3_OUTRO_2,Now the signal could go even further...,Ahora la señal podía llegar todavía más lejos...,Agora o sinal podia ir ainda mais longe...
+STORY_4_INTRO_1,The nineties... WiFi! The revolution came into our homes.,Los noventa... ¡WiFi! La revolución entró a nuestras casas.,Os anos 90... WiFi! A revolução entrou em nossas casas.
+STORY_4_INTRO_2,But setting up those first access points was the real challenge.,Pero configurar esos primeros puntos de acceso era el verdadero reto.,Mas configurar aqueles primeiros pontos de acesso era o verdadeiro desafio.
+STORY_4_INTRO_3,Show me what you know.,Demuéstrame lo que sabes.,Mostre o que você sabe.
+STORY_4_OUTRO_1,"WiFi gave everyone a connection. No wires, no limits.",El WiFi le dio conexión a todos. Sin cables y sin límites.,O WiFi deu conexão a todos. Sem fios e sem limites.
+STORY_4_OUTRO_2,But the best was yet to come.,Pero faltaba lo mejor.,Mas o melhor ainda estava por vir.
+STORY_5_INTRO_1,"The 2000s were a war: DSL, cable and wireless, all after speed.","Los dos mil fueron una guerra: DSL, cable e inalámbrico, todos por la velocidad.","Os anos 2000 foram uma guerra: DSL, cabo e sem fio, todos pela velocidade."
+STORY_5_INTRO_2,"With a small network, I had to be smarter than the big ones.","Con una red pequeña, yo tenía que ser más listo que los grandes.","Com uma rede pequena, eu tinha que ser mais esperto que os grandes."
+STORY_5_INTRO_3,Share out your resources wisely.,Reparte bien tus recursos.,Distribua bem seus recursos.
+STORY_5_OUTRO_1,The big ones had money. We had ingenuity.,"Los grandes tenían dinero. Nosotros, ingenio.","Os grandes tinham dinheiro. Nós, engenho."
+STORY_5_OUTRO_2,Wireless proved that a community network can compete.,Lo inalámbrico probó que una red de la comunidad puede competir.,O sem fio provou que uma rede da comunidade pode competir.
+STORY_6_INTRO_1,In the 2010s I built my own network.,En los dos mil diez levanté mi propia red.,Nos anos 2010 montei minha própria rede.
+STORY_6_INTRO_2,Climbing towers and aligning antennas in the wind and the rain...,Trepar torres y alinear antenas con viento y con lluvia...,Subir torres e alinhar antenas com vento e com chuva...
+STORY_6_INTRO_3,Align them well. Out here every dB counts.,Alinéalas bien. Aquí cada dB cuenta.,Alinhe bem. Aqui cada dB conta.
+STORY_6_OUTRO_1,Every antenna I aligned connected one more family.,Cada antena que alineé conectó a una familia más.,Cada antena que alinhei conectou mais uma família.
+STORY_6_OUTRO_2,That is what being a pioneer means.,Eso es ser pionero.,Isso é ser pioneiro.
+STORY_7_INTRO_1,"And now: 5G, fiber and... El Regulador.","Y ahora: 5G, fibra y... El Regulador.","E agora: 5G, fibra e... El Regulador."
+STORY_7_INTRO_2,"He wants to close the small networks. He says we are ""obsolete"".","Quiere cerrar las redes pequeñas. Dice que somos ""obsoletos"".","Ele quer fechar as redes pequenas. Diz que somos ""obsoletos""."
+STORY_7_INTRO_3,Dodge his paperwork while we install the last antenna. The town is counting on us!,Esquiva su papeleo mientras instalamos la última antena. ¡El pueblo cuenta con nosotros!,Desvie da papelada dele enquanto instalamos a última antena. O povo conta conosco!
+STORY_7_OUTRO_1,El Regulador could not stop us. The community is stronger.,El Regulador no pudo con nosotros. La comunidad es más fuerte.,El Regulador não conseguiu nos parar. A comunidade é mais forte.
+STORY_7_OUTRO_2,"From Morse to 5G, the signal never dies.","De la clave Morse al 5G, la señal nunca muere.","Do código Morse ao 5G, o sinal nunca morre."
+QUIZ_1,Usual default channel in 2.4 GHz WiFi?,¿Canal que suele venir de fábrica en WiFi de 2.4 GHz?,Canal que costuma vir de fábrica no WiFi de 2.4 GHz?
+QUIZ_1_A,Channel 1,Canal 1,Canal 1
+QUIZ_1_B,Channel 6,Canal 6,Canal 6
+QUIZ_1_C,Channel 11,Canal 11,Canal 11
+QUIZ_1_D,Channel 36,Canal 36,Canal 36
+QUIZ_2,What is the SSID?,¿Qué es el SSID?,O que é o SSID?
+QUIZ_2_A,The password of the network,La contraseña de la red,A senha da rede
+QUIZ_2_B,The name of the network,El nombre de la red,O nome da rede
+QUIZ_2_C,The speed of the network,La velocidad de la red,A velocidade da rede
+QUIZ_2_D,The brand of the router,La marca del router,A marca do roteador
+QUIZ_3,Which security is the strongest?,¿Cuál seguridad es la más fuerte?,Qual segurança é a mais forte?
+QUIZ_3_A,WEP,WEP,WEP
+QUIZ_3_B,WPA,WPA,WPA
+QUIZ_3_C,WPA2,WPA2,WPA2
+QUIZ_3_D,WPA3,WPA3,WPA3
+QUIZ_4,Speed of a typical 802.11ac router with 3 antennas?,¿Velocidad de un router 802.11ac típico de 3 antenas?,Velocidade de um roteador 802.11ac típico de 3 antenas?
+QUIZ_4_A,54 Mbps,54 Mbps,54 Mbps
+QUIZ_4_B,300 Mbps,300 Mbps,300 Mbps
+QUIZ_4_C,1.3 Gbps,1.3 Gbps,1.3 Gbps
+QUIZ_4_D,9.6 Gbps,9.6 Gbps,9.6 Gbps
+QUIZ_5,Channel width for a very long link with noise?,¿Ancho de canal para un enlace muy largo y con ruido?,Largura de canal para um link muito longo e com ruído?
+QUIZ_5_A,160 MHz,160 MHz,160 MHz
+QUIZ_5_B,20 MHz,20 MHz,20 MHz
+QUIZ_5_C,40 MHz,40 MHz,40 MHz
+QUIZ_5_D,80 MHz,80 MHz,80 MHz
+CREW_NAME,NAME,NOMBRE,NOME
+CREW_COLOR,COLOR,COLOR,COR
+CREW_EMBLEM,EMBLEM,EMBLEMA,EMBLEMA
+CREW_TYPE,Type a name,Escribe un nombre,Digite um nome
+CREW_YOURS,YOUR CREW,TU CREW,SEU CREW
+CREW_SAVED,CREW SAVED!,¡CREW GUARDADA!,CREW SALVO!
+CREW_KEYS,↑/↓  Field   |   A/D or ←/→  Change   |   ENTER  Save   |   ESC  Back,↑/↓  Campo   |   A/D o ←/→  Cambiar   |   ENTER  Guardar   |   ESC  Atrás,↑/↓  Campo   |   A/D ou ←/→  Mudar   |   ENTER  Salvar   |   ESC  Voltar
+CREW_PAD,Gamepad:  stick change   |   START save   |   B back   |   The name needs a keyboard,Mando:  stick cambiar   |   START guardar   |   B atrás   |   El nombre se escribe con teclado,Controle:  analógico mudar   |   START salvar   |   B voltar   |   O nome precisa de teclado
+EMBLEM_CIRCLE,Circle,Círculo,Círculo
+EMBLEM_SQUARE,Square,Cuadro,Quadrado
+EMBLEM_TRIANGLE,Triangle,Triángulo,Triângulo
+EMBLEM_STAR,Star,Estrella,Estrela
+EMBLEM_ANTENNA,Antenna,Antena,Antena
+EMBLEM_SIGNAL,Signal,Señal,Sinal
+EMBLEM_ROUTER,Router,Router,Roteador
+EMBLEM_TOWER,Tower,Torre,Torre
+EDITOR_TYPE,GOAL,META,OBJETIVO
+EDITOR_TOOL_WALL,Put or remove a wall,Poner o quitar pared,Pôr ou tirar parede
+EDITOR_TOOL_START,Start,Inicio,Início
+EDITOR_TOOL_END,End,Meta,Fim
+EDITOR_TOOL_ITEM,Item to collect,Objeto para juntar,Item para pegar
+EDITOR_TOOL_ERASE,Erase the cell,Borrar la celda,Apagar a célula
+EDITOR_TOOL_CLEAR,Erase everything,Borrar todo,Apagar tudo
+EDITOR_TOOL_TYPE,Change the goal,Cambiar la meta,Mudar o objetivo
+EDITOR_TOOL_SAVE,Save,Guardar,Salvar
+EDITOR_TOOL_LOAD,Open,Abrir,Abrir
+EDITOR_TOOL_TEST,Play it,Probarlo,Testar
+EDITOR_START_LETTER,S,I,I
+EDITOR_END_LETTER,E,M,F
+EDITOR_KEYS,Arrows / WASD  Move   |   H  Help   |   ESC  Back   |   This editor needs a keyboard,Flechas / WASD  Mover   |   H  Ayuda   |   ESC  Atrás   |   Este editor necesita teclado,Setas / WASD  Mover   |   H  Ajuda   |   ESC  Voltar   |   Este editor precisa de teclado
+EDITOR_TYPE_KEYS,←/→  Change   |   ENTER  Accept,←/→  Cambiar   |   ENTER  Aceptar,←/→  Mudar   |   ENTER  Aceitar
+EDITOR_FILE_KEYS,↑/↓  Choose   |   ENTER  Open   |   ESC  Cancel,↑/↓  Elegir   |   ENTER  Abrir   |   ESC  Cancelar,↑/↓  Escolher   |   ENTER  Abrir   |   ESC  Cancelar
+EDITOR_NO_FILES,Nothing saved yet,Todavía no guardas nada,Nada salvo ainda
+EDITOR_CLEARED,Grid cleared,Cuadrícula vacía,Grade vazia
+EDITOR_SAVED,Saved: %s,Guardado: %s,Salvo: %s
+EDITOR_LOADED,Opened: %s,Abierto: %s,Aberto: %s
+EDITOR_SAVE_ERROR,It could not be saved,No se pudo guardar,Não foi possível salvar
+EDITOR_LOAD_ERROR,It could not be opened,No se pudo abrir,Não foi possível abrir
+EDITOR_HELP,BUILD YOUR MINI-GAME,ARMA TU MINIJUEGO,MONTE SEU MINIJOGO
+EDITOR_HELP_KEYS,H  Close and start   |   ESC  Back to the menu,H  Cerrar y empezar   |   ESC  Volver al menú,H  Fechar e começar   |   ESC  Voltar ao menu
+EDITOR_HELP_1,Move over the grid and put walls with ENTER.,Muévete por la cuadrícula y pon paredes con ENTER.,Mova-se pela grade e ponha paredes com ENTER.
+EDITOR_HELP_2,"Mark where it starts (1) and where it ends (2), or put items (3).","Marca dónde empieza (1) y dónde termina (2), o pon objetos (3).","Marque onde começa (1) e onde termina (2), ou ponha itens (3)."
+EDITOR_HELP_3,"With T, choose the goal: reach the end or gather every item.",Con T eliges la meta: llegar al final o juntar todos los objetos.,"Com T, escolha o objetivo: chegar ao fim ou pegar todos os itens."
+EDITOR_HELP_4,Play it with F7 and save it with F5.,Pruébalo con F7 y guárdalo con F5.,Teste com F7 e salve com F5.
+TUTORIAL_2_TITLE,HOW TO WIN,CÓMO SE GANA,COMO VENCER
+TUTORIAL_2_TEXT,Leave your rival at 0% signal. Win 2 rounds.,Deja a tu rival en 0% de señal. Gana 2 rondas.,Deixe seu rival em 0% de sinal. Vença 2 rodadas.
+LOADOUT_READY_P2,P2: CHOOSE YOUR GEAR AND PRESS %s,P2: ELIGE TU EQUIPO Y PRESIONA %s,P2: ESCOLHA SEU EQUIPAMENTO E APERTE %s
+ARENA_ROOFTOP,Monterrey Rooftop,Azotea Monterrey,Terraço Monterrey
+ARENA_TOWER,Mexico City Tower,Torre CDMX,Torre CDMX
+ARENA_FAVELA,Rio Hillside,Favela de Río,Favela do Rio
+ARENA_DATA_CENTER,Dallas Data Center,Centro de Datos Dallas,Data Center Dallas
+ARENA_JUNGLE,Bogotá Jungle,Selva Bogotá,Selva Bogotá
+ARENA_PAMPA,Buenos Aires Pampas,Pampa Buenos Aires,Pampa Buenos Aires
+ARENA_BEACH,Miami Beach,Playa Miami,Praia Miami
+ARENA_EXPO_WISP,Expo WISP,Expo WISP,Expo WISP
+ARENA_GALA_WISP,Gala WISP,Gala WISP,Gala WISP
+ARENA_EXPO_MTY,Expo Monterrey,Expo Monterrey,Expo Monterrey
+ARENA_INDOOR,INDOORS: NO WEATHER,BAJO TECHO: SIN CLIMA,COBERTA: SEM CLIMA
+ARENA_FIGHT,ENTER / A:  FIGHT,ENTER / A:  PELEAR,ENTER / A:  LUTAR
+UNLOCK_DANCE_SIGNAL_LOCK,Locked signal dance,Baile de la señal fija,Dança do sinal travado
+UNLOCK_DANCE_FIVE_NINES,Five nines shuffle,Baile de los cinco nueves,Dança dos cinco noves
+UNLOCK_DANCE_PACKET_DROP,Lost packet drop,Caída del paquete,Queda do pacote
+UNLOCK_TITLE_ROOKIE_INSTALLER,Rookie installer,Instalador novato,Instalador novato
+UNLOCK_TITLE_SIGNAL_MASTER,Signal master,Maestro de la señal,Mestre do sinal
+UNLOCK_TITLE_LEYENDA,Living legend,Leyenda viviente,Lenda viva
+UNLOCK_UNIFORM_MONTERREY,Monterrey uniform,Uniforme Monterrey,Uniforme Monterrey
+UNLOCK_UNIFORM_CDMX,Mexico City uniform,Uniforme CDMX,Uniforme CDMX
+UNLOCK_UNIFORM_RIO,Rio uniform,Uniforme Río,Uniforme Rio
+UNLOCK_UNIFORM_MIAMI,Miami uniform,Uniforme Miami,Uniforme Miami
+UNLOCK_EMOTE_GG,Good game signal,Señal de buen juego,Sinal de bom jogo
+UNLOCK_EMOTE_PING,Low ping,Ping bajo,Ping baixo
+ATTRACT_PLAY,PRESS ANY BUTTON TO PLAY,PRESIONA CUALQUIER BOTÓN,APERTE QUALQUER BOTÃO
+MENU_OPTIONS,OPTIONS,OPCIONES,OPÇÕES
+MENU_OPTIONS_DESC,Graphics quality and reduced motion,Calidad gráfica y movimiento reducido,Qualidade gráfica e movimento reduzido
+OPT_TITLE,OPTIONS,OPCIONES,OPÇÕES
+OPT_QUALITY,Quality,Calidad,Qualidade
+OPT_QUALITY_HELP,Low runs better on laptops. High adds soft shadows and motion blur,Baja corre mejor en laptops. Alta agrega sombras suaves y desenfoque,Baixa roda melhor em notebooks. Alta adiciona sombras suaves e desfoque
+OPT_QUALITY_AUTO,Starts at medium and the game lowers it if the fight runs slowly,Empieza en media y el juego la baja si la pelea va lenta,Começa em média e o jogo a reduz se a luta ficar lenta
+QUALITY_AUTO,Auto,Automática,Automática
+QUALITY_0,Low,Baja,Baixa
+QUALITY_1,Medium,Media,Média
+QUALITY_2,High,Alta,Alta
+OPT_MOTION,Reduced motion,Movimiento reducido,Movimento reduzido
+OPT_MOTION_HELP,No blur or shake. The camera stays calm and impacts shine less,Sin desenfoque ni sacudidas. La cámara se queda tranquila y los golpes brillan menos,Sem desfoque nem tremores. A câmera fica calma e os golpes brilham menos
+OPT_COUNTER,Frame counter,Contador de cuadros,Contador de quadros
+OPT_COUNTER_HELP,Shows how fast the fight runs,Muestra qué tan rápido corre la pelea,Mostra a velocidade da luta
+OPT_ON,Yes,Sí,Sim
+OPT_OFF,No,No,Não
+OPT_FOOTER,↑↓ Navigate   |   ←→ Change   |   ESC / B  Back,↑↓ Navegar   |   ←→ Cambiar   |   ESC / B  Atrás,↑↓ Navegar   |   ←→ Mudar   |   ESC / B  Voltar
+OPT_LICENSES,Licenses,Licencias,Licenças
+OPT_LICENSES_FOOTER,↑↓ Scroll   |   PgUp / PgDn  LB / RB  Page   |   ESC / B  Back,↑↓ Desplazar   |   PgUp / PgDn  LB / RB  Página   |   ESC / B  Atrás,↑↓ Rolar   |   PgUp / PgDn  LB / RB  Página   |   ESC / B  Voltar
+LOADING,LOADING,CARGANDO,CARREGANDO
+LOADING_FIRST,The first fight takes longer: it prepares the graphics,La primera pelea tarda más: prepara los gráficos,A primeira luta demora mais: prepara os gráficos
+QUIT_ASK,LEAVE THE GAME?,¿SALIR DEL JUEGO?,SAIR DO JOGO?
+QUIT_NO,"NO, STAY","NO, SEGUIR","NÃO, FICAR"
+QUIT_YES,"YES, QUIT","SÍ, SALIR","SIM, SAIR"

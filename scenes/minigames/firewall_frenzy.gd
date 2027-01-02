@@ -6,6 +6,7 @@ extends Node3D
 ## Teaches: Firewall rules, packet filtering, threat assessment
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const LANES_PER_PLAYER: int = 4
 const TOTAL_LANES: int = 8
@@ -113,7 +114,7 @@ func _process_inputs(_delta: float) -> void:
 			_player_selected_lane[2] = mini(_player_selected_lane[2] + 1, LANES_PER_PLAYER - 1)
 			if AudioManager:
 				AudioManager.play_sfx("align_beep")
-		if _p2_just_pressed(KEY_L):
+		if _p2_just_pressed(KEY_L) or _p2_just_pressed(KEY_SHIFT):
 			var lane: int = LANES_PER_PLAYER + _player_selected_lane[2]
 			_firewall_state[lane] = not _firewall_state[lane]
 			if AudioManager:
@@ -200,109 +201,47 @@ var _draw_control: Control
 class _FirewallDraw extends Control:
 	var game: Node
 
-	func _process(_d: float) -> void:
+	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
+		var area := UI.play_area(self, true)
+		var field := Rect2(30, area.position.y + 20, area.size.x - 60, area.size.y - 40)
+		var lane_h: float = field.size.y / game.TOTAL_LANES
+		var wall_x: float = field.position.x + field.size.x * game.FIREWALL_X_PCT
 
-		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-
-		# Background
-		draw_rect(Rect2(0, 0, s.x, s.y), Color("#0F172A"))
-
-		# Title
-		draw_string(font, Vector2(s.x / 2.0 - 100, 30), "FIREWALL FRENZY", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color("#06B6D4"))
-
-		# Timer
-		var time_left: int = ceili(game._base.time_remaining)
-		var tc: Color = Color("#22C55E") if time_left > 15 else Color("#EF4444")
-		draw_string(font, Vector2(s.x - 80, 30), "%d" % time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, tc)
-
-		# Lane dimensions
-		var field_y: float = 55.0
-		var field_h: float = s.y - 130.0
-		var lane_h: float = field_h / game.TOTAL_LANES
-		var field_x: float = 40.0
-		var field_w: float = s.x - 80.0
-		var firewall_screen_x: float = field_x + field_w * game.FIREWALL_X_PCT
-
-		# Player zone labels
-		draw_string(font, Vector2(field_x, field_y - 5), "P1 ZONE (RICO)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#2563EB"))
-		draw_string(font, Vector2(field_x, field_y + lane_h * game.LANES_PER_PLAYER - 5), "P2 ZONE (VERO)", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#7C3AED"))
-
-		# Draw lanes
 		for i in range(game.TOTAL_LANES):
-			var ly: float = field_y + i * lane_h
-			var is_p1: bool = i < game.LANES_PER_PLAYER
-			var zone_color: Color = Color("#1E293B") if is_p1 else Color("#1A1A2E")
+			var pid: int = 1 if i < game.LANES_PER_PLAYER else 2
+			var color: Color = UI.player_color(pid)
+			var lane := Rect2(field.position.x, field.position.y + i * lane_h + 3, field.size.x, lane_h - 6)
+			var is_selected: bool = game._player_selected_lane[pid] == i % game.LANES_PER_PLAYER
+			var is_blocking: bool = game._firewall_state[i]
+			draw_rect(lane, Color(UI.INK, 0.85))
+			draw_rect(Rect2(lane.position, Vector2(12, lane.size.y)), color)
 
-			# Lane background
-			draw_rect(Rect2(field_x, ly, field_w, lane_h - 2), zone_color)
+			# The wall of the lane says what it does
+			var wall := Rect2(wall_x, lane.position.y, 250, lane.size.y)
+			draw_rect(wall, Color("#7A1230") if is_blocking else Color("#0B6B45"))
+			UI.title(self, wall.position + Vector2(16, lane_h / 2.0 + 10), LocaleManager.t("MG_BLOCKS" if is_blocking else "MG_ALLOWS"), 34, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 210)
+			if is_selected:
+				draw_rect(wall.grow(2), color, false, 8.0)
+				UI.title(self, Vector2(wall.end.x + 16, wall.position.y + lane_h / 2.0 + 14), "◀ P%d" % pid, 40, color)
 
-			# Lane number
-			draw_string(font, Vector2(field_x + 5, ly + lane_h / 2.0 + 5), "L%d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#6B7280"))
-
-			# Firewall indicator on this lane
-			var fw_color: Color
-			if game._firewall_state[i]:
-				fw_color = Color("#EF4444", 0.6)  # Red = blocking
-			else:
-				fw_color = Color("#22C55E", 0.4)  # Green = allowing
-			draw_rect(Rect2(firewall_screen_x - 3, ly, 6, lane_h - 2), fw_color)
-
-			# Selection indicator
-			var owner_pid: int = 1 if is_p1 else 2
-			var relative_lane: int = i if is_p1 else i - game.LANES_PER_PLAYER
-			if owner_pid in game._player_selected_lane:
-				if game._player_selected_lane[owner_pid] == relative_lane:
-					var sel_color: Color = Color("#2563EB") if is_p1 else Color("#7C3AED")
-					draw_rect(Rect2(firewall_screen_x - 8, ly, 16, lane_h - 2), sel_color, false, 2.0)
-					# Toggle label
-					var state_text: String = "BLOCK" if game._firewall_state[i] else "ALLOW"
-					draw_string(font, Vector2(firewall_screen_x + 12, ly + lane_h / 2.0 + 5), state_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, sel_color)
-
-		# Firewall vertical line
-		draw_line(Vector2(firewall_screen_x, field_y), Vector2(firewall_screen_x, field_y + field_h), Color("#F59E0B"), 2.0)
-		draw_string(font, Vector2(firewall_screen_x - 30, field_y + field_h + 15), "FIREWALL", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#F59E0B"))
-
-		# Divider between P1 and P2 zones
-		var div_y: float = field_y + game.LANES_PER_PLAYER * lane_h
-		draw_line(Vector2(field_x, div_y), Vector2(field_x + field_w, div_y), Color("#4B5563"), 2.0)
-
-		# Draw packets
-		for pkt in game._packets:
-			if not pkt["active"]:
-				continue
-			var lane: int = pkt["lane"]
-			var ly: float = field_y + lane * lane_h
-			var px: float = field_x + pkt["x"] * field_w
-			var pkt_size: float = lane_h * 0.5
-			var pkt_color: Color = Color("#EF4444") if pkt["is_bad"] else Color("#22C55E")
-
-			# Packet rectangle
-			draw_rect(Rect2(px - pkt_size / 2.0, ly + (lane_h - pkt_size) / 2.0, pkt_size, pkt_size), pkt_color)
-
-			# Label inside packet
-			var label: String = "BAD" if pkt["is_bad"] else "OK"
-			draw_string(font, Vector2(px - 8, ly + lane_h / 2.0 + 4), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, Color.WHITE)
-
-		# Scores
-		for pid in game._base.player_ids:
-			var score: float = game._base.scores.get(pid, 0.0)
-			var name_str: String = "RICO" if pid == 1 else "VERO"
-			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var sx: float = 40 if pid == 1 else s.x - 200
-			draw_string(font, Vector2(sx, s.y - 20), "%s: %.0f pts" % [name_str, score], HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
-
-		# Legend
-		draw_rect(Rect2(s.x / 2.0 - 80, s.y - 35, 12, 12), Color("#22C55E"))
-		draw_string(font, Vector2(s.x / 2.0 - 65, s.y - 25), "GOOD", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#22C55E"))
-		draw_rect(Rect2(s.x / 2.0 + 10, s.y - 35, 12, 12), Color("#EF4444"))
-		draw_string(font, Vector2(s.x / 2.0 + 25, s.y - 25), "BAD", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#EF4444"))
-
-		# Controls
-		draw_string(font, Vector2(40, s.y - 5), "P1: W/S select lane | J toggle", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 260, s.y - 5), "P2: Up/Down select lane | L toggle", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#E2E8F0", 0.3))
+		for packet in game._packets:
+			if packet["active"]:
+				var size: float = lane_h * 0.62
+				var center := Vector2(field.position.x + packet["x"] * field.size.x, field.position.y + (packet["lane"] + 0.5) * lane_h)
+				if center.x > field.end.x - size:
+					continue
+				var is_bad: bool = packet["is_bad"]
+				var rect := Rect2(center - Vector2(size, size) / 2.0, Vector2(size, size))
+				draw_rect(rect, UI.INK)
+				draw_rect(rect.grow(-5), Color("#FF5C6C") if is_bad else UI.GOOD)
+				# The shape tells them apart without the color
+				if is_bad:
+					draw_line(center - Vector2(15, 15), center + Vector2(15, 15), UI.INK, 9.0)
+					draw_line(center + Vector2(-15, 15), center + Vector2(15, -15), UI.INK, 9.0)
+				else:
+					draw_polyline(PackedVector2Array([center + Vector2(-17, 0), center + Vector2(-5, 14), center + Vector2(18, -14)]), UI.INK, 9.0)

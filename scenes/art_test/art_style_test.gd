@@ -25,7 +25,7 @@ var _hud: UIStyleTest
 var _lighting: LightingTest
 var _instructions_label: Label
 
-const CITY_NAMES := ["Monterrey", "CDMX", "Rio", "Dallas", "Bogota", "Buenos Aires", "Miami", "WISPA"]
+const CITY_NAMES := ["Monterrey", "CDMX", "Rio", "Dallas", "Bogota", "Buenos Aires", "Miami", "Expo"]
 const CHAR_NAMES := ["Rico", "Vero", "Aurelio", "MorXel"]
 
 func _ready() -> void:
@@ -125,7 +125,7 @@ Controls:
   Mouse Drag  — Orbit camera
   Scroll      — Zoom in/out
   1-4         — Focus character (Rico/Vero/Aurelio/MorXel)
-  F1-F8       — City palette (MTY/CDMX/RIO/DAL/BOG/BUE/MIA/WISPA)
+  F1-F8       — City palette (MTY/CDMX/RIO/DAL/BOG/BUE/MIA/EXPO)
   L           — Cycle lighting preset
   Space       — Trigger attack animation
   K           — Trigger LINK DOWN alert

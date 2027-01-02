@@ -6,6 +6,7 @@ extends Node3D
 ## Teaches: Spectrum licensing, cost-benefit analysis, auction strategy
 
 const MiniGameBaseScript = preload("res://scripts/minigames/minigame_base.gd")
+const UI = preload("res://scenes/ui/ui_kit.gd")
 
 const TOTAL_ROUNDS: int = 8
 const ROUND_DURATION: float = 5.0
@@ -188,7 +189,7 @@ func _process_inputs(delta: float) -> void:
 		var p1_v: float = Input.get_axis("move_back", "move_forward")
 		_player_bid[1] += p1_v * BID_ADJUST_SPEED * delta
 		_player_bid[1] = clampf(_player_bid[1], 0.0, _player_budget.get(1, 0.0))
-		if Input.is_action_just_pressed("attack"):
+		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump"):
 			_player_bid_locked[1] = true
 			if AudioManager:
 				AudioManager.play_sfx("signal_lock")
@@ -227,138 +228,50 @@ func _enter_tree() -> void:
 class _AuctionDraw extends Control:
 	var game: Node
 
-	func _process(_d: float) -> void:
+	func _process(_delta: float) -> void:
 		queue_redraw()
 
 	func _draw() -> void:
-		if game == null or game._base == null or not game._base.is_running:
+		if not game._base.is_running:
 			return
-
-		var s := get_viewport_rect().size
-		var font := ThemeDB.fallback_font
-
-		# Background
-		draw_rect(Rect2(0, 0, s.x, s.y), Color("#0F172A"))
-
-		# Title
-		draw_string(font, Vector2(s.x / 2.0 - 120, 35), "BANDWIDTH AUCTION", HORIZONTAL_ALIGNMENT_LEFT, -1, 28, Color("#F59E0B"))
-
-		# Timer
-		var time_left: int = ceili(game._base.time_remaining)
-		var timer_col: Color = Color("#22C55E") if time_left > 15 else (Color("#F59E0B") if time_left > 5 else Color("#EF4444"))
-		draw_string(font, Vector2(s.x - 80, 35), "%d" % time_left, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, timer_col)
-
-		# Round indicator
-		var round_str: String = "Round %d / %d" % [mini(game._current_round, game.TOTAL_ROUNDS), game.TOTAL_ROUNDS]
-		draw_string(font, Vector2(s.x / 2.0 - 50, 60), round_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#E2E8F0", 0.6))
-
+		var area := UI.play_area(self, true)
 		if game._current_round > game.TOTAL_ROUNDS:
-			draw_string(font, Vector2(s.x / 2.0 - 100, s.y / 2.0), "AUCTION COMPLETE!", HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color("#F59E0B"))
-			_draw_scores(s, font)
+			UI.title(self, Vector2(200, area.get_center().y), LocaleManager.t("MG_AUCTION_OVER"), 100, UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, area.size.x - 400)
 			return
 
-		# Current spectrum block
-		var block_y: float = 80
-		var block_w: float = s.x * 0.5
-		var block_x: float = (s.x - block_w) / 2.0
-		var block_h: float = 100.0
-
-		draw_rect(Rect2(block_x, block_y, block_w, block_h), Color(game._block_color, 0.3))
-		draw_rect(Rect2(block_x, block_y, block_w, block_h), Color(game._block_color, 0.8), false, 2.0)
-
-		# Frequency label
-		draw_string(font, Vector2(block_x + 15, block_y + 30), game._block_freq, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, game._block_color)
-
-		# Quality stars
-		var star_str: String = ""
-		for i in range(5):
-			star_str += "*" if i < game._block_quality else "."
-		draw_string(font, Vector2(block_x + 15, block_y + 55), "Quality: %s (%d/5)" % [star_str, game._block_quality], HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#F59E0B"))
-
-		# Point value
-		var value: float = game._block_quality * 50.0
-		draw_string(font, Vector2(block_x + 15, block_y + 78), "Worth: %.0f pts" % value, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#22C55E"))
-
-		# Round timer bar
+		# What is for sale
+		var lot := Rect2(460, area.position.y + 24, 1000, 230)
+		UI.card(self, lot, game._block_color)
+		UI.text(self, lot.position + Vector2(36, 50), LocaleManager.t("MG_LOT_N") % [game._current_round, game.TOTAL_ROUNDS], 30, UI.SOFT)
+		UI.title(self, lot.position + Vector2(36, 136), game._block_freq, 80, UI.TEXT)
+		UI.title(self, lot.position + Vector2(36, 90), LocaleManager.t("MG_WORTH"), 32, UI.SOFT, HORIZONTAL_ALIGNMENT_RIGHT, 920)
+		UI.title(self, lot.position + Vector2(36, 160), str(game._block_quality * 50), 76, UI.GOOD, HORIZONTAL_ALIGNMENT_RIGHT, 920)
 		if game._round_active:
-			var round_pct: float = game._round_timer / game.ROUND_DURATION
-			draw_rect(Rect2(block_x, block_y + block_h + 5, block_w, 6), Color("#374151"))
-			var bar_col: Color = Color("#22C55E") if round_pct > 0.3 else Color("#EF4444")
-			draw_rect(Rect2(block_x, block_y + block_h + 5, block_w * round_pct, 6), bar_col)
+			UI.bar(self, Rect2(lot.position + Vector2(24, 184), Vector2(940, 26)), game._round_timer / game.ROUND_DURATION, UI.SUN)
+		elif game._auction_results.size() > 0:
+			var last: Dictionary = game._auction_results[-1]
+			var is_sold: bool = last["winner"] > 0
+			UI.title(self, lot.position + Vector2(36, 212), LocaleManager.t("MG_SOLD") % [last["winner"], last["bid"]] if is_sold else LocaleManager.t("MG_UNSOLD"),
+				36, UI.player_color(last["winner"]) if is_sold else UI.BAD, HORIZONTAL_ALIGNMENT_LEFT, 920)
 
-		# Player panels
 		for pid in game._base.player_ids:
-			var panel_x: float = s.x * 0.05 if pid == 1 else s.x * 0.55
-			var panel_w: float = s.x * 0.4
-			var panel_y: float = s.y * 0.4
-			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var name_str: String = "P%d %s" % [pid, "RICO" if pid == 1 else "VERO"]
+			var color: Color = UI.player_color(pid)
+			var card := Rect2(30 if pid == 1 else area.size.x / 2.0 + 15, lot.end.y + 30, area.size.x / 2.0 - 45, 580)
+			var x: float = card.position.x + 40
+			var width: float = card.size.x - 80
+			UI.card(self, card, color)
+			var budget: float = game._player_budget[pid]
+			var bid: float = game._player_bid[pid]
+			var is_locked: bool = game._player_bid_locked[pid]
+			UI.title(self, Vector2(x, card.position.y + 60), "P%d" % pid, 44, color)
+			UI.text(self, Vector2(x, card.position.y + 60), LocaleManager.t("MG_BUDGET") % budget, 36, UI.TEXT, HORIZONTAL_ALIGNMENT_RIGHT, width)
+			UI.title(self, Vector2(x, card.position.y + 190), "$%d" % bid, 110, UI.GOOD if is_locked else UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, width)
+			UI.bar(self, Rect2(x - 10, card.position.y + 220, width, 46), bid / maxf(budget, 1.0), UI.GOOD if is_locked else UI.CYAN)
+			UI.title(self, Vector2(x, card.position.y + 326), LocaleManager.t("MG_BID_LOCKED" if is_locked else "MG_BID_NOW"), 36, UI.GOOD if is_locked else UI.SUN, HORIZONTAL_ALIGNMENT_CENTER, width)
 
-			# Panel bg
-			draw_rect(Rect2(panel_x, panel_y, panel_w, s.y * 0.5), Color("#1E293B", 0.8))
-
-			# Name
-			draw_string(font, Vector2(panel_x + 10, panel_y + 25), name_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
-
-			# Budget
-			var budget: float = game._player_budget.get(pid, 0.0)
-			draw_string(font, Vector2(panel_x + 10, panel_y + 50), "Budget: $%.0f" % budget, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#E2E8F0"))
-
-			# Current bid
-			var bid: float = game._player_bid.get(pid, 0.0)
-			var locked: bool = game._player_bid_locked.get(pid, false)
-			draw_string(font, Vector2(panel_x + 10, panel_y + 80), "BID:", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#E2E8F0", 0.7))
-
-			# Bid bar
-			var bid_bar_x: float = panel_x + 70
-			var bid_bar_w: float = panel_w - 80
-			draw_rect(Rect2(bid_bar_x, panel_y + 66, bid_bar_w, 20), Color("#374151"))
-			var bid_pct: float = bid / maxf(budget, 1.0)
-			var bid_col: Color = Color("#06B6D4") if not locked else Color("#22C55E")
-			draw_rect(Rect2(bid_bar_x, panel_y + 66, bid_bar_w * clampf(bid_pct, 0.0, 1.0), 20), bid_col)
-			draw_string(font, Vector2(bid_bar_x + 5, panel_y + 82), "$%.0f" % bid, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color.WHITE)
-
-			if locked:
-				draw_string(font, Vector2(panel_x + 10, panel_y + 105), "BID LOCKED!", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#22C55E"))
-			else:
-				var pulse: float = (sin(Time.get_ticks_msec() * 0.005) + 1.0) / 2.0
-				draw_string(font, Vector2(panel_x + 10, panel_y + 105), "Use vertical + confirm to bid", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3 + pulse * 0.3))
-
-			# Won blocks
-			draw_string(font, Vector2(panel_x + 10, panel_y + 130), "Won Blocks:", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color("#E2E8F0", 0.6))
-			var won: Array = game._player_won_blocks.get(pid, [])
+			UI.text(self, Vector2(x, card.position.y + 400), LocaleManager.t("MG_YOUR_LOTS"), 30, UI.SOFT)
+			var won: Array = game._player_won_blocks[pid]
 			for i in range(won.size()):
-				var wb: Dictionary = won[i]
-				var bx: float = panel_x + 10 + i * 55
-				var by: float = panel_y + 140
-				draw_rect(Rect2(bx, by, 50, 30), Color(wb["color"], 0.5))
-				var stars: String = ""
-				for _q in range(wb["quality"]):
-					stars += "*"
-				draw_string(font, Vector2(bx + 5, by + 20), stars, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#F59E0B"))
-
-			# Score
-			var score: float = game._base.scores.get(pid, 0.0)
-			draw_string(font, Vector2(panel_x + 10, panel_y + s.y * 0.5 - 20), "SCORE: %.0f" % score, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, col)
-
-		# Last round result
-		if game._auction_results.size() > 0 and not game._round_active:
-			var last: Dictionary = game._auction_results[game._auction_results.size() - 1]
-			var result_str: String
-			if last["winner"] > 0:
-				result_str = "P%d won for $%.0f!" % [last["winner"], last["bid"]]
-			else:
-				result_str = "No winner — bid tie or no bids!"
-			draw_string(font, Vector2(s.x / 2.0 - 100, s.y * 0.35), result_str, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color("#F59E0B"))
-
-		# Controls
-		draw_string(font, Vector2(40, s.y - 15), "P1: W/S bid | J lock bid", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-		draw_string(font, Vector2(s.x - 240, s.y - 15), "P2: Up/Down bid | L lock bid", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("#E2E8F0", 0.3))
-
-	func _draw_scores(s: Vector2, font: Font) -> void:
-		for pid in game._base.player_ids:
-			var score: float = game._base.scores.get(pid, 0.0)
-			var name_str: String = "P%d %s" % [pid, "RICO" if pid == 1 else "VERO"]
-			var col: Color = Color("#2563EB") if pid == 1 else Color("#7C3AED")
-			var sx: float = s.x * 0.2 if pid == 1 else s.x * 0.6
-			draw_string(font, Vector2(sx, s.y * 0.6), "%s: %.0f pts" % [name_str, score], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, col)
+				var chip := Rect2(x + i * 105, card.position.y + 424, 96, 90)
+				draw_rect(chip, won[i]["color"])
+				UI.title(self, chip.position + Vector2(0, 58), str(won[i]["quality"] * 50), 36, UI.TEXT, HORIZONTAL_ALIGNMENT_CENTER, 90)

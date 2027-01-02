@@ -7,7 +7,7 @@ extends Node
 
 var current_state: FighterState
 var states: Dictionary = {}
-var process_input: bool = true  ## Set false for manually-controlled fighters (P2)
+var process_input: bool = true  ## Set false for P2: the fight scene translates its keys
 
 func _ready() -> void:
 	for child in get_children():
@@ -30,7 +30,11 @@ func _physics_process(delta: float) -> void:
 		current_state.physics_update(delta)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if current_state and process_input:
+	if process_input:
+		send_input(event)
+
+func send_input(event: InputEvent) -> void:
+	if current_state and not get_parent().controls_locked:
 		current_state.handle_input(event)
 
 func _on_state_transition(new_state_name: String) -> void:

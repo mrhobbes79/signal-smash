@@ -12,6 +12,8 @@ const FRICTION: float = 0.85
 const AIR_FRICTION: float = 0.95
 const MAX_FALL_SPEED: float = 25.0
 
+const BODY_TURN: float = 68.0  ## Degrees from the camera: almost in profile, with the face visible
+
 ## Combat constants
 const KNOCKBACK_BASE: float = 4.0
 const KNOCKBACK_GROWTH: float = 0.04
@@ -24,23 +26,33 @@ var damage_accumulated: float = 0.0  ## Smash-style: more damage = more knockbac
 ## State
 var player_id: int = 0
 var facing_right: bool = true
+var rival: CharacterBody3D = null
 var can_double_jump: bool = true
 var drop_through_timer: float = 0.0
 var is_grounded: bool = false
 var is_invincible: bool = false
 var hitstun_timer: float = 0.0
 
+## Character stats (SPD, PWR, RNG, DEF). Set before the equipment, which sizes the hitbox
+var stats: Dictionary = {}
+
 ## Equipment modifiers (applied from loadout)
 var equip_speed_mod: float = 0.0     ## Adds to MOVE_SPEED
 var equip_power_mod: float = 0.0     ## Multiplier on attack damage (0.0 = no bonus)
 var equip_defense_mod: float = 0.0   ## Reduces incoming damage
-var equip_range_mod: float = 0.0     ## Scales hitbox size
+var equip_range_mod: float = 0.0:    ## Scales hitbox size
+	set(value):
+		equip_range_mod = value
+		var hitbox: Area3D = get_node_or_null("Model/Hitbox")
+		if hitbox:
+			hitbox.scale = Vector3.ONE * get_hitbox_scale()
 var equip_specials: Array[String] = []  ## Active special passives from equipment
 
 ## Special ability state
 var special_cooldown: float = 0.0
 var special_active_timer: float = 0.0
 var special_shield_active: bool = false
+var special_invincible: bool = false  ## Kept apart from is_invincible (countdown, combo, KO)
 
 ## FULL SIGNAL COMBO meter (0.0 to 100.0)
 var combo_meter: float = 0.0
@@ -52,19 +64,29 @@ const COMBO_MAX: float = 100.0
 
 ## Input
 var input_direction: Vector3 = Vector3.ZERO
-var use_manual_input: bool = false  ## If true, skip read_input() — input set externally
+var uses_arrow_keys: bool = false  ## Keyboard movement with the arrows (P2) instead of WASD
 var device_id: int = -1  ## Gamepad device index (-1 = keyboard)
+var controls_locked: bool = false  ## True during the countdown and the combo cinematic
+var _buttons_queued: Dictionary = {}  ## Gamepad presses since the last physics frame
+var _buttons_just_pressed: Dictionary = {}  ## Presses visible to the states this frame
 
 ## References
 @onready var state_machine: StateMachine = $StateMachine
-@onready var model: Node3D = $Model
 @onready var hurtbox: Area3D = $Hurtbox
 
 func _ready() -> void:
 	# States resolve their fighter reference lazily via tree traversal
 	pass
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.pressed and event.device == device_id:
+		_buttons_queued[event.button_index] = true
+
 func _physics_process(delta: float) -> void:
+	# Runs before the StateMachine child, so states see each press exactly once
+	_buttons_just_pressed = {} if controls_locked else _buttons_queued
+	_buttons_queued = {}
+
 	# Apply gravity
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
@@ -98,6 +120,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		set_collision_mask_value(9, true)   # Re-enable one-way platform collision
 
+	# One-way: a platform is only solid while the feet are above its top surface.
+	# Per platform, not by mask: with stacked platforms one can be solid and the next not.
+	for platform in get_tree().get_nodes_in_group("one_way_platforms"):
+		if global_position.y < platform.get_meta("top_y") - 0.05:
+			add_collision_exception_with(platform)
+		else:
+			remove_collision_exception_with(platform)
+
 	move_and_slide()
 
 	# Check ring-out (fell below arena)
@@ -111,10 +141,9 @@ func _physics_process(delta: float) -> void:
 
 ## Read movement input for this player's device
 func read_input() -> void:
-	if use_manual_input:
-		return  # Input is set externally
-
 	input_direction = Vector3.ZERO
+	if controls_locked:
+		return
 
 	if device_id >= 0:
 		# Gamepad input — read directly from device
@@ -124,42 +153,57 @@ func read_input() -> void:
 			input_direction.x = lx
 		if absf(ly) > 0.2:
 			input_direction.z = ly
+	elif uses_arrow_keys:
+		input_direction.x = int(Input.is_key_pressed(KEY_RIGHT)) - int(Input.is_key_pressed(KEY_LEFT))
+		input_direction.z = int(Input.is_key_pressed(KEY_DOWN)) - int(Input.is_key_pressed(KEY_UP))
 	else:
 		# Keyboard input (P1 default)
 		input_direction.x = Input.get_axis("move_left", "move_right")
 		input_direction.z = Input.get_axis("move_forward", "move_back")
 
-	# Update facing direction
-	if input_direction.x > 0.1:
-		facing_right = true
-		if model:
-			model.rotation_degrees.y = 0.0
-	elif input_direction.x < -0.1:
-		facing_right = false
-		if model:
-			model.rotation_degrees.y = 180.0
+	# Face where it walks; standing still, face the rival
+	if absf(input_direction.x) > 0.1:
+		set_facing(input_direction.x > 0.0)
+	else:
+		face_rival()
+
+## Turns the visible body. The hitbox is outside of it, so it reaches the same to both sides.
+func set_facing(right: bool) -> void:
+	facing_right = right
+	$Model/Body.rotation_degrees.y = BODY_TURN if right else -BODY_TURN
+
+func face_rival() -> void:
+	if rival and absf(rival.global_position.x - global_position.x) > 0.1:
+		set_facing(rival.global_position.x > global_position.x)
 
 ## Check if a gamepad button was just pressed for this fighter's device
 func is_device_button_pressed(button: int) -> bool:
-	if device_id >= 0:
-		return Input.is_joy_button_pressed(device_id, button)
-	return false
+	return button in _buttons_just_pressed
 
-## Get effective move speed (base + equipment)
+## False while locked, stunned or KO'd
+func can_act() -> bool:
+	return not controls_locked and hitstun_timer <= 0.0 and signal_percent > 0.0
+
+## 1.0 for a neutral stat, more or less for each point away from it
+func get_stat_factor(stat: String) -> float:
+	return 1.0 + (stats.get(stat, GameMgr.STAT_NEUTRAL) - GameMgr.STAT_NEUTRAL) * GameMgr.STAT_STEP
+
+## Get effective move speed (character + equipment)
 func get_move_speed() -> float:
-	return MOVE_SPEED + equip_speed_mod
+	return MOVE_SPEED * get_stat_factor("SPD") + equip_speed_mod
 
 ## Get effective attack damage multiplier
 func get_damage_multiplier() -> float:
-	return 1.0 + equip_power_mod
+	return get_stat_factor("PWR") * (1.0 + equip_power_mod)
 
-## Get effective defense reduction (0.0 to ~0.5)
+## Get effective defense reduction (up to 0.5; negative for a DEF below neutral)
 func get_defense_reduction() -> float:
-	return clampf(equip_defense_mod, 0.0, 0.5)
+	var damage_taken: float = (2.0 - get_stat_factor("DEF")) * (1.0 - equip_defense_mod)
+	return minf(1.0 - damage_taken, 0.5)
 
 ## Get effective hitbox scale
 func get_hitbox_scale() -> float:
-	return 1.0 + equip_range_mod
+	return get_stat_factor("RNG") * (1.0 + equip_range_mod)
 
 ## Apply knockback force from a hit
 func apply_knockback(direction: Vector3, base_force: float) -> void:
@@ -171,9 +215,12 @@ func apply_knockback(direction: Vector3, base_force: float) -> void:
 	velocity.y = max(velocity.y, maxf(force * 0.5, 3.0))
 	hitstun_timer = HITSTUN_BASE * knockback_multiplier * defense_factor
 
+func is_invulnerable() -> bool:
+	return is_invincible or special_invincible
+
 ## Take damage — increases damage_accumulated (Smash-style) and reduces signal
 func take_damage(amount: float, attacker_position: Vector3, knockback_force: float) -> void:
-	if is_invincible:
+	if is_invulnerable():
 		return
 
 	# Shield blocks one hit completely
@@ -226,7 +273,7 @@ func reset_fighter() -> void:
 	drop_through_timer = 0.0
 	special_cooldown = 0.0
 	special_active_timer = 0.0
-	special_shield_active = false
+	_deactivate_special()
 	combo_meter = 0.0
 	combo_active = false
 	combo_timer = 0.0
@@ -236,7 +283,7 @@ func reset_fighter() -> void:
 ## ═══════════ FULL SIGNAL COMBO ═══════════
 
 func can_activate_combo() -> bool:
-	return combo_meter >= COMBO_MAX and not combo_active and signal_percent > 0.0
+	return combo_meter >= COMBO_MAX and not combo_active and can_act()
 
 func activate_combo() -> void:
 	if not can_activate_combo():
@@ -251,7 +298,7 @@ func activate_combo() -> void:
 
 ## Activate Q special — uses equipment special, or character default if none equipped
 func activate_special() -> void:
-	if special_cooldown > 0.0:
+	if special_cooldown > 0.0 or not can_act():
 		return
 
 	var sp: String
@@ -306,7 +353,7 @@ func activate_special() -> void:
 			print("[FIGHT] P%d SPECIAL: Quick Link dash!" % player_id)
 		"fast_routing":
 			# Attack speed burst — reduces attack cooldown (via speed boost + brief invincibility)
-			is_invincible = true
+			special_invincible = true
 			equip_speed_mod += 5.0
 			equip_power_mod += 0.3
 			special_active_timer = 2.5
@@ -340,7 +387,7 @@ func _deactivate_special() -> void:
 	equip_speed_mod = base_mods["speed"]
 	equip_power_mod = base_mods["power"]
 	special_shield_active = false
-	is_invincible = false
+	special_invincible = false
 
 ## AoE burst — damages all fighters in range
 func _aoe_burst(damage: float, radius: float) -> void:
